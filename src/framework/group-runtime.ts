@@ -1,3 +1,5 @@
+import type { StageObserver } from './workflow.js';
+import type { EvaluationState } from './effect-runtime.js';
 import { bindDetailed, invokeDetailed, registerDetailed } from './instrumentation.js';
 import { registerStructure, structureOf, structureSequence, structureStep, loadStructure } from './structure.js';
 import { captureLoad, type ActionLoad } from './action.js';
@@ -34,6 +36,7 @@ export function createGroupRuntime<N extends string, I, O, S, SE, RE, const D ex
       const forRequest = (request: J) => defineCommand({ operation: id, loadName, load,
         decide, save: (change: O) => save(change, context(request)) });
       const command = registerStructure({
+        toEffect: (request: J, observe: StageObserver | undefined, state: EvaluationState) => forRequest(request).toEffect(request, observe, state),
         run: (request: J) => forRequest(request).run(request),
         runDetailed: registerDetailed((request: J) => forRequest(request).runDetailed(request), (request: J, observe) => invokeDetailed(bindDetailed(forRequest(request)), request, observe)),
       }, structureSequence(loadStructure(load, loadName ?? `${id}:load`), structureOf(decide), structureStep(id, 'save')));

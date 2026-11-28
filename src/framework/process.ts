@@ -1,9 +1,11 @@
+import * as Fx from 'effect/Effect';
+import { observeProgram, rememberResult, evaluateAsync, type EffectExecutable, type EvaluationState } from './effect-runtime.js';
 import { bindDetailed, invokeDetailed, registerDetailed } from './instrumentation.js';
 import { registerStructure, structureOf, structureSequence, structureStep, emptyStructure } from './structure.js';
 import { ok, type Result } from './result.js';
-import { observeEvaluation, type Workflow, type Evaluation, type Trace, type StageObserver, type WorkflowCapture } from './workflow.js';
+import { type Workflow, type Evaluation, type Trace, type StageObserver, type WorkflowCapture } from './workflow.js';
 import { createObservation, type ObservationReport } from './observation.js';
-import { captureLoad, type ActionReport } from './action.js';
+import { captureLoad, type Action, type ActionReport } from './action.js';
 interface Report<O, E> { readonly result: Result<O, E>; readonly trace: readonly Trace[] }
 type Effect<I, O, E> = ((value: I) => Promise<Result<O, E>>) | { readonly runDetailed: (value: I) => Promise<ActionReport<O, E>> };
 type ContextKeys<T> = T extends unknown ? keyof T : never;
@@ -36,10 +38,23 @@ function detailed<I, O, E>(perform: (input: I, observe?: StageObserver) => Promi
   }
   return registerDetailed(runDetailed, perform);
 }
+export interface ProcessAction<I, O, E> extends Action<I, O, E> {
+  runDetailed: {
+    <A, B>(input: I, capture: WorkflowCapture<A, B>): Promise<ActionReport<O, E> & ObservationReport<A, B>>;
+    (input: I): Promise<ActionReport<O, E>>;
+  };
+}
 /** IO orchestration is intentionally separate from the synchronous, pure Workflow API. */
 class Process<I, O, E> {
-  constructor(private readonly evaluate: (input: I, observe?: StageObserver) => Promise<Report<O, E>>) {
-    const runDetailed = detailed(async (input: I, observe) => ({ ...await evaluate(input, observe), plan: null }));
+  /** @internal */
+  readonly toEffect: (input: I, observe: StageObserver | undefined, state: EvaluationState) => Fx.Effect<O, E>;
+  /** @internal */
+  constructor(toEffect: (input: I, observe: StageObserver | undefined, state: EvaluationState) => Fx.Effect<O, E>) {
+    this.toEffect = toEffect;
+    const runDetailed = detailed(async (input: I, observe) => {
+      const report = await evaluateAsync(toEffect, input, observe);
+      return { ...report, plan: null }; // A non-commit Process does not expose a mutation plan.
+    });
     this.runDetailed = runDetailed;
     this.run = async (input: I): Promise<Result<O, E>> => (await runDetailed(input)).result;
   }
@@ -47,14 +62,10 @@ class Process<I, O, E> {
   readonly runDetailed: ReturnType<typeof detailed<I, O, E>>;
   readonly run: (input: I) => Promise<Result<O, E>>;
   through<N, F>(flow: Workflow<O, N, F> & { readonly run: (value: O) => Result<N, F> }): Process<I, N, E | F> {
-    const inspect: (input: O) => Evaluation<N, F> = flow.inspect.bind(flow);
-    const observed = flow[observeEvaluation];
-    return registerStructure(new Process<I, N, E | F>(async (input, observe) => {
-      const prior = await this.evaluate(input, observe);
-      if (!prior.result.ok) return { result: prior.result, trace: prior.trace };
-      const next = observe ? observed(prior.result.value, observe) : inspect(prior.result.value);
-      return { result: next.result, trace: [...prior.trace, ...next.trace] };
-    }), structureSequence(structureOf(this), structureOf(flow)));
+    const build = flow.toEffect.bind(flow);
+    return registerStructure(new Process<I, N, E | F>((input, observe, state) =>
+      Fx.flatMap(this.toEffect(input, observe, state), value => build(value, observe, state))),
+      structureSequence(structureOf(this), structureOf(flow)));
   }
   /** Explicitly construct the next input from the prior context and successful IO value. */
   effect<N, F, const K extends string>(name: string, perform: Effect<O, N, F>, field: K & FreshField<O, K>): Process<I, WithField<O, K, N>, E | F>;
@@ -63,47 +74,42 @@ class Process<I, O, E> {
   effect<N, F>(name: string, perform: Effect<O, N, F>): Process<I, N, E | F>;
   effect<N, F, P>(name: string, perform: Effect<O, N, F>, project?: string | ((context: O, value: NoInfer<N>) => P)): Process<I, N | P, E | F> {
     const effect = captureLoad(perform);
-    return registerStructure(new Process<I, N | P, E | F>(async (input, observe) => {
-      const prior = await this.evaluate(input, observe);
-      if (!prior.result.ok) return { result: prior.result, trace: prior.trace };
-      const receive = observe?.(name, prior.result.value);
-      // A function keeps its original opaque IO contract. The object form opts into detail.
-      let detail: Report<N, F>, result: Result<N | P, F>;
-      try {
-        if (typeof project === 'string') checkFieldContext(prior.result.value, project);
-        detail = typeof effect === 'function'
-        ? { result: await effect(prior.result.value), trace: [] }
-        : await invokeDetailed(effect.runDetailed, prior.result.value, observe);
-        // Check again after IO, which may have changed a caller-owned context.
-        if (detail.result.ok && typeof project === 'string') {
-          checkFieldContext(prior.result.value, project);
-          result = ok({ ...prior.result.value, [project]: detail.result.value } as P);
-        } else result = detail.result.ok && typeof project === 'function' ? ok(project(prior.result.value, detail.result.value)) : detail.result;
-      } catch (cause) { try { receive?.defect?.(); } catch {} throw cause; }
-      receive?.(result);
-      return { result, trace: [...prior.trace, ...detail.trace, { step: name, status: result.ok ? 'ok' : 'error' }] };
-    }), structureSequence(structureOf(this), ...(typeof effect === 'function' ? [] : [structureOf(effect)]), structureStep(name, 'effect')));
+    return registerStructure(new Process<I, N | P, E | F>((input, observe, state) =>
+      Fx.flatMap(this.toEffect(input, observe, state), context => Fx.suspend(() => {
+        const program = Fx.suspend(() => {
+          if (typeof project === 'string') checkFieldContext(context, project);
+          const source = typeof effect !== 'function' && effect.toEffect ? effect.toEffect(context, observe?.live ? observe : undefined, state)
+            : Fx.promise(async () => {
+              if (typeof effect === 'function') return effect(context);
+              const report = await invokeDetailed(effect.runDetailed, context, observe); state.trace.push(...report.trace); return report.result;
+            }).pipe(Fx.flatMap(result => rememberResult(state, result)));
+          return Fx.flatMap(source, (value): Fx.Effect<N | P, F> => {
+            if (typeof project === 'string') { checkFieldContext(context, project); return rememberResult(state, ok({ ...context, [project]: value } as P)); }
+            if (typeof project === 'function') return rememberResult(state, ok(project(context, value)));
+            return Fx.succeed(value);
+          });
+        });
+        return observeProgram(name, context, program, observe, state);
+      }))), structureSequence(structureOf(this), ...(typeof effect === 'function' ? [] : [structureOf(effect)]), structureStep(name, 'effect')));
   }
   /** The bound mutation owns its pure final decision and single save. */
-  commit<S, F>(mutation: { readonly runDetailed: (input: NoInfer<O>) => Promise<ActionReport<S, F>> }) {
-    const evaluate = this.evaluate, commit = bindDetailed(mutation);
+  commit<S, F>(mutation: { readonly runDetailed: (input: NoInfer<O>) => Promise<ActionReport<S, F>> }): ProcessAction<I, S, E | F>;
+  commit<S, F>(mutation: { readonly runDetailed: (input: NoInfer<O>) => Promise<ActionReport<S, F>> } & EffectExecutable<O, S, F>): ProcessAction<I, S, E | F> {
+    const build = this.toEffect.bind(this), commit = bindDetailed(mutation), compiledCommit = mutation.toEffect?.bind(mutation);
+    const toEffect = (input: I, observe: StageObserver | undefined, state: EvaluationState): Fx.Effect<S, E | F> =>
+      Fx.flatMap(build(input, observe, state), value => observeProgram('commit', value,
+        compiledCommit ? compiledCommit(value, observe?.live ? observe : undefined, state) : Fx.promise(() => invokeDetailed(commit, value, observe)).pipe(
+          Fx.flatMap(report => { state.trace.push(...report.trace); state.plan = report.plan; return rememberResult(state, report.result); })), observe, state, false));
     const runDetailed = detailed(async (input: I, observe): Promise<ActionReport<S, E | F>> => {
-      const prior = await evaluate(input, observe);
-      if (!prior.result.ok) return { result: prior.result, trace: prior.trace, plan: null };
-      const receive = observe?.('commit', prior.result.value);
-      let next: ActionReport<S, F>;
-      try { next = await invokeDetailed(commit, prior.result.value, observe); }
-      catch (cause) { try { receive?.defect?.(); } catch {} throw cause; }
-      receive?.(next.result);
-      return { ...next, trace: [...prior.trace, ...next.trace] };
+      return evaluateAsync(toEffect, input, observe);
     });
     async function run(input: I): Promise<Result<S, E | F>> { return (await runDetailed(input)).result; }
-    return registerStructure({ run, runDetailed }, structureSequence(structureOf(this), structureOf(mutation)));
+    return registerStructure({ run, runDetailed, toEffect }, structureSequence(structureOf(this), structureOf(mutation)));
   }
 }
 /** A process executes effects on run; it has no pretend-pure prepare/inspect API. */
 export function process<I>() {
-  return registerStructure(new Process<I, I, never>(async input => ({ result: ok(input), trace: [] })), emptyStructure);
+  return registerStructure(new Process<I, I, never>(input => Fx.succeed(input)), emptyStructure);
 }
 
 // Public type name for consumers exporting composed processes; no runtime constructor export.

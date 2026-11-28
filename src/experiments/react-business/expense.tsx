@@ -1,9 +1,10 @@
 /** @jsx h */
 import { workflow, type Result } from '../../framework/index.js';
-import { validateApproval, approve, type Actor, type Input, type Loaded, type Change } from '../../expenses/domain.js';
+import { validateApproval, approve, validateSubmission, submit, type Actor, type Input, type Loaded, type Change } from '../../expenses/domain.js';
 import { h, createContext, useContext, defineOperation, Operation, defineResource } from './runtime.js';
 
 // Independently callable pure business calculation. No hooks or repository needed.
+export const submitExpense = workflow('validate-submission', validateSubmission).then('submit', submit);
 export const approveExpense = workflow('authorize-approval', validateApproval).then('approve', approve);
 export interface ExpenseRepository {
   load(input: Input, actor: Actor): Promise<Result<Loaded, 'LoadFailed'>>;
@@ -16,10 +17,20 @@ export const expenseContext = defineResource('expense-context', () => {
   const expenses = useContext(ExpenseRepositoryContext), actor = useActor();
   return (input: Input) => expenses.load(input, actor);
 });
+// Resolve the Repository inside each Provider scope; retain its receiver when saving.
+export function useExpenseSave() {
+  const expenses = useContext(ExpenseRepositoryContext);
+  return (change: Change) => expenses.save(change);
+}
+export const submission = defineOperation('expense.submit.v1', {
+  needs: expenseContext,
+  execute: submitExpense,
+  useSave: useExpenseSave,
+});
 export const approval = defineOperation('expense.approve.v1', {
   needs: expenseContext,
   execute: approveExpense,
-  useSave: () => { const expenses = useContext(ExpenseRepositoryContext); return (change: Change) => expenses.save(change); },
+  useSave: useExpenseSave,
 });
 export function ApproveExpense() {
   return <Operation operation={approval} />;

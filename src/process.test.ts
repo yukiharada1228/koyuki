@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { process, workflow, ok, err, defineApplication, operation, type Result, type ActionReport } from './framework/index.js';
+import { process, workflow, ok, err, bindMutation, defineAction, defineApplication, operation, type Result, type ActionReport } from './framework/index.js';
 
 test('an effect process executes directly with exact results, traces and no invented mutation plan', async () => {
   const calls: string[] = [];
@@ -73,3 +73,16 @@ function contracts() {
   command.effect('bad', async (n: number) => ok(n));
 }
 void contracts;
+
+
+test('a non-commit Process keeps its plan null when a nested compiled action owns a save plan', async () => {
+  let saves = 0;
+  const nested = defineAction({
+    loadName: 'nested-load', load: async (value: number) => ok(value),
+    mutation: bindMutation({ workflow: workflow('nested-decision', (value: number) => ok(value + 1)), operation: 'nested-save',
+      save: async (value: number) => { saves++; return ok(value); } }),
+  });
+  const report = await process<number>().effect('nested-action', nested).runDetailed(1);
+  assert.deepEqual(report.result, ok(2)); assert.equal(report.plan, null); assert.equal(saves, 1);
+  assert(report.trace.some(row => row.step === 'nested-save'));
+});

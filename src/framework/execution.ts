@@ -1,3 +1,4 @@
+import { notificationChannel } from './notification-channel.js';
 import type { StageObserver, StageStatus } from './workflow.js';
 import type { Result } from './result.js';
 export interface OperationReport<O, E> {
@@ -22,7 +23,7 @@ type ExecutionDetail = (
   | { readonly kind: 'step'; readonly step: string; readonly status: 'ok' | 'error' | 'skipped'; readonly scope: 'operation' | 'replay'; readonly timing: 'reported-after-run' }
   | { readonly kind: 'span-started'; readonly spanId: string; readonly parentSpanId: string | null; readonly step: string }
   | { readonly kind: 'span-completed'; readonly spanId: string; readonly parentSpanId: string | null; readonly step: string; readonly status: StageStatus; readonly durationMs: number }
-  | { readonly kind: 'completed'; readonly status: 'ok' | 'error' | 'defect' | 'rejected' | 'denied'; readonly revision?: number }
+  | { readonly kind: 'completed'; readonly status: 'ok' | 'error' | 'defect' | 'rejected' | 'denied' | 'aborted'; readonly revision?: number }
 );
 export type ExecutionEvent = ExecutionMetadata & ExecutionDetail;
 export type ExecutionObserver = (event: ExecutionEvent) => void;
@@ -35,12 +36,12 @@ export interface ExecutionOptions {
 let sessions = 0;
 export function executionSession(options: ExecutionOptions = {}) {
   const sessionId = options.sessionId ?? `application-${++sessions}`;
-  const clock = options.clock ?? (() => globalThis.performance?.now() ?? Date.now());
-  const listeners = new Set<ExecutionObserver>();
+  const clock = options.clock ?? (() => typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const listeners = notificationChannel<ExecutionEvent>();
   const initialObserver = options.observeExecution;
-  if (initialObserver) listeners.add(initialObserver);
+  if (initialObserver) listeners.subscribe(initialObserver);
   let sequence = 0;
-  const subscribe = (listener: ExecutionObserver) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+  const subscribe = listeners.subscribe;
   const create = (operation: string) => {
     if (listeners.size === 0) return undefined;
     const executionId = `${sessionId}/${++sequence}`;
@@ -49,10 +50,7 @@ export function executionSession(options: ExecutionOptions = {}) {
     const origin = read();
     const emit = (detail: ExecutionDetail) => {
       const event = Object.freeze({ ...detail, executionId, operation, elapsedMs: Math.max(0, read() - origin) }) as ExecutionEvent;
-      for (const listener of [...listeners]) {
-        if (!listeners.has(listener)) continue;
-        try { void Promise.resolve(listener(event)).catch(() => {}); } catch { /* diagnostics only */ }
-      }
+      listeners.publish(event);
     };
     let spanSequence = 0;
     const active: string[] = [];
@@ -70,7 +68,7 @@ export function executionSession(options: ExecutionOptions = {}) {
     };
     const observe: StageObserver = Object.assign((step: string, _input: unknown) => {
       const finish = begin(step);
-      return Object.assign((result: Result<unknown, unknown>) => finish(result.ok ? 'ok' : 'error'), { defect: () => finish('defect') });
+      return Object.assign((result: Result<unknown, unknown>) => finish(result.ok ? 'ok' : 'error'), { defect: () => finish('defect'), aborted: () => finish('aborted') });
     }, { live: true as const, scope: begin });
     const steps = (report: OperationReport<unknown, unknown>) => {
       // Detail reports are optional host capabilities. A broken diagnostic must

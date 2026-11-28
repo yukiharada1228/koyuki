@@ -1,3 +1,6 @@
+import { receiptProgram } from './receipt-program.js';
+import * as Effect from 'effect/Effect';
+import { runPromise, fromDomainResult, domainResult, retainResult, type EffectExecutable, type EvaluationState } from './effect-runtime.js';
 import { inheritDetailed, invokeDetailed, registerDetailed } from './instrumentation.js';
 import { observeEffect } from './observation.js';
 import type { StageObserver } from './workflow.js';
@@ -44,46 +47,58 @@ export interface ReplayReport<O, E, RE> {
 export function withReplay<I, O, E, RE>(command: {
   readonly run: (input: I) => Promise<Result<Execution<O>, E>>;
   readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;
-}, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>) {
+}, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>): {
+  run: (input: I) => Promise<Result<Execution<O>, E | RE | ReplayInputError>>;
+  runDetailed: (input: I) => Promise<ReplayReport<O, E, RE>>;
+};
+export function withReplay<I, O, E, RE>(command: {
+  readonly run: (input: I) => Promise<Result<Execution<O>, E>>;
+  readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;
+} & EffectExecutable<I, Execution<O>, E>, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>) {
   const runCommand = command.run.bind(command);
   const detail = command.runDetailed;
   const detailedCommand = detail ? inheritDetailed(detail.bind(command), detail) : undefined;
   const lookup = boundary.lookup.bind(boundary), resolveAfter = boundary.resolveAfter.bind(boundary);
-  async function execute(input: I, detailed: boolean, observe?: StageObserver): Promise<ReplayReport<O, E, RE>> {
+  const build = command.toEffect?.bind(command);
+  const toReportEffect = (input: I, detailed: boolean, observe?: StageObserver): Effect.Effect<ReplayReport<O, E, RE>> => Effect.gen(function* () {
     const trace: ReplayTrace[] = [];
-    let attempt: ReplayReport<O, E, RE>['attempt'] = null;
-    const report = (result: ReplayReport<O, E, RE>['result']): ReplayReport<O, E, RE> => ({ result, trace, attempt });
-    let request: I;
     const snapshot = observe?.('replay.snapshot', input);
+    let request: I;
     try { request = snapshotData(input); }
-    catch { const failure = err({ kind: 'ReplayInputNotCloneable' as const }); snapshot?.(failure); trace.push({ kind: 'snapshot', status: 'error' }); return report(failure); }
-    snapshot?.(ok(request));
-    trace.push({ kind: 'snapshot', status: 'ok' });
-    const cached = observe ? await observeEffect('replay.lookup:before', request, () => lookup(request), observe) : await lookup(request);
-    trace.push({ kind: 'lookup', phase: 'before', status: cached.ok ? cached.value.kind : 'error' });
-    if (!cached.ok) return report(cached);
-    if (cached.value.kind === 'found') return report(ok({ kind: 'replayed', value: cached.value.value }));
-    const performCommand = async () => {
-      if (detailed && detailedCommand) attempt = await invokeDetailed(detailedCommand, request, observe);
-      else attempt = { result: await runCommand(request), trace: null, plan: null };
-      return attempt.result;
-    };
-    if (observe) await observeEffect('replay.command', request, performCommand, observe); else await performCommand();
-    if (!attempt) throw new Error('ReplayAttemptMissing');
-    const result = (attempt as NonNullable<ReplayReport<O, E, RE>['attempt']>).result;
-    trace.push({ kind: 'command', status: result.ok ? result.value.kind : 'error' });
-    if (result.ok) return report(result);
-    const finishResolution = observe?.scope?.('replay.resolve-after');
-    let resolve: boolean;
-    try { resolve = resolveAfter(result.error); finishResolution?.('ok'); }
-    catch (cause) { finishResolution?.('defect'); throw cause; }
-    trace.push({ kind: 'resolution', status: resolve ? 'lookup' : 'skip' });
-    if (!resolve) return report(result);
-    const raced = observe ? await observeEffect('replay.lookup:after-error', request, () => lookup(request), observe) : await lookup(request);
-    trace.push({ kind: 'lookup', phase: 'after-error', status: raced.ok ? raced.value.kind : 'error' });
-    if (!raced.ok) return report(raced);
-    return report(raced.value.kind === 'found' ? ok({ kind: 'replayed', value: raced.value.value }) : result);
-  }
+    catch {
+      const result = err({ kind: 'ReplayInputNotCloneable' as const }); snapshot?.(result);
+      trace.push({ kind: 'snapshot', status: 'error' }); return { result, trace, attempt: null };
+    }
+    snapshot?.(ok(request)); trace.push({ kind: 'snapshot', status: 'ok' });
+    return yield* receiptProgram({
+      trace,
+      lookup: phase => Effect.promise(async () => observe
+        ? observeEffect(`replay.lookup:${phase}`, request, () => lookup(request), observe) : lookup(request)).pipe(Effect.flatMap(fromDomainResult)),
+      command: () => {
+        if (build) {
+          const state: EvaluationState = { trace: [], plan: null };
+          const finish = observe?.('replay.command', request);
+          return domainResult(build(request, observe, state)).pipe(Effect.map(result => {
+            const retained = retainResult(state, result); finish?.(retained);
+            return { result: retained, trace: detailed ? state.trace : null, plan: detailed ? state.plan : null };
+          }));
+        }
+        const perform = async () => detailed && detailedCommand ? invokeDetailed(detailedCommand, request, observe)
+          : { result: await runCommand(request), trace: null, plan: null };
+        return Effect.promise(async () => {
+          const receive = observe?.('replay.command', request);
+          try { const attempt = await perform(); receive?.(attempt.result); return attempt; }
+          catch (cause) { receive?.defect?.(); throw cause; }
+        });
+      },
+      resolveAfter: error => {
+        const finish = observe?.scope?.('replay.resolve-after');
+        try { const result = resolveAfter(error); finish?.('ok'); return result; }
+        catch (cause) { finish?.('defect'); throw cause; }
+      },
+    });
+  });
+  const execute = (input: I, detailed: boolean, observe?: StageObserver) => runPromise(toReportEffect(input, detailed, observe));
   return registerStructure({
     run: async (input: I): Promise<Result<Execution<O>, E | RE | ReplayInputError>> => (await execute(input, false)).result,
     runDetailed: registerDetailed((input: I): Promise<ReplayReport<O, E, RE>> => execute(input, true), (input: I, observe) => execute(input, true, observe)),

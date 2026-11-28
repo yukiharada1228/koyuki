@@ -1,0 +1,1082 @@
+{
+  "scope": "Named value imports in src/examples/scripts, including tests and index barrels; not a transitive call graph or a deletable-line estimate.",
+  "removedLegacyModules": 0,
+  "modules": [
+    {
+      "path": "src/framework/command.ts",
+      "physicalLines": 19,
+      "symbols": [
+        "defineCommand"
+      ],
+      "namedValueImports": [
+        {
+          "file": "examples/booking-composition/functions.ts",
+          "source": "koyuki",
+          "names": [
+            "defineCommand"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/branch-narrowing-types.ts",
+          "source": "koyuki",
+          "names": [
+            "workflow",
+            "process",
+            "defineCommand",
+            "bindMutation",
+            "operation",
+            "replayOperation",
+            "defineUseCase",
+            "step",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/command-connection-types.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineCommand",
+            "defineAction",
+            "withReplay",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/command.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "bindMutation",
+            "workflow",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/declaration-ownership.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "business",
+            "transition",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "describeFlow",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/detailed-load.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "business",
+            "defineTarget",
+            "defineRequestTarget",
+            "defineUseCase",
+            "defineUseCaseGroup",
+            "step"
+          ]
+        },
+        {
+          "file": "src/flow-structure.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "defineTransition",
+            "transition",
+            "business",
+            "withReplay",
+            "operation",
+            "describeFlow",
+            "flowMermaid",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/framework/authoring.ts",
+          "source": "./index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "process",
+            "workflow",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/framework/group-runtime.ts",
+          "source": "./command.js",
+          "names": [
+            "defineCommand"
+          ]
+        },
+        {
+          "file": "src/framework/model.ts",
+          "source": "./command.js",
+          "names": [
+            "defineCommand"
+          ]
+        },
+        {
+          "file": "src/live-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "defineApplication",
+            "operations",
+            "operation",
+            "defineCommand",
+            "workflow",
+            "process",
+            "bindMutation",
+            "withReplay",
+            "replayOperation",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/opaque-decisions.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "bindMutation",
+            "defineCommand",
+            "workflow",
+            "ok",
+            "err"
+          ]
+        }
+      ],
+      "importingFileCount": 12
+    },
+    {
+      "path": "src/framework/action.ts",
+      "physicalLines": 72,
+      "symbols": [
+        "defineAction"
+      ],
+      "namedValueImports": [
+        {
+          "file": "examples/expenses/policy.ts",
+          "source": "koyuki",
+          "names": [
+            "ok",
+            "err",
+            "workflow",
+            "bindMutation",
+            "defineAction"
+          ]
+        },
+        {
+          "file": "src/application-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operation",
+            "operations",
+            "business",
+            "defineUseCase",
+            "defineAction",
+            "bindMutation",
+            "workflow",
+            "process",
+            "step",
+            "ok",
+            "err",
+            "withReplay",
+            "replayOperation",
+            "replayOperations"
+          ]
+        },
+        {
+          "file": "src/command-connection-types.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineCommand",
+            "defineAction",
+            "withReplay",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/command.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "bindMutation",
+            "workflow",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/declaration-ownership.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "business",
+            "transition",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "describeFlow",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/detailed-load.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "business",
+            "defineTarget",
+            "defineRequestTarget",
+            "defineUseCase",
+            "defineUseCaseGroup",
+            "step"
+          ]
+        },
+        {
+          "file": "src/examples/expense.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "workflow",
+            "bindMutation",
+            "defineAction"
+          ]
+        },
+        {
+          "file": "src/flow-structure.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "defineTransition",
+            "transition",
+            "business",
+            "withReplay",
+            "operation",
+            "describeFlow",
+            "flowMermaid",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/framework/authoring.ts",
+          "source": "./index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "process",
+            "workflow",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/framework/command.ts",
+          "source": "./action.js",
+          "names": [
+            "defineAction"
+          ]
+        },
+        {
+          "file": "src/lifecycle.test.tsx",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "workflow",
+            "bindMutation",
+            "defineAction"
+          ]
+        },
+        {
+          "file": "src/tags/lifecycle.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "workflow",
+            "bindMutation",
+            "defineAction"
+          ]
+        }
+      ],
+      "importingFileCount": 12
+    },
+    {
+      "path": "src/framework/process.ts",
+      "physicalLines": 110,
+      "symbols": [
+        "process"
+      ],
+      "namedValueImports": [
+        {
+          "file": "scripts/fixtures/authoring-key-contracts.ts",
+          "source": "koyuki",
+          "names": [
+            "ok",
+            "process",
+            "workflow"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/branch-narrowing-types.ts",
+          "source": "koyuki",
+          "names": [
+            "workflow",
+            "process",
+            "defineCommand",
+            "bindMutation",
+            "operation",
+            "replayOperation",
+            "defineUseCase",
+            "step",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/application-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operation",
+            "operations",
+            "business",
+            "defineUseCase",
+            "defineAction",
+            "bindMutation",
+            "workflow",
+            "process",
+            "step",
+            "ok",
+            "err",
+            "withReplay",
+            "replayOperation",
+            "replayOperations"
+          ]
+        },
+        {
+          "file": "src/authoring-declaration.test.tsx",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/authoring-process.test.tsx",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/authoring-wiring-contracts.test.tsx",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "workflow",
+            "process"
+          ]
+        },
+        {
+          "file": "src/branch-narrowing.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/business-operation-table.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "ok",
+            "err",
+            "workflow",
+            "process"
+          ]
+        },
+        {
+          "file": "src/capture-rejection.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "process",
+            "workflow",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/collection-effects.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "collectEffects",
+            "process",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/command-connection-types.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineCommand",
+            "defineAction",
+            "withReplay",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/declaration-ownership.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "business",
+            "transition",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "describeFlow",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/detailed-load.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "business",
+            "defineTarget",
+            "defineRequestTarget",
+            "defineUseCase",
+            "defineUseCaseGroup",
+            "step"
+          ]
+        },
+        {
+          "file": "src/examples/customer-import/application.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "process",
+            "workflow"
+          ]
+        },
+        {
+          "file": "src/experiments/effect-comparison/shipping-baseline.tsx",
+          "source": "../../framework/index.js",
+          "names": [
+            "process",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/experiments/fulfillment/application.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "ok",
+            "process"
+          ]
+        },
+        {
+          "file": "src/experiments/procurement/context-framework.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "ok",
+            "process",
+            "workflow"
+          ]
+        },
+        {
+          "file": "src/experiments/procurement/context-process.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "ok",
+            "process"
+          ]
+        },
+        {
+          "file": "src/experiments/react-business/expense-budget.tsx",
+          "source": "../../framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/flow-structure.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "defineTransition",
+            "transition",
+            "business",
+            "withReplay",
+            "operation",
+            "describeFlow",
+            "flowMermaid",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/framework/authoring.ts",
+          "source": "./index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "process",
+            "workflow",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/live-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "defineApplication",
+            "operations",
+            "operation",
+            "defineCommand",
+            "workflow",
+            "process",
+            "bindMutation",
+            "withReplay",
+            "replayOperation",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/process-detail.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/process-field.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "ok",
+            "err",
+            "describeFlow"
+          ]
+        },
+        {
+          "file": "src/process-observation.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "bindMutation",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/process-projection.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "ok",
+            "err",
+            "defineApplication",
+            "operation",
+            "describeFlow"
+          ]
+        },
+        {
+          "file": "src/process.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "ok",
+            "err",
+            "defineApplication",
+            "operation"
+          ]
+        },
+        {
+          "file": "src/registration/delivery.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "process",
+            "fromPromise"
+          ]
+        },
+        {
+          "file": "src/registration/lease-delivery.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "process",
+            "fromPromise",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/retry.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "retryEffect",
+            "ok",
+            "err",
+            "process"
+          ]
+        },
+        {
+          "file": "src/shipping.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "collect",
+            "process",
+            "workflow",
+            "bindMutation",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/shipping/feature.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "process",
+            "bindMutation"
+          ]
+        }
+      ],
+      "importingFileCount": 32
+    },
+    {
+      "path": "src/framework/replay.ts",
+      "physicalLines": 120,
+      "symbols": [
+        "withReplay",
+        "replayOperation",
+        "replayOperations"
+      ],
+      "namedValueImports": [
+        {
+          "file": "examples/inventory/application.ts",
+          "source": "koyuki",
+          "names": [
+            "defineTarget",
+            "step",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "examples/leave-http/application.ts",
+          "source": "koyuki",
+          "names": [
+            "defineUseCaseGroup",
+            "step",
+            "replayOperations",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "examples/leave/application.ts",
+          "source": "koyuki",
+          "names": [
+            "defineRequestTarget",
+            "step",
+            "withReplay",
+            "replayOperation",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/branch-narrowing-types.ts",
+          "source": "koyuki",
+          "names": [
+            "workflow",
+            "process",
+            "defineCommand",
+            "bindMutation",
+            "operation",
+            "replayOperation",
+            "defineUseCase",
+            "step",
+            "ok"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/leave-business-application.ts",
+          "source": "koyuki",
+          "names": [
+            "replayOperations",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/leave-functions-application.ts",
+          "source": "koyuki",
+          "names": [
+            "defineUseCaseGroup",
+            "defineTransition",
+            "step",
+            "replayOperations",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "scripts/fixtures/leave-use-case-application.ts",
+          "source": "koyuki",
+          "names": [
+            "defineUseCaseGroup",
+            "step",
+            "replayOperations",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "src/application-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operation",
+            "operations",
+            "business",
+            "defineUseCase",
+            "defineAction",
+            "bindMutation",
+            "workflow",
+            "process",
+            "step",
+            "ok",
+            "err",
+            "withReplay",
+            "replayOperation",
+            "replayOperations"
+          ]
+        },
+        {
+          "file": "src/application-input-contract.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operations",
+            "replayOperations",
+            "defineTransition",
+            "transition",
+            "step",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/application-operation-table.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operations",
+            "replayOperations",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/application-receiver.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineApplication",
+            "operation",
+            "operations",
+            "replayOperation",
+            "replayOperations",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/business-api-study.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "withInput",
+            "defineApplication",
+            "operations",
+            "replayOperations"
+          ]
+        },
+        {
+          "file": "src/command-connection-types.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "process",
+            "workflow",
+            "bindMutation",
+            "defineCommand",
+            "defineAction",
+            "withReplay",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/expenses/replay.ts",
+          "source": "../framework/index.js",
+          "names": [
+            "defineUseCaseGroup",
+            "replayOperations",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "src/experiments/procurement/projection.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "defineApplication",
+            "operations",
+            "replayOperations"
+          ]
+        },
+        {
+          "file": "src/experiments/procurement/replay.ts",
+          "source": "../../framework/index.js",
+          "names": [
+            "withReplay",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/flow-structure.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "process",
+            "bindMutation",
+            "defineAction",
+            "defineCommand",
+            "defineTransition",
+            "transition",
+            "business",
+            "withReplay",
+            "operation",
+            "describeFlow",
+            "flowMermaid",
+            "ok"
+          ]
+        },
+        {
+          "file": "src/framework/authoring.ts",
+          "source": "./index.js",
+          "names": [
+            "defineCommand",
+            "defineAction",
+            "process",
+            "workflow",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/framework/group-runtime.ts",
+          "source": "./replay.js",
+          "names": [
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/framework/use-case.ts",
+          "source": "./replay.js",
+          "names": [
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/live-execution.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "business",
+            "defineApplication",
+            "operations",
+            "operation",
+            "defineCommand",
+            "workflow",
+            "process",
+            "bindMutation",
+            "withReplay",
+            "replayOperation",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/procurement-replay.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "withReplay",
+            "err"
+          ]
+        },
+        {
+          "file": "src/replay-detail.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "withReplay",
+            "defineRequestTarget",
+            "step",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/replay-operations.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "replayOperations",
+            "replayOperation",
+            "defineApplication",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/replay-snapshot.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "withReplay",
+            "business",
+            "ok",
+            "err"
+          ]
+        },
+        {
+          "file": "src/replay.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "ok",
+            "err",
+            "withReplay",
+            "replayOperation",
+            "defineApplication"
+          ]
+        },
+        {
+          "file": "src/third-party-properties.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "workflow",
+            "ok",
+            "withReplay"
+          ]
+        },
+        {
+          "file": "src/use-case.test.ts",
+          "source": "./framework/index.js",
+          "names": [
+            "defineUseCase",
+            "defineRequestTarget",
+            "withReplay",
+            "ok",
+            "err",
+            "step"
+          ]
+        }
+      ],
+      "importingFileCount": 28
+    },
+    {
+      "path": "src/framework/execution.ts",
+      "physicalLines": 100,
+      "symbols": [
+        "executionSession"
+      ],
+      "namedValueImports": [
+        {
+          "file": "src/framework/application.ts",
+          "source": "./execution.js",
+          "names": [
+            "executionSession"
+          ]
+        },
+        {
+          "file": "src/framework/authoring.ts",
+          "source": "./execution.js",
+          "names": [
+            "executionSession"
+          ]
+        },
+        {
+          "file": "src/framework/program.ts",
+          "source": "./execution.js",
+          "names": [
+            "executionSession"
+          ]
+        }
+      ],
+      "importingFileCount": 3
+    }
+  ],
+  "prototype": {
+    "path": "adapters/effect/src/index.ts",
+    "physicalLines": 61,
+    "note": "Old interpreter retained. Public adapter controls Effect sequencing/Scope/interruption; engine-host interprets declarations and retains diagnostics/persistence capabilities."
+  }
+}

@@ -2,7 +2,7 @@
 import { process, workflow, ok, err, type Result } from '../../framework/index.js';
 import { validateApproval, approve, type Loaded, type AuthorizedApproval, type Input, type Actor } from '../../expenses/domain.js';
 import { h, createContext, useContext, defineOperation, Operation } from './runtime.js';
-import { ActorContext, ExpenseRepositoryContext, useActor, type ExpenseRepository } from './expense.js';
+import { ActorContext, ExpenseRepositoryContext, useActor, useExpenseSave, type ExpenseRepository } from './expense.js';
 export interface BudgetPolicy { readonly approvalLimit: number }
 export interface BudgetPolicyRepository {
   read(context: AuthorizedApproval): Promise<Result<BudgetPolicy, 'BudgetUnavailable'>>;
@@ -32,7 +32,7 @@ export const budgetApproval = defineOperation('expense.approve-with-budget.v1', 
   return {
     load: (input: Input) => expenses.load(input, actor),
     execute: budgetApprovalProcess(policies),
-    save: change => expenses.save(change),
+    save: useExpenseSave(),
   };
 });
 export function BudgetExpenses({ repository, policies, actor }: { repository: ExpenseRepository; policies: BudgetPolicyRepository; actor: Actor }) {

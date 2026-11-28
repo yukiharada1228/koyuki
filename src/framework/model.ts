@@ -1,8 +1,10 @@
+import * as Effect from 'effect/Effect';
+import { observeProgram, rememberResult } from './effect-runtime.js';
 import { bindDetailed, invokeDetailed, registerDetailed } from './instrumentation.js';
 import { registerStructure, structureOf, structureSequence, structureStep, loadStructure } from './structure.js';
-import { captureLoad, type ActionLoad } from './action.js';
+import { captureLoad, type Action, type ActionLoad } from './action.js';
 import type { Result } from './result.js';
-import { Workflow, evaluateRule, type Rule } from './workflow.js';
+import { Workflow, type Rule } from './workflow.js';
 import { defineCommand } from './command.js';
 export interface Step<I, O, E> { readonly name: string; readonly rule: Rule<I, O, E> }
 type StepRule<F> = Extract<F, Rule<never, unknown, unknown>>;
@@ -51,17 +53,15 @@ export function transition<I, V, VE, const T extends readonly AnyStep[], O, E>(d
 }): Workflow<I, O, VE | Failure<T[number]> | E> {
   // Type checking above proves adjacency. Runtime iteration erases only heterogeneous intermediate states.
   const stages: readonly AnyStep[] = Object.freeze([definition.validate, ...definition.require, definition.evolve].map(stage => Object.freeze({ name: stage.name, rule: stage.rule })));
-  return registerStructure(new Workflow(stages[0]!.name, stages.map(stage => stage.name), (input, observe) => {
-    let value: unknown = input;
-    const trace: { step: string; status: 'ok' | 'error' }[] = [];
-    for (const stage of stages) {
-      const rule = stage.rule as (value: unknown) => Result<unknown, VE | Failure<T[number]> | E>;
-      const result = evaluateRule(stage.name, rule, value, observe);
-      trace.push({ step: stage.name, status: result.ok ? 'ok' : 'error' });
-      if (!result.ok) return { result, trace };
-      value = result.value;
-    }
-    return { result: { ok: true, value: value as O }, trace };
+  return registerStructure(Workflow.compile(stages[0]!.name, stages.map(stage => stage.name), (input, observe, state) => {
+    const program = stages.reduce<Effect.Effect<unknown, VE | Failure<T[number]> | E>>((program, stage) =>
+      Effect.flatMap(program, value => {
+        const rule = stage.rule as (value: unknown) => Result<unknown, VE | Failure<T[number]> | E>;
+        return observeProgram(stage.name, value, Effect.sync(() => rule(value)).pipe(
+          Effect.flatMap(result => rememberResult(state, result))), observe, state);
+      }), Effect.succeed(input));
+    // Public heterogeneous adjacency check establishes the final output.
+    return Effect.map(program, value => value as O);
   }), structureSequence(...stages.map((stage, index) => structureStep(stage.name, index === 0 ? 'validate' : index === stages.length - 1 ? 'evolve' : 'require'))));
 }
 /** Register an operation's IO at the model boundary, then attach pure event behavior. */
@@ -75,7 +75,9 @@ export function defineTarget<I, C, LE, O, S, SE>(adapter: {
       validate: Step<C, V, VE>;
       require: T & Connected<NoInfer<V>, T>;
       evolve: Step<NoInfer<End<V, T>>, NoInfer<O>, E>;
-    }) {
+    }): ReturnType<typeof defineCommand<I, C, LE, O, VE | Failure<T[number]> | E, S, SE>> & {
+      decision: Workflow<C, O, VE | Failure<T[number]> | E>;
+    } {
       const decide = transition(definition);
       const command = defineCommand({ ...adapter, decide });
       return registerStructure({ ...command, decision: decide }, structureOf(command));
@@ -103,7 +105,7 @@ export function defineRequestTarget<I, C, LE, O, S, SE>(adapter: {
       validate: Step<C, V, VE>;
       require: T & Connected<NoInfer<V>, T>;
       evolve: Step<NoInfer<End<V, T>>, NoInfer<O>, E>;
-    }) {
+    }): Action<I, S, LE | VE | Failure<T[number]> | E | SE> & { decision: Workflow<C, O, VE | Failure<T[number]> | E> } {
       const decision = transition(definition);
       function forRequest(request: I) {
         const execution = Object.freeze({ operation, request });
@@ -112,6 +114,7 @@ export function defineRequestTarget<I, C, LE, O, S, SE>(adapter: {
       }
       return registerStructure({
         decision,
+        toEffect: (request, observe, state) => forRequest(request).toEffect(request, observe, state),
         run: (request: I) => forRequest(request).run(request),
         runDetailed: registerDetailed((request: I) => forRequest(request).runDetailed(request), (request: I, observe) => invokeDetailed(bindDetailed(forRequest(request)), request, observe)),
       }, structureSequence(loadStructure(load, loadName ?? `${operation}:load`), structureOf(decision), structureStep(operation, 'save')));

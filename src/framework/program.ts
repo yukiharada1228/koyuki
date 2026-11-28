@@ -1,3 +1,9 @@
+import { notificationChannel } from './notification-channel.js';
+import * as Ref from 'effect/Ref';
+import * as Effect from 'effect/Effect';
+import * as Semaphore from 'effect/Semaphore';
+import * as Queue from 'effect/Queue';
+import { runPromise, runSync } from './effect-runtime.js';
 import { snapshotData } from './snapshot.js';
 import { ok, err, type Result } from './result.js';
 import { executionSession, type ExecutionOptions, type ExecutionContext } from './execution.js';
@@ -27,45 +33,47 @@ export function defineProgram<S, M extends { type: string }, E, V>(definition: {
       let state: S;
       try { initial = definition.init(); state = snapshotData(initial.state); initialSpan?.('ok'); }
       catch (cause) { initialSpan?.('defect'); initialContext?.emit({ kind: 'completed', status: 'defect' }); throw cause; }
+      const stateRef = Ref.makeUnsafe(state);
       let revision = 0;
       const history: ProgramTrace[] = [];
-      let tail: Promise<unknown> = Promise.resolve();
-      const snapshot = (): ProgramSnapshot<S, V> => ({ revision, state: snapshotData(state), view: definition.view(snapshotData(state)) });
+      const dispatchLock = Semaphore.makeUnsafe(1);
+      const snapshot = (): ProgramSnapshot<S, V> => ({ revision, state: snapshotData(Ref.getUnsafe(stateRef)), view: definition.view(snapshotData(Ref.getUnsafe(stateRef))) });
       function commit(value: S, name: string, context?: ExecutionContext): void {
         const finish = context?.observe.scope?.('program.accept');
         let owned: S;
         try { owned = snapshotData(value); }
         catch (cause) { finish?.('defect'); history.push({ revision, kind: 'event', name, status: 'error' }); throw cause; }
         history.push({ revision, kind: 'event', name, status: 'ok' });
-        state = owned; revision++;
+        runSync(Ref.set(stateRef, owned)); revision++;
         finish?.('ok');
       }
       function update(message: M, context?: ExecutionContext) {
         const finish = context?.observe.scope?.(`program.update:${message.type}`);
-        try { const result = definition.update(snapshotData(state), message); finish?.(result.ok ? 'ok' : 'error'); return result; }
+        try { const result = definition.update(snapshotData(Ref.getUnsafe(stateRef)), message); finish?.(result.ok ? 'ok' : 'error'); return result; }
         catch (cause) { finish?.('defect'); throw cause; }
       }
-      async function settle(commands: readonly Command<M>[], context?: ExecutionContext): Promise<void> {
-        const queue = [...commands];
-        let count = 0;
-        while (queue.length) {
-          if (++count > 100) throw new Error('ProgramCommandLimit');
-          const command = queue.shift()!;
-          let message: M;
-          const finish = context?.observe.scope?.(command.name);
-          try { message = await command.execute(); finish?.('ok'); }
-          catch (error) { finish?.('defect'); history.push({ revision, kind: 'command', name: command.name, status: 'error' }); throw error; }
-          history.push({ revision, kind: 'command', name: command.name, status: 'ok' });
-          const result = update(message, context);
-          if (!result.ok) {
-            history.push({ revision, kind: 'event', name: message.type, status: 'error' });
-            throw new Error('RejectedCommandMessage', { cause: result.error });
-          }
-          commit(result.value.state, message.type, context);
-          publish(); queue.push(...result.value.commands);
-        }
+      function settle(commands: readonly Command<M>[], context?: ExecutionContext): Effect.Effect<void> {
+        return Effect.gen(function* () {
+          const queue = yield* Queue.unbounded<Command<M>>();
+          yield* Queue.offerAll(queue, commands);
+          let pending = commands.length, count = 0;
+          yield* Effect.whileLoop({ while: () => pending > 0, body: () => Effect.gen(function* () {
+            if (++count > 100) throw new Error('ProgramCommandLimit');
+            const command = yield* Queue.take(queue); pending--;
+            const finish = context?.observe.scope?.(command.name);
+            const message = yield* Effect.promise(async () => {
+              try { const message = await command.execute(); finish?.('ok'); return message; }
+              catch (cause) { finish?.('defect'); history.push({ revision, kind: 'command', name: command.name, status: 'error' }); throw cause; }
+            });
+            history.push({ revision, kind: 'command', name: command.name, status: 'ok' });
+            const result = update(message, context);
+            if (!result.ok) { history.push({ revision, kind: 'event', name: message.type, status: 'error' }); throw new Error('RejectedCommandMessage', { cause: result.error }); }
+            commit(result.value.state, message.type, context); publish();
+            yield* Queue.offerAll(queue, result.value.commands); pending += result.value.commands.length;
+          }), step: () => {} });
+        });
       }
-      const listeners = new Set<(value: ProgramSnapshot<S, V>) => void>();
+      const listeners = notificationChannel<void>();
       function notify(listener: (value: ProgramSnapshot<S, V>) => void) {
         const pending: unknown = listener(snapshot());
         // Start presentation synchronously. Handle returned rejections without
@@ -73,12 +81,9 @@ export function defineProgram<S, M extends { type: string }, E, V>(definition: {
         if (pending !== undefined) void Promise.resolve(pending).catch(() => {});
       }
       function publish() {
-        for (const listener of listeners) {
-          // Presentation failures must not interrupt an already accepted effect sequence.
-          try { notify(listener); } catch { /* observer owns its error reporting */ }
-        }
+        listeners.publish(undefined);
       }
-      try { await settle(initial.commands, initialContext); initialContext?.emit({ kind: 'completed', status: 'ok', revision }); }
+      try { await runPromise(settle(initial.commands, initialContext)); initialContext?.emit({ kind: 'completed', status: 'ok', revision }); }
       catch (cause) { initialContext?.emit({ kind: 'completed', status: 'defect', revision }); throw cause; }
       return {
         snapshot,
@@ -86,7 +91,7 @@ export function defineProgram<S, M extends { type: string }, E, V>(definition: {
         subscribeExecution: executions.subscribe,
         subscribe(listener: (value: ProgramSnapshot<S, V>) => void) {
           // Deliver the initial value before retaining a subscriber that may throw.
-          notify(listener); listeners.add(listener); return () => { listeners.delete(listener); };
+          notify(listener); return listeners.subscribe(() => notify(listener), listener);
         },
         dispatch(event: M, expectedRevision?: number): Promise<Result<ProgramSnapshot<S, V>, E | { kind: 'StaleRevision' }>> {
           // Take ownership at dispatch, before earlier commands release the queue.
@@ -95,27 +100,30 @@ export function defineProgram<S, M extends { type: string }, E, V>(definition: {
           try { received = snapshotData(event); }
           catch (error) { return Promise.reject(error); }
           const context = executions.create(received.type);
-          const task = tail.then(async () => {
+          const program = Effect.suspend(() => {
             context?.emit({ kind: 'started' });
             const finish = context?.observe.scope?.('program.dispatch');
-            try {
+            return Effect.gen(function* () {
               if (expectedRevision !== undefined && expectedRevision !== revision) {
                 finish?.('error'); context?.emit({ kind: 'completed', status: 'rejected', revision });
                 return err({ kind: 'StaleRevision' as const });
               }
-              const name = received.type;
-              const result = update(received, context);
+              const name = received.type, result = update(received, context);
               if (!result.ok) {
                 history.push({ revision, kind: 'event', name, status: 'error' });
                 finish?.('error'); context?.emit({ kind: 'completed', status: 'error', revision }); return result;
               }
-              commit(result.value.state, name, context);
-              publish(); await settle(result.value.commands, context);
-              const value = snapshot();
-              finish?.('ok'); context?.emit({ kind: 'completed', status: 'ok', revision }); return ok(value);
-            } catch (cause) { finish?.('defect'); context?.emit({ kind: 'completed', status: 'defect', revision }); throw cause; }
+              commit(result.value.state, name, context); publish();
+              yield* settle(result.value.commands, context);
+              const value = snapshot(); finish?.('ok'); context?.emit({ kind: 'completed', status: 'ok', revision }); return ok(value);
+            }).pipe(Effect.onExit(exit => Effect.sync(() => {
+              if (exit._tag === 'Failure') { finish?.('defect'); context?.emit({ kind: 'completed', status: 'defect', revision }); }
+            })));
           });
-          tail = task.catch(() => undefined);
+          // Reserve the semaphore before notifying observers: a reentrant dispatch
+          // must queue behind this accepted request. Preserve the Promise API's
+          // microtask start boundary rather than yielding a whole scheduler turn.
+          const task = runPromise(dispatchLock.withPermit(Effect.andThen(Effect.promise(() => Promise.resolve()), program)));
           context?.emit({ kind: 'queued' });
           return task;
         },

@@ -1,0 +1,452 @@
+{
+  "scope": "Physical diff vs preserved dirty working tree, not HEAD. Counts include moved/replaced code and cannot be described as net semantic runtime deletions.",
+  "files": [
+    {
+      "path": "adapters/effect/src/index.ts",
+      "sha256": null,
+      "beforeLines": 61,
+      "afterLines": 0,
+      "added": 0,
+      "removed": 61,
+      "kind": "deleted"
+    },
+    {
+      "path": "src/framework/action.ts",
+      "sha256": "088abd5759ed8d0e89d0b396c73b6697e5cf13f050fd7075fc268deeed95b6df",
+      "beforeLines": 72,
+      "afterLines": 78,
+      "added": 28,
+      "removed": 22,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/application.ts",
+      "sha256": "d5c3616f105fc3bcc3919f776e601a74c4b5a69450b4141b761770736a840787",
+      "beforeLines": 150,
+      "afterLines": 150,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/audit.ts",
+      "sha256": "2ebc27807ed51e2d87222007b816c13fb0d0b90bd74195c6153c303c5644f0e7",
+      "beforeLines": 35,
+      "afterLines": 35,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/authoring-view.ts",
+      "sha256": "05b96b9793bb63e7eee007697338eea25e6ca34f22bb5ab89c7958bf4a6b22bb",
+      "beforeLines": 185,
+      "afterLines": 185,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/authoring.ts",
+      "sha256": "0256d197ead4ad348da5c19724b438cd7a60b8317adff5242cf1aa736bf48429",
+      "beforeLines": 456,
+      "afterLines": 428,
+      "added": 87,
+      "removed": 115,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/business.ts",
+      "sha256": "1676290e7172d1a9b9283f7a257331b916677cd5cf4458e79c391e4148d4d2ab",
+      "beforeLines": 343,
+      "afterLines": 337,
+      "added": 9,
+      "removed": 15,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/collection-effects.ts",
+      "sha256": "83fe2bbdfaed187d71304d3a12bf47a3a60a81a9334a68cef61b29492d371eca",
+      "beforeLines": 28,
+      "afterLines": 20,
+      "added": 11,
+      "removed": 19,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/command.ts",
+      "sha256": "05b6bb46e4d6dd8b3dceadfb64cea09916617bb1a03a1f9e909cf76e50f8aa5a",
+      "beforeLines": 19,
+      "afterLines": 19,
+      "added": 3,
+      "removed": 3,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/compile-operation.ts",
+      "sha256": "e64fe026f26feee4984cf9974e9e47ae77083a98be7f9409075f1b53b41d9ee3",
+      "beforeLines": 0,
+      "afterLines": 105,
+      "added": 105,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/effect-runtime.ts",
+      "sha256": "c90edfe85c5a00e153e39355b24e82fa6fa8f8b14d635f9bb2137a7f7617b885",
+      "beforeLines": 0,
+      "afterLines": 74,
+      "added": 74,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/engine-contract.ts",
+      "sha256": null,
+      "beforeLines": 30,
+      "afterLines": 0,
+      "added": 0,
+      "removed": 30,
+      "kind": "deleted"
+    },
+    {
+      "path": "src/framework/engine-definition.ts",
+      "sha256": "1e493249ee5414b6e41eb8cf430ed92ba44fd77ff3fa831bc17e4350654cf8fb",
+      "beforeLines": 17,
+      "afterLines": 20,
+      "added": 5,
+      "removed": 2,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/engine-host.ts",
+      "sha256": null,
+      "beforeLines": 100,
+      "afterLines": 0,
+      "added": 0,
+      "removed": 100,
+      "kind": "deleted"
+    },
+    {
+      "path": "src/framework/execution-control.ts",
+      "sha256": "cc37ae22948501e541c8f932fd50b0758e66934ed61ac710483cf27578601e5b",
+      "beforeLines": 13,
+      "afterLines": 9,
+      "added": 0,
+      "removed": 4,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/execution.ts",
+      "sha256": "d6eddac8aad5d24de2810d75659391282533861979187ecb93f95b84433244f6",
+      "beforeLines": 100,
+      "afterLines": 98,
+      "added": 6,
+      "removed": 8,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/experimental-jsx.ts",
+      "sha256": "b60b6d3baddfca68e158b34cf7a0e632515b16afc7eab4876a6121096babe06e",
+      "beforeLines": 3,
+      "afterLines": 3,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/group-runtime.ts",
+      "sha256": "6876f65e2fe435fa491c7581f8376422a2785180ebd5b4f6aa6759d187c06ece",
+      "beforeLines": 48,
+      "afterLines": 51,
+      "added": 3,
+      "removed": 0,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/identity.ts",
+      "sha256": "ed7580d9c513501aff1cda8a9b38ffb392e1357217f7b80d81c4721f2fcccf1f",
+      "beforeLines": 32,
+      "afterLines": 32,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/index.ts",
+      "sha256": "e443f3def9b605225f9a2b6f228f1f94b53062114e5bd9e7d00cc83a726ab491",
+      "beforeLines": 39,
+      "afterLines": 40,
+      "added": 3,
+      "removed": 2,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/instrumentation.ts",
+      "sha256": "089b7c7d2e250981d1cb3bdd33f8e7ce1aeafb8c8892e21ec4f63179fae72b60",
+      "beforeLines": 23,
+      "afterLines": 28,
+      "added": 12,
+      "removed": 7,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/model.ts",
+      "sha256": "c457118aff0adf0a52144ef283db4d923b683a0cdac0624d8f6bc0453642ce0f",
+      "beforeLines": 254,
+      "afterLines": 257,
+      "added": 18,
+      "removed": 15,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/notification-channel.ts",
+      "sha256": "c4e84fc71fc7e3f1221ef5dc525e45bf8ffc81616da655ff1454311e906bf2c3",
+      "beforeLines": 0,
+      "afterLines": 41,
+      "added": 41,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/observation.ts",
+      "sha256": "b2d5bda518c568528df251e8271c0663fe7bf2571725d4f5166ff0e008f60cc1",
+      "beforeLines": 42,
+      "afterLines": 42,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/operation-contract.ts",
+      "sha256": "5d81abdc915de7b5464e4dd08c4af16caff8de6287a63c6431521ae44f3e8b77",
+      "beforeLines": 0,
+      "afterLines": 28,
+      "added": 28,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/operation-runtime.ts",
+      "sha256": "c63565c3470f713dc83782ce7ea12cc016aa3b8ff4c3f7efaa8f1de143a5c79c",
+      "beforeLines": 0,
+      "afterLines": 56,
+      "added": 56,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/operation-table.ts",
+      "sha256": "5679d75db937c7191ccf9eb55d5092596737bb1530b455acfded92cd49f3f431",
+      "beforeLines": 15,
+      "afterLines": 15,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/process.ts",
+      "sha256": "f14b376cf369b9e43bbeb381820bb2ee3e3bd069ae4911b001b427cc12b6caa8",
+      "beforeLines": 110,
+      "afterLines": 116,
+      "added": 50,
+      "removed": 44,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/program.ts",
+      "sha256": "33605cdb81eaff0fe09cc477de846990864a9e6abee313238040eae5ed2f86cd",
+      "beforeLines": 125,
+      "afterLines": 133,
+      "added": 48,
+      "removed": 40,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/receipt-program.ts",
+      "sha256": "ac9fd41bf5720ee77f47ce98c96cec6a77f401acef18597657dcd5c5cf58171f",
+      "beforeLines": 0,
+      "afterLines": 34,
+      "added": 34,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/replay.ts",
+      "sha256": "4cec83cdd6449b195bbb1fc36e20104e68d4418b7831cf4f76f3adc175e83538",
+      "beforeLines": 120,
+      "afterLines": 135,
+      "added": 48,
+      "removed": 33,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/result.ts",
+      "sha256": "fbb1144091c801e34787f52a2521612e9103f3df984f32644855eb20ab50d93e",
+      "beforeLines": 19,
+      "afterLines": 19,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/retry.ts",
+      "sha256": "524f38439843653b6eb68d4f7d6c6df5711aa9c18fc1b3592a751c90dffccc1f",
+      "beforeLines": 53,
+      "afterLines": 61,
+      "added": 31,
+      "removed": 23,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/schema.ts",
+      "sha256": "8e8ea916d59d8eaa1e7a7bd14508bbcace5d3963657a40e1300dea24cf5fb64d",
+      "beforeLines": 17,
+      "afterLines": 17,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/snapshot.ts",
+      "sha256": "af64c2926f405be7529e11cc665d0c5d4d3ef349390866ee64b97a4f0eca9aaa",
+      "beforeLines": 138,
+      "afterLines": 138,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/structure.ts",
+      "sha256": "46acd9be398a4142ae5e6e24f1874b67e8425c6dea38f192100833f2dd94f08f",
+      "beforeLines": 139,
+      "afterLines": 139,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/testing-sequences.ts",
+      "sha256": "65b349109b9ca5ae0978051d5581160955b2cd0f3b17f5e212b84d906ec17b26",
+      "beforeLines": 188,
+      "afterLines": 188,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/testing.ts",
+      "sha256": "5552164ea46b41b47c2bdf31b7305ce05ad6a3fe2306691dcb457080b1910b71",
+      "beforeLines": 98,
+      "afterLines": 98,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/transaction.ts",
+      "sha256": "85370df667485be42f30031337690384ff8576c489652cdfb82590292fe0e7db",
+      "beforeLines": 130,
+      "afterLines": 130,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/use-case-group.ts",
+      "sha256": "f5a7f132f156b2a5275edf6e3f057a3be95aa00e294494c5fdfd04f1d2d1b9c4",
+      "beforeLines": 40,
+      "afterLines": 40,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/use-case.ts",
+      "sha256": "6418cd40a1bc380ffbb8f9fb4f45c9c1d87c0be19b3d20f0dcc5607070198aeb",
+      "beforeLines": 54,
+      "afterLines": 57,
+      "added": 4,
+      "removed": 1,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/validation.ts",
+      "sha256": "7e4915541dcb1381ce1dcfdd5d2337de263447ac4938a2c5a88999c9461ac8b8",
+      "beforeLines": 82,
+      "afterLines": 82,
+      "added": 0,
+      "removed": 0,
+      "kind": "unchanged"
+    },
+    {
+      "path": "src/framework/wiring.ts",
+      "sha256": "795a0342753936a23172f0289a83ca0cb4ec309a2b92e21a2d8d93fa2bb781f4",
+      "beforeLines": 153,
+      "afterLines": 153,
+      "added": 36,
+      "removed": 36,
+      "kind": "modified"
+    },
+    {
+      "path": "src/framework/workflow.ts",
+      "sha256": "355b7cb6be736c49156130464c11228733f59de2c2bf1d0f053ad2baa0540276",
+      "beforeLines": 206,
+      "afterLines": 223,
+      "added": 67,
+      "removed": 50,
+      "kind": "modified"
+    }
+  ],
+  "totals": {
+    "added": 807,
+    "removed": 630
+  },
+  "deletedPaths": [
+    "adapters/effect/src/index.ts",
+    "src/framework/engine-contract.ts",
+    "src/framework/engine-host.ts"
+  ],
+  "moves": [
+    {
+      "from": "src/framework/engine-host.ts",
+      "to": "src/framework/compile-operation.ts",
+      "meaning": "Declaration interpretation retained and changed; not all old host lines are deleted runtime."
+    },
+    {
+      "from": "src/framework/engine-contract.ts",
+      "to": "src/framework/operation-contract.ts",
+      "meaning": "Internal phase contract changed to Effects; retained meaning, not pure deletion."
+    },
+    {
+      "from": "adapters/effect/src/index.ts",
+      "to": "src/framework/operation-runtime.ts",
+      "meaning": "Effect orchestration integrated into core. Adapter deletion includes relocated policy; not entirely eliminated code."
+    }
+  ],
+  "removedAlgorithms": [
+    "Promise recursion in Process",
+    "Promise tail in Program",
+    "Promise memoization/resolution in Resource",
+    "custom concurrent worker pool",
+    "retry timer and attempt loop",
+    "default-vs-Effect engine dispatch",
+    "instrumentation WeakMap and Workflow private evaluation Symbol",
+    "publication WeakMap",
+    "duplicate receipt orchestration"
+  ],
+  "retained": [
+    "JSX and synchronous Hook scope",
+    "checked heterogeneous graph erasure",
+    "business snapshots, identifiers, receipt/outbox/transaction policies",
+    "trace/capture and diagnostic callback bridge"
+  ],
+  "forbiddenReferencesChecked": [
+    "effectEngine",
+    "OperationEngine",
+    "observeEvaluation",
+    "engine-host",
+    "engine-contract",
+    "publicationScopes"
+  ]
+}

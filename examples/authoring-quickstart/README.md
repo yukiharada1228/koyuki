@@ -1,5 +1,7 @@
 # 最初の業務操作を作る
 
+開発tarballはEffectをproduction dependencyとして含みます。JSX・Hooks・純粋な業務関数の書き方に実行器の選択は不要です。[実行基盤と中断契約](../../docs/effect-unification.md)、[Workersの配布物検証](../../docs/effect-followup.md)を参照してください。registryのalpha.6は移行前の公開版です。
+
 React経験者向けのalpha.6 Quick Start。純粋な業務関数 → Operation → JSXの実行スコープ → Guard → trace → 再送の順に試す。
 
 alpha.6のnpmパッケージに含まれる`koyuki/experimental`を使う。alpha.5以前にはこの入口は含まれない。Reactは不要。Hooksは構成時に依存を取得する仕組みで、Reactの再描画・useState・useEffectは提供しない。

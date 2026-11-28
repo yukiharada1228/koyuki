@@ -1,9 +1,10 @@
+import * as Effect from 'effect/Effect';
 import { inheritDetailed } from './instrumentation.js';
 import { isPlainRecord } from './snapshot.js';
 import { registerStructure, structureOf, structureSequence } from './structure.js';
 import { captureLoad, type ActionLoad } from './action.js';
 // Declare business operations over the shared command and replay runtime.
-import { workflow, Workflow, observeEvaluation, type Evaluation, type WorkflowCapture, type Rule, type StageObserver, type StageReceiver } from './workflow.js';
+import { workflow, Workflow, type Evaluation, type WorkflowCapture, type Rule, type StageObserver, type StageReceiver } from './workflow.js';
 import type { Result } from './result.js';
 import type { Step, UniversalRuleOutput, UniversalRecordOutput } from './model.js';
 import type { GroupExecution } from './use-case-group.js';
@@ -277,15 +278,15 @@ export function business(definition: object) {
       if (typeof stage === 'function') {
         // A callable structural Step can hide a different outer function when
         // assigned to Step alone. Never silently choose one of two rule bodies.
-        if ('rule' in stage || observeEvaluation in stage) throw new TypeError('AmbiguousBusinessStage');
+        if ('rule' in stage || 'toEffect' in stage) throw new TypeError('AmbiguousBusinessStage');
         return workflow(`run:${index + 1}`, stage);
       }
       if (stage === null || typeof stage !== 'object') throw new TypeError('BusinessRequiresRule');
       if (stage instanceof Workflow) {
         if ('rule' in stage) throw new TypeError('AmbiguousBusinessStage');
-        const observed = stage[observeEvaluation];
-        return registerStructure(new Workflow(stage.name, [...stage.steps], (input: unknown, observe) =>
-          observed(input, observe)), structureOf(stage));
+        const build = stage.toEffect.bind(stage);
+        return registerStructure(Workflow.compile(stage.name, [...stage.steps], (input: unknown, observe, state) =>
+          build(input, observe, state)), structureOf(stage));
       }
       const { name, rule } = stage;
       if (typeof name !== 'string' || typeof rule !== 'function') throw new TypeError('BusinessRequiresRule');
@@ -295,7 +296,7 @@ export function business(definition: object) {
     const selectedLoad = custom ? entry.load : sharedLoad;
     if (selectedLoad === undefined) throw new TypeError('BusinessRequiresLoad');
     const load = captureLoad(selectedLoad);
-    const decide = (capture?: StageObserver) => registerStructure(new Workflow<unknown, unknown, unknown>(name, rules.flatMap(flow => flow.steps), (input, live) => {
+    const decide = (capture?: StageObserver) => registerStructure(Workflow.compile<unknown, unknown, unknown>(name, rules.flatMap(flow => flow.steps), (input, live, state) => {
       // Selected capture and live instrumentation observe the same explicit inner
       // stages. Keep the existing outer-before-inner input / reverse-result order.
       let observe = capture ?? live;
@@ -306,15 +307,8 @@ export function business(definition: object) {
             { defect: () => { inner.defect?.(); outer.defect?.(); } });
         }, { live: live.live, scope: live.scope });
       }
-      let value = input;
-      const trace: Evaluation<unknown, unknown>['trace'][number][] = [];
-      for (const flow of rules) {
-        const next = flow[observeEvaluation](value, observe);
-        trace.push(...next.trace);
-        if (!next.result.ok) return { result: next.result, trace };
-        value = next.result.value;
-      }
-      return { result: { ok: true, value }, trace };
+      return rules.reduce<Effect.Effect<unknown, unknown>>((program, flow) =>
+        Effect.flatMap(program, value => flow.toEffect(value, observe, state)), Effect.succeed(input));
     }), structureSequence(...rules.map(flow => structureOf(flow))));
     const command = group.on(name, { load, decide: decide() });
     const runDetailed = async <A, B>(input: unknown, capture?: WorkflowCapture<A, B>) => {

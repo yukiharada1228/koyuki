@@ -34,6 +34,7 @@ try {
   copyFileSync(join(root, 'examples/authoring/main.tsx'), join(workspace, 'main.tsx'));
   copyFileSync(join(root, 'examples/authoring/three-businesses.tsx'), join(workspace, 'three-businesses.tsx'));
   copyFileSync(join(root, 'examples/authoring/captured-exports.tsx'), join(workspace, 'captured-exports.tsx'));
+  copyFileSync(join(root, 'scripts/fixtures/request-cancellation-contracts.tsx'), join(workspace, 'request-cancellation-contracts.tsx'));
   copyFileSync(join(root, 'scripts/fixtures/authoring-key-contracts.ts'), join(workspace, 'key-contracts.ts'));
   copyFileSync(join(root, 'scripts/fixtures/authoring-declaration-contracts.tsx'), join(workspace, 'declaration-contracts.tsx'));
   copyFileSync(join(root, 'examples/authoring/README.md'), join(workspace, 'README.md'));
@@ -58,7 +59,7 @@ try {
   source('src/examples/expense.ts', 'domain/routing.ts', [["'../framework/index.js'", "'koyuki'"]]);
   source('src/expenses/repository.ts', 'domain/repository.ts', [["'../framework/index.js'", "'koyuki'"], ["'./domain.js'", "'./expenses.js'"]]);
   writeFileSync(join(workspace, 'package.json'), JSON.stringify({ private: true, type: 'module', scripts: { check: 'tsc --noEmit', start: 'tsx main.tsx' }, dependencies: { koyuki: 'file:./koyuki-development.tgz' }, devDependencies: { typescript: '7.0.2', tsx: '4.23.15' } }, null, 2));
-  writeFileSync(join(workspace, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noUncheckedIndexedAccess: true, noEmit: true, types: [], lib: ['ES2022', 'DOM'], jsx: 'react', jsxFactory: 'h' }, include: ['main.tsx', 'captured-exports.tsx', 'expense.tsx', 'expense-replay.tsx', 'expense-budget.tsx', 'leave.tsx', 'leave-replay.tsx', 'registration.tsx', 'three-businesses.tsx', 'dashboard.ts', 'leave-domain.ts', 'key-contracts.ts', 'declaration-contracts.tsx', 'domain/*.ts'] }, null, 2));
+  writeFileSync(join(workspace, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noUncheckedIndexedAccess: true, noEmit: true, types: [], lib: ['ES2022', 'DOM'], jsx: 'react', jsxFactory: 'h' }, include: ['main.tsx', 'captured-exports.tsx', 'expense.tsx', 'expense-replay.tsx', 'expense-budget.tsx', 'leave.tsx', 'leave-replay.tsx', 'registration.tsx', 'three-businesses.tsx', 'dashboard.ts', 'leave-domain.ts', 'key-contracts.ts', 'declaration-contracts.tsx', 'request-cancellation-contracts.tsx', 'domain/*.ts'] }, null, 2));
   if (verify) {
     run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], workspace);
     for (const dependency of ['react', '@types/react', '@types/node']) assert(!existsSync(join(workspace, 'node_modules', dependency)), `Unexpected dependency: ${dependency}`);
@@ -74,6 +75,17 @@ try {
       writeFileSync(config, JSON.stringify(emit));
       run('npm', ['exec', '--', 'tsc'], workspace);
       writeFileSync(config, original);
+      const cancellationClient = join(workspace, 'request-control-client.ts');
+      writeFileSync(cancellationClient, `import { app, operation, inferred } from './declarations/request-cancellation-contracts.js';
+import type { Result } from 'koyuki';
+const signal = new AbortController().signal;
+const result: Promise<Result<{ total: number }, 'Negative' | 'Offline'>> = app.execute(operation, { amount: 1 }, { signal });
+// @ts-expect-error Declaration consumer still rejects ambiguous detailed options.
+void app.executeDetailed(operation, { amount: 1 }, { signal });
+void inferred(signal); void result;`);
+      const cancellationConfig = join(workspace, 'request-control-client-config.json');
+      writeFileSync(cancellationConfig, JSON.stringify({ compilerOptions: JSON.parse(original).compilerOptions, files: ['request-control-client.ts'] }));
+      run('npm', ['exec', '--', 'tsc', '-p', cancellationConfig], workspace);
       const declarationClient = readFileSync(join(root, 'examples/authoring/declaration-client.tsx'), 'utf8');
       writeFileSync(join(workspace, 'declaration-client.tsx'), declarationClient);
       const clientConfig = join(workspace, 'declaration-client-config.json');
@@ -116,6 +128,7 @@ try {
       } finally { writeFileSync(leaveDomain, originalDomain); }
       console.log(`TypeScript ${version}: installed experimental subpath, strict inputs/results, JSX, declaration emit and declaration-only consumer passed without Node types.`);
     }
+    console.log(run('npm', ['exec', '--', 'tsx', 'request-cancellation-contracts.tsx'], workspace).trim());
     console.log(run('npm', ['start'], workspace).trim());
     // Runtime-only SQLite integration lives outside the Node-type-free consumer
     // compilation. Every framework import still resolves to the installed SDK.

@@ -1,5 +1,23 @@
 # Changes
 
+## Unreleased — Workers public types
+
+Public declarations no longer expose Effect execution graphs or Context services. Workers-only TypeScript 6/7 consumers and Wrangler-generated runtime types pass without DOM, Node types or skipLibCheck. The packed SDK is verified in stable and current Wrangler workerd. Async Result/report boundaries are shared; business Result, trace, replay and persistence contracts are retained. See docs/effect-followup.md.
+
+## Unreleased — sole Effect execution foundation
+
+Effect 4.1.7 is now a production dependency. Application, Resource, Workflow and existing low-level facades compose Effect programs. Removed engine selection and the independent Effect prototype adapter. Per-request cancellation is supported by the normal Application. Scope finalizers may be asynchronous; defects remain observable. See docs/effect-unification.md for migration, replay boundaries and Workers type limitations.
+
+## [Unreleased]
+
+- Add per-invocation cancellation options, explicit unsupported/aborted errors, common interpreter contracts, and cancellation-safe diagnostic closure.
+
+- Add an experimental interpreter seam and a source-only Effect expense execution prototype, preserving rule trace and durable receipt contracts.
+
+- Add Standard Schema boundary parsing with transformed output inference; Valibot booking example and isolated package verification.
+- Add fast-check expense/replay sequence properties and a development-only Effect comparison.
+- Public declarations now depend on @standard-schema/spec; emitted core JS still has no external runtime imports.
+
 ## Unreleased
 
 変更なし。
@@ -239,3 +257,7 @@ Workers検証サンプルもnpmのalpha.4へ切り替え、型チェック・bun
 
 公開後、作業ツリー外でnpmからalpha.3を新規インストールし、通常実行・再送・詳細記録・4種類の誤定義の拒否を確認。
 再現コマンド：`npm run test:quickstart:registry`。
+
+- Experimental engine port now receives request-owned load/calculate/commit/receipt capabilities instead of raw declarations. Effect prototype moved to a private standalone adapter using public imports only; prior prototype compile/run contract is intentionally replaced.
+
+- Added a JSX/Resource shipping example using the optional Effect adapter, replay contracts, package-consumer checks, isolated specification-change comparison and reproducible runtime/bundle measurements. The default engine is unchanged.

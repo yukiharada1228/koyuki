@@ -9,7 +9,8 @@
     "lib": [
       "ES2022",
       "DOM"
-    ]
+    ],
+    "stripInternal": true
   },
   "include": [
     "src/framework/index.ts",

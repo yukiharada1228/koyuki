@@ -23,12 +23,12 @@
     "demo:program": "tsx src/examples/tag-program.ts",
     "test:program": "tsx --test src/program.test.ts",
     "build:view": "node scripts/build-view.mjs",
-    "pretest": "npm run build:view",
+    "pretest": "npm run build:view && npm run build",
     "demo:expenses": "tsx src/expenses/demo.ts",
     "test:expenses": "tsx --test src/expenses.test.ts",
     "demo:expenses:sqlite": "tsx src/expenses/sqlite-demo.ts",
     "test:expenses:sqlite": "tsx --test src/expenses-sqlite.test.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/prune-framework-dist.mjs",
     "prepack": "npm run build",
     "check:inventory": "npm --prefix examples/inventory run check",
     "test:inventory": "npm --prefix examples/inventory test",
@@ -85,7 +85,24 @@
     "demo:authoring:dashboard": "tsx src/experiments/react-business/dashboard-demo.tsx",
     "test:expense-budget:package": "node scripts/test-expense-budget-package.mjs",
     "test:authoring:quickstart:registry": "node scripts/authoring-quickstart.mjs --verify --registry",
-    "prepare:authoring:quickstart:registry": "node scripts/authoring-quickstart.mjs --registry --prepare"
+    "prepare:authoring:quickstart:registry": "node scripts/authoring-quickstart.mjs --registry --prepare",
+    "test:schema:package": "node scripts/test-schema-package.mjs",
+    "test:adoption": "tsx --test src/schema.test.ts src/third-party-properties.test.ts src/effect-comparison.test.tsx",
+    "test:effect:engine": "tsx --test src/effect-engine.test.tsx src/effect-cancellation.test.tsx",
+    "test:effect:portable": "node scripts/test-effect-engine-portable.mjs",
+    "measure:effect:engine": "node scripts/measure-effect-engine.mjs",
+    "check:effect:inventory": "node scripts/measure-effect-engine.mjs --check",
+    "precheck": "npm run build",
+    "pretest:effect:engine": "npm run build",
+    "pretest:effect:portable": "npm run build",
+    "test:effect:package": "node scripts/test-effect-unified-package.mjs",
+    "pretest:adoption": "npm run build",
+    "test:effect:shipping": "tsx --test src/effect-shipping.test.tsx",
+    "pretest:effect:shipping": "npm run build",
+    "predemo:shipping": "npm run build",
+    "measure:effect:unification": "node scripts/measure-effect-unification.mjs",
+    "test:effect:workers": "node scripts/test-effect-workers-package.mjs",
+    "test:effect:workers:types": "node scripts/test-effect-workers-package.mjs --types-only"
   },
   "devDependencies": {
     "@babel/parser": "8.1.3",
@@ -95,11 +112,13 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "fast-check": "4.11.0",
     "hono": "^4.13.21",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "valibot": "1.5.0"
   },
   "version": "0.1.0-alpha.6",
   "description": "Declarative, functional business workflows for TypeScript",
@@ -134,5 +153,9 @@
   "homepage": "https://github.com/yukiharada1228/koyuki#readme",
   "bugs": {
     "url": "https://github.com/yukiharada1228/koyuki/issues"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "1.1.0",
+    "effect": "4.1.7"
   }
 }

@@ -1,12 +1,14 @@
 # ランタイムと依存の方針
 
-alpha.4から、公開するコアは次の方針を守る。
-npmのalpha.4で利用できる。alpha.3以前にはnode:crypto依存がある。
+未公開開発版はEffect 4.1.7を唯一の実行基盤として利用します。[単一基盤への移行](effect-unification.md)、[公開型とWorkersの検証](effect-followup.md)を参照してください。以下の公開版についての記録と区別します。
+
+alpha.4〜alpha.6の公開版は実行時・型とも外部依存ゼロ。alpha.3以前にはnode:crypto依存がある。
+次の開発版では既存ライブラリの利用を認め、以下の契約とする。公開済みalpha.6の内容は変更しない。
 
 - ECMAScript組み込みとWeb標準APIのみを使用する。
 - Node / Bun / Denoなど特定ランタイム固有のAPIをコアに持ち込まない。
-- 実行時の外部パッケージ依存を持たない。dependencies・optionalDependencies・peerDependencies・同梱依存は空。
-- 公開する型定義も@types/nodeなどの外部型パッケージを要求しない。
+- 現在の配布JSは外部パッケージをimportしない。dependenciesには公開型が参照する`@standard-schema/spec@1.1.0`を含む。optionalDependencies・peerDependencies・同梱依存は空。将来の実行時依存は目的と互換性を確認して採用する。
+- 公開する型定義はStandard Schemaの型を参照するが、@types/nodeなどランタイム固有の型パッケージを要求しない。
 - ビルド・テスト・ドキュメント・サンプル用の依存はdevDependenciesへ置く。
 - DBやHTTPなどのアダプターはコアの外で利用者が選ぶ。現在のSQLite・React・Honoサンプルをコアからimportしない。
 
@@ -50,3 +52,5 @@ SQLiteを使うサンプルには引き続きNode.jsが必要。
 
 通常の業務処理では[決定値と診断用snapshotを分離する](opaque-decisions.md)。
 実際のSymbol属性やクラスをsaveへ渡す場合もWeb標準APIだけを使い、Node globalsなしのbundleで検証する。
+
+依存の採用理由とValibot・fast-check・Effectの配置は[既存ライブラリの利用方針](library-adoption.md)に記載する。

@@ -1,3 +1,18 @@
+import { notificationChannel } from './notification-channel.js';
+import * as Effect from 'effect/Effect';
+import * as Exit from 'effect/Exit';
+import * as Cause from 'effect/Cause';
+import * as Queue from 'effect/Queue';
+import { runPromise, observeProgram, fromDomainResult, type EvaluationState } from './effect-runtime.js';
+export type { ExecutionScopeOptions } from './operation-runtime.js';
+import type { ExecutionScopeOptions } from './operation-runtime.js';
+import * as EffectContext from 'effect/Context';
+import * as Option from 'effect/Option';
+import type { Definition, RuntimeDefinition } from './engine-definition.js';
+import { compileOperation } from './compile-operation.js';
+import { ExecutionAborted, type OperationExecutionOptions } from './execution-control.js';
+export { ExecutionAborted } from './execution-control.js';
+export type { OperationExecutionOptions } from './execution-control.js';
 /** Experimental authoring API. Mount is synchronous; IO belongs to execute. */
 import { defineCommand, defineAction, process, workflow, withReplay, type Result, type Execution, type ReplayBoundary, type ReplayInputError, type ReplayReport } from './index.js';
 import { createObservation, type ObservationReport } from './observation.js';
@@ -26,7 +41,7 @@ export interface BusinessOperation<I, O, E, D extends OperationReport<O, E> = Ac
 }
 type Node = Readonly<{ evaluate: () => void }>;
 type Children = Node | readonly Children[] | null;
-interface Frame { values: ReadonlyMap<symbol, unknown>; handlers: Map<object, unknown>; names: Set<string>; events: Map<string, BusinessEvent<never>>; routes: Map<object, object[]>; collect?: BusinessEvent<never>[]; guards?: readonly ExecutionGuard[] }
+interface Frame { values: EffectContext.Context<never>; handlers: Map<object, unknown>; names: Set<string>; events: Map<string, BusinessEvent<never>>; routes: Map<object, object[]>; collect?: BusinessEvent<never>[]; guards?: readonly ExecutionGuard[]; scope?: ExecutionScopeOptions }
 let current: Frame | undefined;
 function frame(): Frame {
   if (!current) throw new Error('HooksRequireComponentEvaluation');
@@ -54,14 +69,23 @@ export namespace h { export namespace JSX {
 export function Fragment({ children }: { children: Children }): Node {
   return { evaluate: () => visit(children) };
 }
-export function createContext<T>() {
+let contextSequence = 0;
+export interface BusinessContext<T> {
+  readonly id: symbol;
+  /** @internal Effect's dependency key is an implementation detail. */
+  readonly service: EffectContext.Service<T, T>;
+  readonly Provider: (props: { value: T; children: Children }) => Node;
+  readonly type: T | undefined;
+}
+export function createContext<T>(): BusinessContext<T> {
+  const service = EffectContext.Service<T>(`koyuki.context.${++contextSequence}`);
   const id = Symbol('Context');
   return {
-    id,
+    id, service,
     Provider({ value, children }: { value: T; children: Children }): Node {
       return { evaluate() {
         const parent = frame();
-        const values = new Map(parent.values); values.set(id, value);
+        const values = EffectContext.add(parent.values, service, value);
         within({ ...parent, values }, () => visit(children));
       } };
     },
@@ -71,8 +95,9 @@ export function createContext<T>() {
 }
 export function useContext<T>(context: ReturnType<typeof createContext<T>>): T {
   const values = frame().values;
-  if (!values.has(context.id)) throw new Error('MissingContextProvider');
-  return values.get(context.id) as T;
+  const value = EffectContext.getOption(values, context.service);
+  if (Option.isNone(value)) throw new Error('MissingContextProvider');
+  return value.value;
 }
 /** Execution gates are separate from the domain Result and run before replay lookup or IO. */
 type ExecutionGuard = (operation: Readonly<{ name: string }>) => Result<void, unknown> | Promise<Result<void, unknown>>;
@@ -93,16 +118,19 @@ function guarded<H extends object>(name: string, handler: H): H {
   if (!guards.length) return handler;
   const bound = handler as unknown as OperationHandler<unknown, unknown, unknown, OperationReport<unknown, unknown>>;
   const detail = bindDetailedFunction(bound, bound.runDetailed);
-  const perform = async (input: unknown, observe?: StageObserver) => {
-    for (const check of guards) {
-      const receive = observe?.(`${name}:guard`, undefined);
-      let result: Result<void, unknown>;
-      try { result = await check(Object.freeze({ name })); }
-      catch (cause) { receive?.defect?.(); throw cause; }
-      receive?.(result);
-      if (!result.ok) throw new ExecutionDenied(name, result.error);
+  const perform = async (input: unknown, observe?: StageObserver, control?: OperationExecutionOptions) => {
+    const state: EvaluationState = { trace: [] };
+    const gate = Effect.forEach(guards, check => observeProgram(`${name}:guard`, undefined,
+      Effect.promise(async () => check(Object.freeze({ name }))).pipe(Effect.flatMap(fromDomainResult)), observe, state, false).pipe(
+        Effect.catch(error => Effect.die(new ExecutionDenied(name, error)))), { discard: true });
+    const exit = await Effect.runPromiseExit(gate, { signal: control?.signal });
+    if (Exit.isFailure(exit)) {
+      if (Cause.hasInterruptsOnly(exit.cause)) throw new ExecutionAborted(name, false, control?.signal?.reason);
+      throw Cause.squash(exit.cause);
     }
-    return invokeDetailed(detail, input, observe);
+    // The save boundary owns its own interruption mask and receipt semantics.
+    // Do not interrupt an opaque Promise around that boundary and lose commit evidence.
+    return invokeDetailed(detail, input, observe, control);
   };
   const protectedHandler = {
     run: async (input: unknown) => (await perform(input)).result,
@@ -115,75 +143,9 @@ function guarded<H extends object>(name: string, handler: H): H {
 export function createApplicationTemplate(root: Node, options?: AuthoringOptions) {
   return Object.freeze({ scope: (provide: (children: Node) => Node) => createApplication(provide(root), options) });
 }
-type Definition<I, C, LE, O, DE, S, SE> = {
-  name: string;
-  load: ActionLoad<I, C, LE>;
-  execute: Rule<NoInfer<C>, O, DE> | (Workflow<C, O, DE> & { readonly run: Rule<NoInfer<C>, O, DE> })
-    | { readonly runDetailed: (input: NoInfer<C>) => Promise<ActionReport<O, DE>> };
-  save: (value: NoInfer<O>, request: NoInfer<I>, events: readonly EventEnvelope[]) => Promise<Result<S, SE>>;
-  emits?: readonly Emission<NoInfer<O>>[];
-};
-function commandFor<I, C, LE, O, DE, S, SE>(definition: Definition<I, C, LE, O, DE, S, SE>) {
-  const execute = definition.execute;
-  const decide = execute instanceof Workflow ? execute
-    : typeof execute === 'function' ? workflow(`${definition.name}:execute`, execute) : undefined;
-  const effectful = typeof execute === 'object' && !(execute instanceof Workflow) ? execute : undefined;
-  const emissions = definition.emits?.map(item => ({ event: item.event, project: item.project }));
-  const forRequest = (request: I, publications: EventEnvelope[], observe?: StageObserver) => {
-    const save = async (value: O) => {
-      // Project before commit: defects cannot turn a committed result into a retryable failure.
-      const events = (emissions ?? []).map(item => Object.freeze({ id: crypto.randomUUID(), type: item.event.name, payload: snapshotData(item.project(value)) }));
-      const result = await definition.save(value, request, snapshotData(events));
-      const replay = Boolean((definition as { replay?: unknown }).replay);
-      if (result.ok && (!replay || (result.value as Execution<unknown>).kind === 'committed')) { publications.push(...events); collectPublications(observe, events); }
-      return result;
-    };
-    return decide
-      ? defineCommand({ operation: definition.name, load: definition.load, decide, save })
-      : defineAction({ loadName: `${definition.name}:load`, load: definition.load,
-        mutation: process<C>().effect(`${definition.name}:execute`, effectful!).effect(definition.name, save) });
-  };
-  const perform = async (request: I, observe?: StageObserver) => {
-    const publications: EventEnvelope[] = [];
-    const owned = emissions ? snapshotData(request) : request;
-    const report = await invokeDetailed(bindDetailed(forRequest(owned, publications, observe)), owned, observe);
-    return emissions ? { ...report, publications: Object.freeze(publications), deliveries: [] as readonly EventDelivery[] } : report;
-  };
-  const handler = {
-    run: async (request: I) => (await perform(request)).result,
-    runDetailed: registerDetailed((request: I) => perform(request), perform),
-  };
-  emittedEvents.set(handler, emissions?.map(item => item.event) ?? []);
-  return handler;
-}
-type RuntimeDefinition = Definition<unknown, unknown, unknown, unknown, unknown, unknown, unknown> & {
-  replay?: ReplayBoundary<unknown, unknown, unknown, unknown>;
-};
 function useDefinition(definition: RuntimeDefinition): unknown {
-  frame();
-  const command = commandFor(definition);
-  // The replay overload requires save to return the atomic commit/replay envelope.
-  if (!definition.replay) return command;
-  const replayCommand = command as {
-    run: Handler<unknown, Execution<unknown>, unknown>;
-    runDetailed: (input: unknown) => Promise<ActionReport<Execution<unknown>, unknown>>;
-  };
-  if (!definition.emits) return withReplay(replayCommand, definition.replay);
-  const perform = async (input: unknown, observe?: StageObserver) => {
-    let publications: readonly EventEnvelope[] = [];
-    const attempt = async (request: unknown, inner?: StageObserver) => {
-      const report = await invokeDetailed(bindDetailed(command), request, inner);
-      publications = 'publications' in report ? report.publications as readonly EventEnvelope[] : [];
-      return report as ActionReport<Execution<unknown>, unknown>;
-    };
-    const tracked = { run: async (request: unknown) => (await attempt(request)).result,
-      runDetailed: registerDetailed((request: unknown) => attempt(request), attempt) };
-    const replayed = withReplay(tracked, definition.replay!);
-    const report = await invokeDetailed(bindDetailed(replayed), input, observe);
-    return { ...report, publications: report.result.ok && report.result.value.kind === 'committed' ? publications : [], deliveries: [] as readonly EventDelivery[] };
-  };
-  const handler = { run: async (input: unknown) => (await perform(input)).result, runDetailed: registerDetailed((input: unknown) => perform(input), perform) };
-  emittedEvents.set(handler, emittedEvents.get(command) ?? []);
+  const handler = compileOperation(definition, frame().scope);
+  emittedEvents.set(handler, definition.emits?.map(item => item.event) ?? []);
   return handler;
 }
 type Decision<C> = Rule<C, unknown, unknown> | { readonly run: Rule<C, unknown, unknown> } | { readonly runDetailed: (input: C) => Promise<ActionReport<unknown, unknown>> };
@@ -310,13 +272,13 @@ function validateRoutes(handlers: Map<object, unknown>, events: Map<string, Busi
   };
   for (const event of events.values()) visit(event);
 }
-export interface AuthoringOptions extends ExecutionOptions { readonly maxDeliveries?: number }
+export interface AuthoringOptions extends ExecutionOptions { readonly maxDeliveries?: number; readonly scope?: ExecutionScopeOptions }
 export function createApplication(root: Node, options?: AuthoringOptions) {
   const handlers = new Map<object, unknown>();
   const maxDeliveries = options?.maxDeliveries ?? 1000;
   if (!Number.isSafeInteger(maxDeliveries) || maxDeliveries <= 0) throw new Error('InvalidDeliveryLimit');
   const events = new Map<string, BusinessEvent<never>>(), routes = new Map<object, object[]>();
-  within({ values: new Map(), handlers, names: new Set(), events, routes }, () => visit(root));
+  within({ values: EffectContext.empty(), handlers, names: new Set(), events, routes, scope: options?.scope }, () => visit(root));
   validateRoutes(handlers, events, routes);
   const executions = executionSession(options);
   function entry<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>) {
@@ -327,7 +289,9 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
     if (!handler) throw new Error(`UnregisteredOperation:${operation.name}`);
     return handler;
   }
-  async function runOne<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture?: WorkflowCapture<A, B>) {
+  async function runOne<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture?: WorkflowCapture<A, B>, execution?: OperationExecutionOptions) {
+    const control = execution?.signal ? Object.freeze({ signal: execution.signal }) : undefined;
+    if (control?.signal.aborted) throw new ExecutionAborted(operation.name, false, control.signal.reason);
     const handler = entry(operation), context = executions.create(operation.name);
     context?.emit({ kind: 'queued' });
     context?.emit({ kind: 'started' });
@@ -337,59 +301,73 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
     let observe: StageObserver | undefined = recorder ? Object.assign((step: string, value: unknown): StageReceiver => {
       const outer = context?.observe(step, value), selected = recorder.observe(step, value);
       return Object.assign((result: Result<unknown, unknown>) => { selected(result); outer?.(result); },
-        { defect: () => { selected.defect?.(); outer?.defect?.(); } });
+        { defect: () => { selected.defect?.(); outer?.defect?.(); }, aborted: () => { selected.aborted?.(); outer?.aborted?.(); } });
     }, { live: true as const, scope: context?.observe.scope }) : context?.observe;
     const publications: EventEnvelope[] = [];
     if (!observe && emittedEvents.get(handler)?.length) observe = Object.assign(() => () => {}, { live: true as const });
     if (observe) trackPublications(observe, publications);
     try {
-      const detail = await invokeDetailed(handler.runDetailed, input, observe);
+      const detail = await invokeDetailed(handler.runDetailed, input, observe, control);
       const report = publications.length ? { ...detail, publications: Object.freeze(publications), deliveries: [] as readonly EventDelivery[] } : detail;
       context?.steps(report);
       context?.emit({ kind: 'completed', status: report.result.ok ? 'ok' : 'error' });
       return recorder ? { ...report, ...recorder.report() } : report;
     } catch (cause) {
-      context?.emit({ kind: 'completed', status: cause instanceof ExecutionDenied ? 'denied' : 'defect' });
+      context?.emit({ kind: 'completed', status: cause instanceof ExecutionDenied ? 'denied' : cause instanceof ExecutionAborted ? 'aborted' : 'defect' });
       throw cause;
     }
   }
-  const deliveryListeners = new Set<(delivery: EventDelivery) => void>();
+  const deliveryListeners = notificationChannel<EventDelivery>();
   function record(deliveries: EventDelivery[], delivery: EventDelivery) {
     const frozen = Object.freeze(delivery); deliveries.push(frozen);
-    for (const listener of [...deliveryListeners]) { try { void Promise.resolve(listener(frozen)).catch(() => {}); } catch {} }
+    deliveryListeners.publish(frozen);
   }
-  async function route(publications: readonly EventEnvelope[]) {
-    const queue = [...publications], deliveries: EventDelivery[] = [];
-    let attempts = 0;
-    for (let index = 0; index < queue.length; index++) {
-      const envelope = queue[index]!, event = events.get(envelope.type);
-      if (!event) {
-        record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'error', error: { kind: 'UnknownEvent' } });
-        continue;
-      }
-      const receivers = routes.get(event) ?? [];
-      if (!receivers.length) record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'external' });
-      for (const operation of receivers) {
-        if (++attempts > maxDeliveries) {
-          record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'limit', error: { kind: 'DeliveryLimitExceeded' } });
-          return Object.freeze(deliveries);
-        }
-        const consumer = operation as BusinessOperation<unknown, unknown, unknown>;
-        try {
-          const report = await runOne(consumer, snapshotData(envelope.payload));
-          record(deliveries, { eventId: envelope.id, event: envelope.type, operation: consumer.name, status: report.result.ok ? 'ok' : 'error', trace: report.trace, ...(!report.result.ok ? { error: report.result.error } : {}) });
-          if ('publications' in report) queue.push(...report.publications as readonly EventEnvelope[]);
-        } catch (error) {
-          record(deliveries, { eventId: envelope.id, event: envelope.type, operation: consumer.name, status: error instanceof ExecutionDenied ? 'denied' : 'defect', error });
-        }
-      }
-    }
-    return Object.freeze(deliveries);
+  function route(publications: readonly EventEnvelope[]) {
+    return runPromise(Effect.gen(function* () {
+      const queue = yield* Queue.unbounded<EventEnvelope>();
+      yield* Queue.offerAll(queue, publications);
+      const deliveries: EventDelivery[] = [];
+      let attempts = 0, limited = false;
+      yield* Effect.whileLoop({
+        while: () => !limited && Queue.sizeUnsafe(queue) > 0,
+        body: () => Effect.gen(function* () {
+          const envelope = yield* Queue.take(queue), event = events.get(envelope.type);
+          if (!event) {
+            record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'error', error: { kind: 'UnknownEvent' } });
+            return;
+          }
+          const receivers = routes.get(event) ?? [];
+          if (!receivers.length) record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'external' });
+          yield* Effect.forEach(receivers, operation => Effect.gen(function* () {
+            if (limited) return;
+            if (++attempts > maxDeliveries) {
+              limited = true;
+              record(deliveries, { eventId: envelope.id, event: envelope.type, operation: null, status: 'limit', error: { kind: 'DeliveryLimitExceeded' } });
+              return;
+            }
+            const consumer = operation as BusinessOperation<unknown, unknown, unknown>;
+            // Delivery has its own failure boundary: never replace the already saved result.
+            const result = yield* Effect.promise(async () => {
+              try { return { kind: 'report' as const, report: await runOne(consumer, snapshotData(envelope.payload)) }; }
+              catch (error) { return { kind: 'error' as const, error }; }
+            });
+            if (result.kind === 'report') {
+              const report = result.report;
+              record(deliveries, { eventId: envelope.id, event: envelope.type, operation: consumer.name, status: report.result.ok ? 'ok' : 'error', trace: report.trace, ...(!report.result.ok ? { error: report.result.error } : {}) });
+              if ('publications' in report) yield* Queue.offerAll(queue, report.publications as readonly EventEnvelope[]);
+            } else record(deliveries, { eventId: envelope.id, event: envelope.type, operation: consumer.name, status: result.error instanceof ExecutionDenied ? 'denied' : 'defect', error: result.error });
+          }), { discard: true });
+        }),
+        step: () => {},
+      });
+      return Object.freeze(deliveries);
+    }));
   }
-  function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture: WorkflowCapture<A, B>): Promise<Omit<D, 'observations' | 'observationErrors'> & ObservationReport<A, B>>;
+  function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture: WorkflowCapture<A, B>, execution?: OperationExecutionOptions): Promise<Omit<D, 'observations' | 'observationErrors'> & ObservationReport<A, B>>;
   function executeDetailed<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>): Promise<D>;
-  async function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture?: WorkflowCapture<A, B>) {
-    const report = await runOne(operation, input, capture);
+  function executeDetailed<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture: undefined, execution: OperationExecutionOptions): Promise<D>;
+  async function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture?: WorkflowCapture<A, B>, execution?: OperationExecutionOptions) {
+    const report = await runOne(operation, input, capture, execution);
     return 'publications' in report ? { ...report, deliveries: await route(report.publications as readonly EventEnvelope[]) } : report;
   }
   /** Deliver a persisted, host-owned envelope. A decoder is required at this boundary. */
@@ -405,9 +383,9 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
     }
     return { deliveries: await route([{ ...envelope, payload: decoded.value }]) };
   }
-  function execute<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>): Promise<Result<O, E>> {
+  function execute<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, execution?: OperationExecutionOptions): Promise<Result<O, E>> {
     entry(operation);
-    return executeDetailed(operation, input).then(report => report.result);
+    return executeDetailed(operation, input, undefined, execution ?? {}).then(report => report.result);
   }
   async function start<S, const T extends ProjectionTable<S>, V, const Q extends RefreshTable<S> = {}>(definition: ViewDefinition<S, T, Q, V>) {
     const session = await startView(definition, {
@@ -436,12 +414,12 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
       execute: (operation, input) => executeDetailed(operation, input as never),
     });
     return Object.freeze({ ...session, subscribeExecution: executions.subscribe,
-      subscribeDelivery(listener: (delivery: EventDelivery) => void) { deliveryListeners.add(listener); return () => { deliveryListeners.delete(listener); }; },
+      subscribeDelivery(listener: (delivery: EventDelivery) => void) { return deliveryListeners.subscribe(listener); },
     });
   }
   return Object.freeze({
     subscribeExecution: executions.subscribe,
-    subscribeDelivery(listener: (delivery: EventDelivery) => void) { deliveryListeners.add(listener); return () => { deliveryListeners.delete(listener); }; },
+    subscribeDelivery(listener: (delivery: EventDelivery) => void) { return deliveryListeners.subscribe(listener); },
     deliver,
     start,
     execute,

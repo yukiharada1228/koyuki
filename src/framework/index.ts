@@ -2,12 +2,13 @@
 export { ok, err, fromThrowable, fromPromise } from './result.js';
 export type { Result } from './result.js';
 export { workflow, bindMutation, describeView } from './workflow.js';
-export type { Rule, Trace, Workflow, WorkflowCapture, StepObservation } from './workflow.js';
+export type { Rule, Trace, Workflow, Mutation, WorkflowCapture, StepObservation } from './workflow.js';
 export { defineAction } from './action.js';
-export type { ActionReport, ActionLoad } from './action.js';
+export type { Action, ActionReport, ActionLoad } from './action.js';
 export { combine, collect, collectEach, foldEach } from './validation.js';
 export { process } from './process.js';
 export type { Process } from './process.js';
+export type { ProcessAction } from './process.js';
 export { defineCommand } from './command.js';
 export { defineTarget, defineRequestTarget, transition, step, defineTransition, withInput } from './model.js';
 export { defineProgram, effect, next } from './program.js';
@@ -34,3 +35,6 @@ export { describeFlow, flowMermaid } from './structure.js';
 export type { FlowGraph, FlowNode, FlowEdge } from './structure.js';
 export { retryEffect } from './retry.js';
 export type { RetryDecision, RetryAttempt, RetryFailure } from './retry.js';
+
+export { schemaParser } from './schema.js';
+export type { SchemaValidationError } from './schema.js';

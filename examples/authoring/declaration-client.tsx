@@ -2,7 +2,7 @@
 import { h, createApplication } from 'koyuki/experimental';
 import type { Result, Execution, ReplayInputError, ReplayReport, StepObservation } from 'koyuki';
 import { captureExpense, captureReplayedExpense } from './declarations/captured-exports.js';
-import { Expenses, approval, type ExpenseRepository } from './declarations/expense.js';
+import { Expenses, approval, submission, submitExpense, type ExpenseRepository } from './declarations/expense.js';
 import { BudgetExpenses, budgetApproval, type BudgetPolicyRepository } from './declarations/expense-budget.js';
 import { ReplayExpenses, replayedApproval, type ReplayExpenseRepository, type ReplayStorageError } from './declarations/expense-replay.js';
 import type { Actor, Change, ExpenseState, RuleError } from './declarations/domain/expenses.js';
@@ -30,6 +30,11 @@ export function checkDeclarations(repository: ExpenseRepository, replayRepositor
   const app = createApplication(<Expenses repository={repository} actor={actor} />);
   const result = app.execute(approval, { id: 'one', expectedVersion: 1 });
   const exact: Equal<typeof result, Promise<Result<Change, RuleError | 'LoadFailed' | 'SaveFailed'>>> = true;
+  type SubmitResult = ReturnType<typeof submitExpense.run>;
+  type SubmitError = Extract<SubmitResult, { ok: false }>['error'];
+  const submitted = app.execute(submission, { id: 'one', expectedVersion: 1 });
+  const exactSubmission: Equal<typeof submitted, Promise<Result<Change, SubmitError | 'LoadFailed' | 'SaveFailed'>>> = true;
+  void exactSubmission;
   const captured = app.executeDetailed(approval, { id: 'one', expectedVersion: 1 }, { input: (_value, step) => ({ step }), result: result => result.ok });
   type Captured = Awaited<typeof captured>;
   const exactCapturedInput: Equal<Captured['observations'], readonly StepObservation<{ step: string }, boolean>[]> = true;

@@ -38,3 +38,7 @@ mainのreceipt adapterは単一プロセスのデモ用メモリ実装。永続�
 Query失敗はsnapshot.state.queriesへ保持し、保存済み業務の成功を取り消さない。外部の永続イベントをviewへ反映する入口はsession.deliver、再取得のみの入口はsession.refresh。snapshot.state.refreshingで再取得中を判定する。複数セッションや別プロセスの変更は、ホストがそのセッションへイベントを届ける。
 
 サンプルのイベントoutboxは開発用で、本番のlease・schedulerを提供するものではない。メール送信は行わない。詳しくはリポジトリのdocs/declarative-connections.mdを参照。
+
+## 保存Hookの共通化
+
+`expense.tsx`は申請`submission`と承認`approval`が同じ`useExpenseSave`を参照する例を含む。`expense-budget.tsx`もこのHookを使う。共通Hookは各Providerスコープ内でRepositoryを取得し、操作の業務関数と失敗型は別々に保つ。申請を使う場合は、その操作も`<Operation operation={submission} />`で明示登録する。新しいWriterやGroup APIは不要だった。元リポジトリの`docs/shared-save-hooks.md`に構成例、残る記述と保証の範囲を記載している。

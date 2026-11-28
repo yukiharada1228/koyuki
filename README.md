@@ -1,8 +1,12 @@
 # Koyuki
 
-独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送を共通の実行器へ任せます。
+独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
 
-## Quick Start（alpha.6）
+## 開発版：Effectを唯一の実行基盤に統合
+
+現在の未公開作業ツリーはEffect 4.1.7へ実行制御を委譲します。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開APIの整理](docs/effect-followup.md)を参照してください。ローカル版のQuick Startは`npm run prepare:authoring:quickstart -- ../my-bookings`で作成できます。以下のregistry手順は公開済みalpha.6です。
+
+## Quick Start（公開alpha.6）
 
 **[最初の業務操作を作る](examples/authoring-quickstart/README.md)** を推奨の入口とします。普通の業務関数から始め、Operation → JSXの実行スコープ → Guard → trace → 再送へ進みます。
 
@@ -31,7 +35,7 @@ npm start
 
 複数の業務で実行契約を統一したい場合に向きます。単純なCRUDでは普通の関数だけで十分な場合があります。業務仕様・認証・DBの原子性を自動で決定するものではありません。通常TypeScriptより常にコードが少なくなる保証や、大規模チームでの生産性の実証もありません。
 
-コアはWeb標準APIのみ・実行時外部依存ゼロです。[ランタイムの契約](docs/runtime.md)と[互換性の検証範囲](examples/portability/README.md)を参照してください。Quick StartはNode.js 22以上、SQLiteの統合例はNode.js 26で検証します。サンプルのSQLiteアダプターにはNode固有APIを使用します。
+開発版コアはWeb標準APIとEffectの実行基盤を利用します。Effectはproduction dependencyです。公開型のために`@standard-schema/spec`へ依存し、検証ライブラリは利用者が選択します。[スキーマ連携と依存方針](docs/library-adoption.md)を参照してください。[ランタイムの契約](docs/runtime.md)と[互換性の検証範囲](examples/portability/README.md)を参照してください。Quick StartはNode.js 22以上、SQLiteの統合例はNode.js 26で検証します。サンプルのSQLiteアダプターにはNode固有APIを使用します。
 
 ## 公開alpha.5と既存の入口
 

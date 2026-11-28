@@ -1,5 +1,8 @@
+import { createShippingApp, shipment } from './application.js';
+import { MemoryShipping } from './memory.js';
+
 import { ok, err } from '../framework/index.js';
-import { createShippingAction, shippingPlain, type ShippingPorts } from './feature.js';
+import { shippingPlain, type ShippingPorts } from './feature.js';
 import { restoreOrder, type ShippingInput } from './domain.js';
 // In-memory demonstration, not a production shipping provider or DB adapter.
 function adapters() {
@@ -28,8 +31,12 @@ for (const input of [
   { orderId: 'o1', country: 'US', weightGrams: 1000 },
   { orderId: '', country: 'XX', weightGrams: -1 },
 ] satisfies ShippingInput[]) {
-  const a = adapters(), b = adapters();
-  const report = await createShippingAction(a.ports).runDetailed(input);
+  const a = new MemoryShipping(), b = adapters();
+  a.orders.set('o1', { id: 'o1', version: 1, status: 'open', totalYen: 10000 });
+  a.fee = input.country === 'JP' ? 700 : 3000;
+  const app = createShippingApp(a, { id: 'demo-dispatcher', canShip: true });
+  const report = await app.executeDetailed(shipment, { requestId: 'demo', input });
+  const businessResult = report.result.ok ? ok(report.result.value.value) : report.result;
   const plain = await shippingPlain(b.ports, input);
-  console.log(JSON.stringify({ input, framework: report, plain, calls: a.calls, sameResult: JSON.stringify(report.result) === JSON.stringify(plain) }, null, 2));
+  console.log(JSON.stringify({ input, framework: report, plain, calls: a.calls, sameResult: JSON.stringify(businessResult) === JSON.stringify(plain) }, null, 2));
 }

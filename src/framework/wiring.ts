@@ -1,3 +1,5 @@
+import * as Effect from 'effect/Effect';
+import { rememberResult, evaluateAsync, type EvaluationState } from './effect-runtime.js';
 import { ok, type Result } from './result.js';
 import type { ActionReport } from './action.js';
 import type { StageObserver } from './workflow.js';
@@ -54,7 +56,8 @@ function entries(needs: ResourceTable) {
     return [key, descriptor.value as BusinessResource<never, unknown, unknown>] as const;
   });
 }
-export function loadResources<N extends ResourceSpec>(needs: N): { readonly runDetailed: (input: NeedsInput<N>) => Promise<ActionReport<NeedsValues<N>, NeedsError<N>>> } {
+/** @internal Compiles Resource declarations into request-local Effects. */
+export function loadResources<N extends ResourceSpec>(needs: N): { readonly runDetailed: (input: NeedsInput<N>) => Promise<ActionReport<NeedsValues<N>, NeedsError<N>>>; readonly toEffect: (input: NeedsInput<N>, observe: StageObserver | undefined, state: EvaluationState) => Effect.Effect<NeedsValues<N>, NeedsError<N>> } {
   type Resource = BusinessResource<never, unknown, unknown>;
   interface Node { resource: Resource; fields: readonly (readonly [string, Resource])[] | undefined; load: ResourceLoader }
   const nodes = new Map<object, Node>(), names = new Map<string, object>(), active = new Set<object>();
@@ -72,38 +75,34 @@ export function loadResources<N extends ResourceSpec>(needs: N): { readonly runD
   const direct = typeof Object.getOwnPropertyDescriptor(needs, 'use')?.value === 'function';
   const fields = direct ? [['value', needs as BusinessResource<never, unknown, unknown>] as const] : entries(needs as ResourceTable);
   for (const [, resource] of fields) bind(resource);
-  const perform = async (input: NeedsInput<N>, observe?: StageObserver): Promise<ActionReport<NeedsValues<N>, NeedsError<N>>> => {
-    const cache = new Map<object, Promise<Result<unknown, unknown>>>(), trace: { step: string; status: 'ok' | 'error' }[] = [];
-    const context = async (fields: readonly (readonly [string, Resource])[]): Promise<Result<Readonly<Record<string, unknown>>, unknown>> => {
-      const values: Record<string, unknown> = {};
-      for (const [key, resource] of fields) {
-        const value = await resolve(resource);
-        if (!value.ok) return value;
-        Object.defineProperty(values, key, { value: value.value, enumerable: true });
-      }
-      return ok(Object.freeze(values));
-    };
-    const resolve = (resource: Resource): Promise<Result<unknown, unknown>> => {
-      const cached = cache.get(resource); if (cached) return cached;
-      const node = nodes.get(resource)!;
-      const promise = (async () => {
-        let value: unknown = input;
-        if (node.fields) {
-          const loaded = await context(node.fields); if (!loaded.ok) return loaded;
-          value = loaded.value;
-        }
-        const step = `resource:${resource.name}`, call = () => node.load(value as never);
-        const result = observe ? await observeEffect(step, value, call, observe) : await call();
-        trace.push({ step, status: result.ok ? 'ok' : 'error' });
-        return result;
-      })();
-      cache.set(resource, promise); return promise;
-    };
-    const result = await context(fields);
-    // Field/value and error correspondence is checked at the public declarations.
-    return { result: (direct && result.ok ? ok(result.value.value) : result) as Result<NeedsValues<N>, NeedsError<N>>, trace, plan: null };
+  const toEffect = (input: NeedsInput<N>, observe: StageObserver | undefined, state: EvaluationState): Effect.Effect<NeedsValues<N>, NeedsError<N>> => {
+    const cache = new Map<object, Effect.Effect<unknown, unknown>>();
+    const trace = state.trace;
+    const resolve = (resource: Resource) => Effect.suspend(() => cache.get(resource)!);
+    const context = (fields: readonly (readonly [string, Resource])[]) =>
+      Effect.map(Effect.forEach(fields, ([key, resource]) => Effect.map(resolve(resource), value => [key, value] as const)),
+        rows => Object.freeze(Object.fromEntries(rows)));
+    const program = Effect.gen(function* () {
+      // Effect owns memoization and failure sharing. Each invocation allocates
+      // its own cached Effects; nothing survives into the next request.
+      yield* Effect.forEach([...nodes.values()], node => {
+        const source: Effect.Effect<unknown, unknown> = node.fields ? context(node.fields) : Effect.succeed(input);
+        return Effect.map(Effect.cached(
+        Effect.flatMap(source, value => Effect.promise(async () => {
+          const step = `resource:${node.resource.name}`, call = () => node.load(value as never);
+          const result = observe ? await observeEffect(step, value, call, observe) : await call();
+          trace.push({ step, status: result.ok ? 'ok' : 'error' }); return result;
+        }).pipe(Effect.flatMap(result => rememberResult(state, result))))
+      ), cached => { cache.set(node.resource, cached); }); });
+      return yield* (direct ? resolve(fields[0]![1]) : context(fields));
+    });
+    // Declaration-time graph checks establish both heterogeneous value and error correspondence.
+    return program as Effect.Effect<NeedsValues<N>, NeedsError<N>>;
   };
-  return { runDetailed: registerDetailed((input: NeedsInput<N>) => perform(input), perform) };
+  const perform = async (input: NeedsInput<N>, observe?: StageObserver): Promise<ActionReport<NeedsValues<N>, NeedsError<N>>> => {
+    return evaluateAsync(toEffect, input, observe);
+  };
+  return { toEffect, runDetailed: registerDetailed((input: NeedsInput<N>) => perform(input), perform) };
 }
 const payloadType: unique symbol = Symbol('EventPayload');
 /** Identity is explicit; equal payload types do not imply an event connection. */
@@ -144,10 +143,11 @@ export interface EventReport {
   readonly deliveries: readonly EventDelivery[];
 }
 
-// Request-local publication propagation follows the same explicit instrumentation
-// capability as detailed Process composition; no global async request context.
-const publicationScopes = new WeakMap<StageObserver, EventEnvelope[]>();
-export function trackPublications(observe: StageObserver, events: EventEnvelope[]) { publicationScopes.set(observe, events); }
+// Publication capture is Koyuki business metadata, carried explicitly with the
+// diagnostic projection. No process-global request registry.
+export function trackPublications(observe: StageObserver, events: EventEnvelope[]) {
+  Object.assign(observe, { publications: events });
+}
 export function collectPublications(observe: StageObserver | undefined, events: readonly EventEnvelope[]) {
-  if (observe) publicationScopes.get(observe)?.push(...events);
+  observe?.publications?.push(...events);
 }

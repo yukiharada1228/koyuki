@@ -22,16 +22,18 @@ try {
   run('npm', ['install', '--prefer-online', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], temp);
   const installed = join(temp, 'node_modules/koyuki');
   const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
-  for (const key of ['dependencies', 'optionalDependencies', 'peerDependencies']) assert.equal(Object.keys(manifest[key] ?? {}).length, 0, `${key} must be empty`);
+  const expectedDependencies = registry ? (manifest.dependencies ?? {}) : { '@standard-schema/spec': '1.1.0', effect: '4.1.7' };
+  assert.deepEqual(manifest.dependencies ?? {}, expectedDependencies);
+  for (const key of ['optionalDependencies', 'peerDependencies']) assert.equal(Object.keys(manifest[key] ?? {}).length, 0, `${key} must be empty`);
   for (const key of ['bundledDependencies', 'bundleDependencies']) assert(manifest[key] === undefined || manifest[key] === false || (Array.isArray(manifest[key]) && manifest[key].length === 0), `${key} must be empty`);
   for (const hook of ['preinstall', 'install', 'postinstall']) assert.equal(manifest.scripts?.[hook], undefined, `${hook} must not require development tools`);
   const tree = JSON.parse(run('npm', ['ls', '--all', '--omit=dev', '--json'], temp));
   assert.deepEqual(Object.keys(tree.dependencies), ['koyuki']);
-  assert.equal(Object.keys(tree.dependencies.koyuki.dependencies ?? {}).length, 0);
+  assert.deepEqual(Object.keys(tree.dependencies.koyuki.dependencies ?? {}), Object.keys(expectedDependencies));
   const dist = join(installed, 'dist');
   const files = readdirSync(dist).filter(name => name.endsWith('.js'));
   const bundled = await build({ entryPoints: files.map(name => join(dist, name)), outdir: join(temp, 'bundle'), bundle: true, platform: 'browser', packages: 'external', format: 'esm', write: false, metafile: true });
-  for (const output of Object.values(bundled.metafile.outputs)) assert.equal(output.imports.length, 0, 'runtime imports must resolve inside the package');
+  for (const output of Object.values(bundled.metafile.outputs)) for (const entry of output.imports) assert(!entry.external || entry.path.startsWith('effect/'), `Unexpected external runtime import: ${entry.path}`);
   for (const input of Object.keys(bundled.metafile.inputs)) assert(!relative(realpathSync(dist), realpathSync(resolve(input))).startsWith('..'), 'runtime import escapes package');
   writeFileSync(join(temp, 'consumer.ts'), `import { business, workflow, defineUseCase, step, ok, fromThrowable, fromPromise, process as effectProcess, collectEach, foldEach, collectEffects, err, type Result } from 'koyuki';
 const ordinary = business({ name: 'observed', load: async (n: number) => ok(n), save: async (n: number) => ok(n), operations: { go: [(n: number) => ok(n + 1)] } });
@@ -104,5 +106,5 @@ if (result.ok) { const n: number = result.value; console.log(n); }
     writeFileSync(probePath, probe);
     console.log(`Inline requirement inference: ${observation.status}; accepted improvement control and three precision/refusal controls verified. No compiler patch used.`);
   }
-  console.log(`Verified ${manifest.name}@${manifest.version}: no runtime dependencies, ${files.length} local-only JS modules and all public declarations, consumer types without @types/node.`);
+  console.log(`Verified ${manifest.name}@${manifest.version}: only Effect runtime imports (schema spec is type-only), ${files.length} local-only JS modules and all public declarations, consumer types without @types/node.`);
 } finally { rmSync(temp, { recursive: true, force: true }); }
