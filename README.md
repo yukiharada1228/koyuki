@@ -6,6 +6,8 @@
 
 現在の未公開作業ツリーはEffect 4.1.7へ実行制御を委譲します。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開APIの整理](docs/effect-followup.md)を参照してください。ローカル版のQuick Startは`npm run prepare:authoring:quickstart -- ../my-bookings`で作成できます。以下のregistry手順は公開済みalpha.6です。
 
+開発版をHTTP APIで試す場合は、[Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)を参照してください。`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、実際のworkerdとD1 bindingで検証できます。
+
 ## Quick Start（公開alpha.6）
 
 **[最初の業務操作を作る](examples/authoring-quickstart/README.md)** を推奨の入口とします。普通の業務関数から始め、Operation → JSXの実行スコープ → Guard → trace → 再送へ進みます。

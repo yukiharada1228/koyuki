@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased — Hono / Workers / D1 expense API
+
+Add a packed-SDK-only expense example with validated branded IDs, signed JWT actors, JSX operation composition, D1 CAS/receipt/outbox atomic commits and at-least-once notification recovery. Local workerd integration includes concurrent requests and restart/replay. Added post-commit response-loss/receipt-outage tests, actual scheduled recovery and a private D1-backed receiver with durable duplicate suppression. No new core API or release. See examples/expenses-workers/README.md and docs/releases/next-alpha-expense-recovery.md.
+
 ## Unreleased — Workers public types
 
 Public declarations no longer expose Effect execution graphs or Context services. Workers-only TypeScript 6/7 consumers and Wrangler-generated runtime types pass without DOM, Node types or skipLibCheck. The packed SDK is verified in stable and current Wrangler workerd. Async Result/report boundaries are shared; business Result, trace, replay and persistence contracts are retained. See docs/effect-followup.md.

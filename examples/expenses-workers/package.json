@@ -1,0 +1,22 @@
+{
+  "name": "koyuki-expenses-workers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types && wrangler types --config notifications/wrangler.jsonc notifications/worker-configuration.d.ts --env-interface NotificationEnv --include-main-module=false",
+    "check": "tsc --noEmit && tsc -p notifications/tsconfig.json --noEmit",
+    "dev": "wrangler dev --config wrangler.jsonc --config notifications/wrangler.jsonc --persist-to .wrangler/state",
+    "migrate": "wrangler d1 migrations apply koyuki-expenses --local --persist-to .wrangler/state",
+    "migrate:notifications": "wrangler d1 migrations apply expense-notifications --config notifications/wrangler.jsonc --local --persist-to .wrangler/state",
+    "seed": "wrangler d1 execute koyuki-expenses --local --file seed.sql --persist-to .wrangler/state"
+  },
+  "dependencies": {
+    "koyuki": "0.1.0-alpha.6",
+    "hono": "4.13.23",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "wrangler": "4.169.0"
+  }
+}
