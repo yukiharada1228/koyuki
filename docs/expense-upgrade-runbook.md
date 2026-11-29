@@ -159,11 +159,11 @@ v2書込みの有無はreceiptの操作名（expense.submit.v2、expense.approve
 - 実際のWrangler export/importで全5テーブルを比較。停止マーカーとtriggerを含むバックアップを復元し、resume-legacy後に固定旧版の承認を実行。model=8へのresume-legacyは拒否。
 - CLIのstop/plan/apply/resumeが同じ復元先D1を使うこと、通知バックアップ設定と実行用設定のDB IDが一致すること。
 
-既存の`npm run check`、`npm test`（1,395件、skipなし）、`npm run test:expenses:workers`（TS6/7・D1の15群・二Worker CLI）、`npm run test:expenses:upgrade`（3件）も成功した。GitHub CIへ検査コマンドを追加したが、今回pushしないためリモートCIは未実行。
+既存の`npm run check`、`npm test`（1,395件、skipなし）、`npm run test:expenses:workers`（TS6/7・D1の15群・二Worker CLI）、`npm run test:expenses:upgrade`（3件）も成功した。GitHub CIへ検査コマンドを追加し、後述の実装コミットで全8ジョブの成功を確認した。
 
 最新の移行試験プロジェクトは`artifacts/expense-upgrade-package-latest.txt`、検証ログ・差分・要件監査は`artifacts/expense-upgrade-completion-latest.txt`に保存する。これらはGit管理しない。
 
-クラウド本番・実際の既存DB・大規模DB・実メール・本番cronは未検証。npm公開・push・デプロイ・版更新は行っていない。
+クラウド本番・実際の既存DB・大規模DB・実メール・本番cronは未検証。この移行作業でnpm公開・デプロイ・版更新は行っていない。GitHubへの反映は後述のCI記録を参照。
 
 ## コミット前の安全性レビュー（2026-11-29）
 
@@ -186,4 +186,22 @@ v2書込みの有無はreceiptの操作名（expense.submit.v2、expense.approve
 
 上記の成功は前回のログの流用ではなく、今回の修正後の実行結果。前回の記録は比較用に保持した。最新のWorkers公式資料とworkers-types 5.20261129.1のD1 batch・ExportedHandler契約も確認した。既存SDKのAPI・版番号・lockfileは変更していない。
 
-これはAIによるコードレビューとローカル実行であり、人間の独立レビューではない。GitHub CI、本番Cloudflare、既存の実DB、大規模DB、外部通知サービスの検証は行っていない。push・npm公開・本番デプロイは実施しない。
+これはAIによるコードレビューとローカル実行であり、人間の独立レビューではない。本番Cloudflare、既存の実DB、大規模DB、外部通知サービスの検証は行っていない。GitHub CIの結果は以下に分けて記録する。npm公開・本番デプロイは行わない。
+
+
+## GitHub CIでの確認（2026-11-29）
+
+実装コミット`e964b71d62bf9e45846dca5894db957b6878f99e`をmainへpushし、[Checks実行46236766786](https://github.com/yukiharada1228/koyuki/actions/runs/46236766786)の全8ジョブが成功した。失敗・skipによる検査の省略はなく、CI対応のコード修正は不要だった。
+
+- Core and portable package
+- Installed Hono / Workers / D1 expense API
+- Installed expense budget and policy change
+- Installed consumer and policy change
+- Installed TypeScript 6 consumer
+- Installed registration adapter
+- Installed prisma adapter
+- Lecture record consistency
+
+経費Workerジョブでは既存の15検証群と移行前検査3件に加え、固定旧ソース`3a49b64`と公開alpha.7/alpha.8を使う移行試験が成功した。TS6/7・宣言consumer、旧状態生成、停止・drain、原子的変換・古い計画の拒否・再適用、旧要求の読取り専用回復、通知の版と内容の照合、実際のWrangler export/import・固定旧コードでの復元を含む。
+
+これはGitHubのLinux runner上のローカルworkerd/D1検証であり、本番Cloudflareや実DBへ適用した結果ではない。記録更新コミットについてもpush後の全CIを確認し、最終SHAと実行URLを完了報告に記載する。SDK版番号・npm配布物・本番環境は変更しない。
