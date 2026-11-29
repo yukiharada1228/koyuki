@@ -16,7 +16,7 @@ try {
   const pack = JSON.parse(run(['pack', '--ignore-scripts', '--json', '--pack-destination', temp]))[0];
   const consumer = join(temp, 'consumer'); mkdirSync(consumer);
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { koyuki: `file:../${pack.filename}` }, devDependencies: { typescript: '7.0.2', tsx: '4.23.15', '@types/node': 'latest' } }));
-  const files = ['src/expense-budget.test.tsx', 'src/expenses/domain.ts', 'src/examples/expense.ts', ...['domain.ts','repository.ts','application.tsx','sqlite.ts','memory.ts','plain.ts','contracts.ts'].map(name => `src/experiments/expense-budget/${name}`)];
+  const files = ['src/expense-budget.test.tsx', 'src/expense-authoring-pilot.test.tsx', 'src/expenses/domain.ts', 'src/examples/expense.ts', ...['domain.ts','repository.ts','application.tsx','baseline.tsx','sqlite.ts','memory.ts','plain.ts','contracts.ts'].map(name => `src/experiments/expense-budget/${name}`)];
   for (const file of files) {
     const target = join(consumer, file); mkdirSync(dirname(target), { recursive: true });
     const source = readFileSync(join(root, file), 'utf8').replace(/from '(?:\.\.?\/)+framework\/(index|authoring)\.js'/g, (_all, entry) => `from '${entry === 'index' ? 'koyuki' : 'koyuki'}'`);
@@ -53,7 +53,7 @@ void check;`);
     run(['exec','--','tsc','-p','declaration-client.json'], consumer);
     console.log(`TypeScript ${version}: public imports, sample contracts and generated declarations passed.`);
   }
-  console.log(run(['exec','--','tsx','--test','src/expense-budget.test.tsx'], consumer));
+  console.log(run(['exec','--','tsx','--test','src/expense-budget.test.tsx','src/expense-authoring-pilot.test.tsx'], consumer));
   const adapter = join(consumer, 'src/experiments/expense-budget/sqlite.ts');
   const original = readFileSync(adapter, 'utf8');
   const mutation = original.replace(' || change.budget.version !== budget.version', '');

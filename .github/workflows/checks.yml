@@ -28,6 +28,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run docs:check
+      - run: npm run test:docs:examples
+      - run: npm run test:authoring:study
       - run: npm run test:declarations
       - run: npm run test:model-template
       - run: npm test
@@ -62,6 +65,7 @@ jobs:
       - run: npm run test:expenses:workers
       - run: npm run test:expenses:upgrade
       - run: npm run test:expenses:upgrade:package
+      - run: npm run test:expenses:withdrawal:package
 
   expense-budget:
     name: Installed expense budget and policy change
@@ -146,3 +150,35 @@ jobs:
       - run: npm run test:lecture-records
       - run: npm run check:procurement:changes
       - run: npm run test:procurement:changes
+
+  docs-browser:
+    name: Documentation Chromium regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run docs:check
+      - name: Run browser contract
+        run: |
+          node website/serve.mjs > /tmp/koyuki-docs-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4173/learn > /dev/null && break
+            sleep 1
+          done
+          npm run test:docs:browser
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: documentation-browser
+          path: artifacts/docs-browser-*

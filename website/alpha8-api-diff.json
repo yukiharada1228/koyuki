@@ -1,0 +1,52 @@
+[
+  {
+    "subpath": ".",
+    "name": "h",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": ".",
+    "name": "Fragment",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": ".",
+    "name": "Operation",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-runtime",
+    "name": "Fragment",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-runtime",
+    "name": "jsx",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-runtime",
+    "name": "jsxs",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-runtime",
+    "name": "JSX",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-dev-runtime",
+    "name": "Fragment",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-dev-runtime",
+    "name": "JSX",
+    "kind": "declaration-changed"
+  },
+  {
+    "subpath": "./jsx-dev-runtime",
+    "name": "jsxDEV",
+    "kind": "declaration-changed"
+  }
+]

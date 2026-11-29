@@ -9,3 +9,5 @@ artifacts/
 .env.*
 dist/
 *.tgz
+
+website/.pages.json

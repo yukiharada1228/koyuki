@@ -1,0 +1,152 @@
+[
+  {
+    "path": "/",
+    "title": "Koyuki",
+    "section": "Home",
+    "file": "index.md"
+  },
+  {
+    "path": "/learn",
+    "title": "Quick Start",
+    "section": "Learn",
+    "file": "learn/index.md"
+  },
+  {
+    "path": "/learn/domain",
+    "title": "状態と純粋関数",
+    "section": "Learn",
+    "file": "learn/domain.md"
+  },
+  {
+    "path": "/learn/components",
+    "title": "JSXと業務の部品化",
+    "section": "Learn",
+    "file": "learn/components.md"
+  },
+  {
+    "path": "/learn/context",
+    "title": "ContextとカスタムHooks",
+    "section": "Learn",
+    "file": "learn/context.md"
+  },
+  {
+    "path": "/learn/persistence",
+    "title": "保存・再送・通知",
+    "section": "Learn",
+    "file": "learn/persistence.md"
+  },
+  {
+    "path": "/learn/expenses/state",
+    "title": "1. 状態と純粋関数",
+    "section": "Learn",
+    "file": "learn/expenses-state.md"
+  },
+  {
+    "path": "/learn/expenses/workflow",
+    "title": "2. 業務ルールを合成する",
+    "section": "Learn",
+    "file": "learn/expenses-workflow.md"
+  },
+  {
+    "path": "/learn/expenses/operation",
+    "title": "3. 取得・計算・保存を組み立てる",
+    "section": "Learn",
+    "file": "learn/expenses-operation.md"
+  },
+  {
+    "path": "/learn/expenses/scope",
+    "title": "4. JSX・Context・Hooksの範囲",
+    "section": "Learn",
+    "file": "learn/expenses-scope.md"
+  },
+  {
+    "path": "/learn/expenses/save",
+    "title": "5. CASで競合を防ぐ",
+    "section": "Learn",
+    "file": "learn/expenses-save.md"
+  },
+  {
+    "path": "/learn/expenses/delivery",
+    "title": "6. receipt・outboxで障害へ備える",
+    "section": "Learn",
+    "file": "learn/expenses-delivery.md"
+  },
+  {
+    "path": "/learn/expenses/withdraw",
+    "title": "7. 取り下げを追加する",
+    "section": "Learn",
+    "file": "learn/expenses-withdraw.md"
+  },
+  {
+    "path": "/reference",
+    "title": "API Reference",
+    "section": "Reference",
+    "file": "reference/index.md"
+  },
+  {
+    "path": "/reference/workflow",
+    "title": "workflow / Result",
+    "section": "Reference",
+    "file": "reference/workflow.md"
+  },
+  {
+    "path": "/reference/composition",
+    "title": "Context / Hooks / JSX",
+    "section": "Reference",
+    "file": "reference/composition.md"
+  },
+  {
+    "path": "/reference/operation",
+    "title": "Resource / Operation / Application",
+    "section": "Reference",
+    "file": "reference/operation.md"
+  },
+  {
+    "path": "/reference/pipelines",
+    "title": "Action・Process・業務モデル",
+    "section": "Reference",
+    "file": "reference/pipelines.md"
+  },
+  {
+    "path": "/reference/state",
+    "title": "Program・Applicationの状態管理",
+    "section": "Reference",
+    "file": "reference/state.md"
+  },
+  {
+    "path": "/reference/views",
+    "title": "Query・View",
+    "section": "Reference",
+    "file": "reference/views.md"
+  },
+  {
+    "path": "/reference/contracts",
+    "title": "失敗・保存・再送・中断の契約",
+    "section": "Reference",
+    "file": "reference/contracts.md"
+  },
+  {
+    "path": "/reference/tooling",
+    "title": "Schema・構成図・テスト",
+    "section": "Reference",
+    "file": "reference/tooling.md"
+  },
+  {
+    "path": "/reference/catalog",
+    "title": "全公開exportの対応表",
+    "section": "Reference",
+    "file": "reference/catalog.md"
+  },
+  {
+    "path": "/examples",
+    "title": "経費の申請・承認・取り下げ",
+    "section": "Examples",
+    "file": "examples/index.md"
+  },
+  {
+    "path": "/migration",
+    "title": "移行と保証の範囲",
+    "section": "Reference",
+    "file": "migration.md"
+  }
+]

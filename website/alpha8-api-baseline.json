@@ -1,0 +1,1125 @@
+{
+  "version": "0.1.0-alpha.8",
+  "source": "npm registry tarball koyuki@0.1.0-alpha.8",
+  "exports": {
+    "./testing": {
+      "sampleModel": {
+        "name": "sampleModel",
+        "module": "testing-sequences",
+        "declarations": [
+          "declare function sampleModel<S, E, O>(definition: SequenceModel<S, E, O>): SequenceSampling<S, E>;"
+        ]
+      },
+      "sampleModelAsync": {
+        "name": "sampleModelAsync",
+        "module": "testing-sequences",
+        "declarations": [
+          "declare function sampleModelAsync<S, E, O>(definition: AsyncSequenceModel<S, E, O>): Promise<SequenceSampling<S, E>>;"
+        ]
+      },
+      "SequenceModel": {
+        "name": "SequenceModel",
+        "module": "testing-sequences",
+        "declarations": [
+          "interface SequenceModel<S, E, O> {\n    readonly initial: readonly S[];\n    /** Generate finite choices. Use only this random source when randomness is needed. */\n    readonly events: (state: S, random: () => number) => readonly E[];\n    readonly step: (state: S, event: E) => ModelStep<S, O>;\n    readonly check: (before: S, event: E, expected: ModelStep<S, O>) => boolean;\n    readonly invariant?: (state: S) => boolean;\n    /** Reference-model admissibility after deleting earlier events; not business authorization. */\n    readonly accepts?: (state: S, event: E) => boolean;\n    /** Domain-provided simpler payload candidates, in deterministic preference order. */\n    readonly shrinkEvent?: (event: E) => readonly E[];\n    /** Domain-provided simpler initial states. Replayed with the current event sequence. */\n    readonly shrinkInitial?: (initial: S) => readonly S[];\n    readonly seed: number;\n    readonly limits: {\n        readonly cases: number;\n        readonly length: number;\n        readonly shrinkAttempts: number;\n    };\n}"
+        ]
+      },
+      "AsyncSequenceModel": {
+        "name": "AsyncSequenceModel",
+        "module": "testing-sequences",
+        "declarations": [
+          "type AsyncSequenceModel<S, E, O> = Omit<SequenceModel<S, E, O>, 'check'> & {\n    readonly check: (before: S, event: E, expected: ModelStep<S, O>) => boolean | Promise<boolean>;\n};"
+        ]
+      },
+      "SequenceSampling": {
+        "name": "SequenceSampling",
+        "module": "testing-sequences",
+        "declarations": [
+          "type SequenceSampling<S, E> = SamplingCounts & ({\n    readonly kind: 'sampled';\n} | {\n    readonly kind: 'counterexample';\n    readonly reason: Reason;\n    readonly witness: SequenceWitness<S, E>;\n    readonly original: SequenceWitness<S, E>;\n    readonly shrink: 'one-deletion-minimal' | 'limited';\n} | {\n    readonly kind: 'defect';\n    readonly phase: Phase;\n    readonly cause: unknown;\n    readonly witness?: SequenceWitness<S, E>;\n});"
+        ]
+      },
+      "ModelStep": {
+        "name": "ModelStep",
+        "module": "testing",
+        "declarations": [
+          "interface ModelStep<S, O> {\n    readonly state: S;\n    readonly output: O;\n}"
+        ]
+      },
+      "ModelLimits": {
+        "name": "ModelLimits",
+        "module": "testing",
+        "declarations": [
+          "interface ModelLimits {\n    readonly depth: number;\n    readonly states: number;\n    readonly transitions: number;\n}"
+        ]
+      },
+      "FiniteModel": {
+        "name": "FiniteModel",
+        "module": "testing",
+        "declarations": [
+          "interface FiniteModel<S, E, O> {\n    readonly initial: readonly S[];\n    /** Equal keys must mean equivalent future behavior and implementation checks. */\n    readonly key: (state: S) => string;\n    readonly events: (state: S) => readonly E[];\n    readonly step: (state: S, event: E) => ModelStep<S, O>;\n    /** Compare the independent model's edge with the implementation. Never inferred from step. */\n    readonly check: (before: S, event: E, expected: ModelStep<S, O>) => boolean;\n    readonly invariant?: (state: S) => boolean;\n    readonly limits: ModelLimits;\n}"
+        ]
+      },
+      "ModelExploration": {
+        "name": "ModelExploration",
+        "module": "testing",
+        "declarations": [
+          "type ModelExploration<S, E> = Counts & ({\n    readonly kind: 'passed';\n} | {\n    readonly kind: 'limited';\n    readonly limits: readonly ('depth' | 'states' | 'transitions')[];\n} | {\n    readonly kind: 'counterexample';\n    readonly reason: 'invariant' | 'implementation';\n    readonly witness: Witness<S, E>;\n} | {\n    readonly kind: 'defect';\n    readonly phase: 'snapshot' | 'key' | 'events' | 'step' | 'check' | 'invariant';\n    readonly witness?: Witness<S, E>;\n    readonly cause: unknown;\n});"
+        ]
+      },
+      "exploreModel": {
+        "name": "exploreModel",
+        "module": "testing",
+        "declarations": [
+          "declare function exploreModel<S, E, O>(definition: FiniteModel<S, E, O>): ModelExploration<S, E>;"
+        ]
+      }
+    },
+    ".": {
+      "ok": {
+        "name": "ok",
+        "module": "result",
+        "declarations": [
+          "declare const ok: <A>(value: A) => Result<A, never>;"
+        ]
+      },
+      "err": {
+        "name": "err",
+        "module": "result",
+        "declarations": [
+          "declare const err: <E>(error: E) => Result<never, E>;"
+        ]
+      },
+      "fromThrowable": {
+        "name": "fromThrowable",
+        "module": "result",
+        "declarations": [
+          "declare function fromThrowable<A extends unknown[], O, E>(perform: (...args: A) => O, failure: (cause: unknown) => E): (...args: A) => Result<O, E>;"
+        ]
+      },
+      "fromPromise": {
+        "name": "fromPromise",
+        "module": "result",
+        "declarations": [
+          "declare function fromPromise<A extends unknown[], O, E>(perform: (...args: A) => PromiseLike<O>, failure: (cause: unknown) => E): (...args: A) => Promise<Result<O, E>>;"
+        ]
+      },
+      "Result": {
+        "name": "Result",
+        "module": "result",
+        "declarations": [
+          "type Result<A, E> = {\n    ok: true;\n    value: A;\n} | {\n    ok: false;\n    error: E;\n};"
+        ]
+      },
+      "workflow": {
+        "name": "workflow",
+        "module": "workflow",
+        "declarations": [
+          "declare function workflow<I, O, E>(name: string, rule: Rule<I, O, E>): Workflow<I, O, E>;",
+          "declare function workflow<F extends object>(name: string, rule: F & NoInfer<CheckedWorkflowRule<F>>): Workflow<WorkflowInput<F>, WorkflowSuccess<ReturnType<WorkflowRule<F>>>, WorkflowFailure<ReturnType<WorkflowRule<F>>>>;",
+          "declare function workflow<I, O, E>(name: string, rule: Rule<I, O, E>): Workflow<I, O, E>;"
+        ]
+      },
+      "bindMutation": {
+        "name": "bindMutation",
+        "module": "workflow",
+        "declarations": [
+          "declare function bindMutation<I, O, E, S, F>(config: {\n    workflow: WorkflowConsumer<I, O, E>;\n    operation: string;\n    save: (value: NoInfer<O>) => Promise<Result<S, F>>;\n    render?: (value: NoInfer<O>) => View;\n}): Mutation<I, O, E, S, F>;"
+        ]
+      },
+      "describeView": {
+        "name": "describeView",
+        "module": "workflow",
+        "declarations": [
+          "declare function describeView(view: View): unknown;"
+        ]
+      },
+      "Rule": {
+        "name": "Rule",
+        "module": "workflow",
+        "declarations": [
+          "type Rule<I, O, E> = (input: I) => Result<O, E>;"
+        ]
+      },
+      "Trace": {
+        "name": "Trace",
+        "module": "workflow",
+        "declarations": [
+          "interface Trace {\n    readonly step: string;\n    readonly status: 'ok' | 'error';\n}"
+        ]
+      },
+      "Workflow": {
+        "name": "Workflow",
+        "module": "workflow",
+        "declarations": [
+          "declare class Workflow<I, O, E> {\n    readonly name: string;\n    readonly steps: readonly string[];\n    private constructor();\n    private evaluate;\n    readonly run: (input: I) => Result<O, E>;\n    inspect(input: I): Evaluation<O, E>;\n    inspect<A, B>(input: I, capture: WorkflowCapture<A, B>): Evaluation<O, E> & {\n        readonly observations: readonly StepObservation<A, B>[];\n    };\n    branch<N extends O, A, B, F, G>(name: string, predicate: (value: O) => value is N, paths: {\n        yes: WorkflowConsumer<N, A, F>;\n        no: WorkflowConsumer<Exclude<O, N>, B, G>;\n    }): Workflow<I, A | B, E | F | G>;\n    branch<A, B, F, G>(name: string, predicate: (value: O) => boolean, paths: {\n        yes: WorkflowConsumer<O, A, F>;\n        no: WorkflowConsumer<O, B, G>;\n    }): Workflow<I, A | B, E | F | G>;\n    then<N, F>(name: string, rule: Rule<O, N, F>): Workflow<I, N, E | F>;\n}"
+        ]
+      },
+      "Mutation": {
+        "name": "Mutation",
+        "module": "workflow",
+        "declarations": [
+          "declare function Mutation({ name, children }: {\n    name: string;\n    children: View | readonly View[];\n}): View;",
+          "interface Mutation<I, O, E, S, F> {\n    readonly Save: (props: {\n        value: O;\n    }) => View;\n    readonly view: (value: O) => View;\n    readonly run: (input: I) => Promise<Result<S, E | F>>;\n    runDetailed: (input: I) => Promise<{\n        result: Result<S, E | F>;\n        trace: readonly Trace[];\n        plan: unknown;\n    }>;\n    readonly prepare: (input: I) => Evaluation<O, E>;\n    readonly steps: readonly string[];\n}"
+        ]
+      },
+      "WorkflowCapture": {
+        "name": "WorkflowCapture",
+        "module": "workflow",
+        "declarations": [
+          "interface WorkflowCapture<I, R> {\n    readonly input: (value: unknown, step: string) => I;\n    readonly result: (value: Result<unknown, unknown>, step: string) => R;\n}"
+        ]
+      },
+      "StepObservation": {
+        "name": "StepObservation",
+        "module": "workflow",
+        "declarations": [
+          "interface StepObservation<I, R> {\n    readonly step: string;\n    readonly input: I;\n    readonly result: R;\n}"
+        ]
+      },
+      "defineAction": {
+        "name": "defineAction",
+        "module": "action",
+        "declarations": [
+          "declare function defineAction<L extends object, O, ME>(config: {\n    loadName: string;\n    load: L & NoInfer<[L] extends [Loader] ? unknown : never>;\n    mutation: {\n        readonly runDetailed: (input: NoInfer<Loaded<L>>) => Promise<ActionReport<O, ME>>;\n    };\n}): Action<LoadInput<L>, O, LoadError<L> | ME>;",
+          "declare function defineAction<I, C, LE, O, ME>(config: {\n    loadName: string;\n    load: ActionLoad<I, C, LE>;\n    mutation: {\n        readonly runDetailed: (input: NoInfer<C>) => Promise<ActionReport<O, ME>>;\n    };\n}): Action<I, O, LE | ME>;"
+        ]
+      },
+      "Action": {
+        "name": "Action",
+        "module": "action",
+        "declarations": [
+          "interface Action<I, O, E> {\n    run: (input: I) => Promise<Result<O, E>>;\n    runDetailed: (input: I) => Promise<ActionReport<O, E>>;\n}"
+        ]
+      },
+      "ActionReport": {
+        "name": "ActionReport",
+        "module": "action",
+        "declarations": [
+          "interface ActionReport<O, E> {\n    readonly result: Result<O, E>;\n    readonly trace: readonly Trace[];\n    readonly plan: unknown;\n}"
+        ]
+      },
+      "ActionLoad": {
+        "name": "ActionLoad",
+        "module": "action",
+        "declarations": [
+          "type ActionLoad<I, C, E> = ((input: I) => Promise<Result<C, E>>) | {\n    readonly runDetailed: (input: I) => Promise<ActionReport<C, E>>;\n};"
+        ]
+      },
+      "combine": {
+        "name": "combine",
+        "module": "validation",
+        "declarations": [
+          "declare function combine<const T extends readonly Result<unknown, unknown>[]>(results: T): Result<{\n    readonly [K in keyof T]: Value<T[K]>;\n}, Failure<T[number]>>;"
+        ]
+      },
+      "collect": {
+        "name": "collect",
+        "module": "validation",
+        "declarations": [
+          "declare function collect<const T extends Record<string, Result<unknown, unknown>>>(fields: T): Result<{\n    readonly [K in keyof T]: Value<T[K]>;\n}, readonly {\n    readonly [K in keyof T]: {\n        readonly field: FieldName<K>;\n        readonly error: Failure<T[K]>;\n    };\n}[keyof T][]>;"
+        ]
+      },
+      "collectEach": {
+        "name": "collectEach",
+        "module": "validation",
+        "declarations": [
+          "declare function collectEach<I, O, E>(rule: Rule<I, O, E>): Rule<readonly I[], readonly O[], readonly {\n    readonly index: number;\n    readonly error: E;\n}[]>;"
+        ]
+      },
+      "foldEach": {
+        "name": "foldEach",
+        "module": "validation",
+        "declarations": [
+          "declare function foldEach<I, S, E>(initial: () => S, reduce: (state: NoInfer<S>, item: I, index: number) => Result<S, E>): Rule<readonly I[], S, E>;"
+        ]
+      },
+      "process": {
+        "name": "process",
+        "module": "process",
+        "declarations": [
+          "declare function process<I>(): Process<I, I, never>;"
+        ]
+      },
+      "Process": {
+        "name": "Process",
+        "module": "process",
+        "declarations": [
+          "declare class Process<I, O, E> {\n    /** Execute once; optional selected-value capture is isolated from business failures. */\n    readonly runDetailed: ReturnType<typeof detailed<I, O, E>>;\n    readonly run: (input: I) => Promise<Result<O, E>>;\n    through<N, F>(flow: Workflow<O, N, F> & {\n        readonly run: (value: O) => Result<N, F>;\n    }): Process<I, N, E | F>;\n    /** Explicitly construct the next input from the prior context and successful IO value. */\n    effect<N, F, const K extends string>(name: string, perform: Effect<O, N, F>, field: K & FreshField<O, K>): Process<I, WithField<O, K, N>, E | F>;\n    effect<N, F, P>(name: string, perform: Effect<O, N, F>, project: (context: O, value: NoInfer<N>) => P): Process<I, P, E | F>;\n    /** Without a projector, the adapter returns the next workflow's complete input. */\n    effect<N, F>(name: string, perform: Effect<O, N, F>): Process<I, N, E | F>;\n    /** The bound mutation owns its pure final decision and single save. */\n    commit<S, F>(mutation: {\n        readonly runDetailed: (input: NoInfer<O>) => Promise<ActionReport<S, F>>;\n    }): ProcessAction<I, S, E | F>;\n}"
+        ]
+      },
+      "ProcessAction": {
+        "name": "ProcessAction",
+        "module": "process",
+        "declarations": [
+          "interface ProcessAction<I, O, E> extends Action<I, O, E> {\n    runDetailed: {\n        <A, B>(input: I, capture: WorkflowCapture<A, B>): Promise<ActionReport<O, E> & ObservationReport<A, B>>;\n        (input: I): Promise<ActionReport<O, E>>;\n    };\n}"
+        ]
+      },
+      "defineCommand": {
+        "name": "defineCommand",
+        "module": "command",
+        "declarations": [
+          "declare function defineCommand<I, C, LE, O, DE, S, SE>(definition: {\n    operation: string;\n    loadName?: string;\n    load: ActionLoad<I, C, LE>;\n    decide: Workflow<C, O, DE> & {\n        readonly run: (input: NoInfer<C>) => Result<O, DE>;\n    };\n    save: (decision: NoInfer<O>) => Promise<Result<S, SE>>;\n}): Action<I, S, LE | DE | SE> & {\n    mutation: Mutation<C, O, DE, S, SE>;\n};"
+        ]
+      },
+      "defineTarget": {
+        "name": "defineTarget",
+        "module": "model",
+        "declarations": [
+          "declare function defineTarget<I, C, LE, O, S, SE>(adapter: {\n    operation: string;\n    loadName?: string;\n    load: ActionLoad<I, C, LE>;\n    save: (value: O) => Promise<Result<S, SE>>;\n}): {\n    on<VE, V, const T extends readonly AnyStep[], E>(definition: {\n        validate: Step<C, V, VE>;\n        require: T & Connected<NoInfer<V>, T>;\n        evolve: Step<NoInfer<End<V, T>>, NoInfer<O>, E>;\n    }): ReturnType<typeof defineCommand<I, C, LE, O, VE | Failure<T[number]> | E, S, SE>> & {\n        decision: Workflow<C, O, VE | Failure<T[number]> | E>;\n    };\n};"
+        ]
+      },
+      "defineRequestTarget": {
+        "name": "defineRequestTarget",
+        "module": "model",
+        "declarations": [
+          "declare function defineRequestTarget<I, C, LE, O, S, SE>(adapter: {\n    operation: string;\n    loadName?: string;\n    load: ActionLoad<I, C, LE>;\n    save: (value: O, execution: RequestExecution<NoInfer<I>>) => Promise<Result<S, SE>>;\n}): {\n    on<VE, V, const T extends readonly AnyStep[], E>(definition: {\n        validate: Step<C, V, VE>;\n        require: T & Connected<NoInfer<V>, T>;\n        evolve: Step<NoInfer<End<V, T>>, NoInfer<O>, E>;\n    }): Action<I, S, LE | VE | Failure<T[number]> | E | SE> & {\n        decision: Workflow<C, O, VE | Failure<T[number]> | E>;\n    };\n};"
+        ]
+      },
+      "transition": {
+        "name": "transition",
+        "module": "model",
+        "declarations": [
+          "declare function transition<I, V, VE, const T extends readonly AnyStep[], O, E>(definition: {\n    validate: Step<I, V, VE>;\n    require: T & Connected<NoInfer<V>, T>;\n    evolve: Step<NoInfer<End<V, T>>, O, E>;\n}): Workflow<I, O, VE | Failure<T[number]> | E>;"
+        ]
+      },
+      "step": {
+        "name": "step",
+        "module": "model",
+        "declarations": [
+          "declare function step<F extends object>(name: string, rule: F & NoInfer<CheckedStepRule<F>>): NoInfer<RetainedStep<F>>;",
+          "declare function step<I, O, E, F extends object>(name: string, rule: Rule<I, O, E> & F & NoInfer<CheckedStepRule<F>>): NoInfer<RetainedStep<F>>;",
+          "declare function step<I, O, E>(name: string, rule: Rule<I, O, E>): Step<I, O, E>;"
+        ]
+      },
+      "defineTransition": {
+        "name": "defineTransition",
+        "module": "model",
+        "declarations": [
+          "declare function defineTransition<const A extends object, const T extends readonly AnyStage[] = readonly [], O = unknown, E = never>(definition: {\n    validate: A & NoInfer<A extends AnyStage ? unknown : never>;\n    require?: T & NoInfer<ConnectedStages<StageOutput<NoInfer<A>>, T>>;\n    evolve: Stage<NoInfer<StageEnd<StageOutput<A>, T>>, O, E>;\n}): {\n    readonly validate: Step<StageInput<A>, StageOutput<A>, StageFailure<A>>;\n    readonly require: NamedStages<T, StageOutput<A>>;\n    readonly evolve: Step<StageEnd<StageOutput<A>, T>, O, E>;\n};"
+        ]
+      },
+      "withInput": {
+        "name": "withInput",
+        "module": "model",
+        "declarations": [
+          "declare function withInput<I, O, E, R extends Result<O, E> = Result<O, E>>(rule: (input: I) => R): (input: I) => Result<Readonly<{\n    input: I;\n    value: RequirementValue<R>;\n}>, RequirementError<R>>;",
+          "declare function withInput<F extends (input: never) => Result<unknown, unknown>>(rule: F & (RequirementUnion<F> extends true ? unknown : never)): (input: RequirementInput<F>) => Result<Readonly<{\n    input: RequirementInput<F>;\n    value: RequirementValue<ReturnType<F>>;\n}>, RequirementError<ReturnType<F>>>;"
+        ]
+      },
+      "defineProgram": {
+        "name": "defineProgram",
+        "module": "program",
+        "declarations": [
+          "declare function defineProgram<S, M extends {\n    type: string;\n}, E, V>(definition: {\n    init: () => Update<S, M>;\n    update: (state: S, event: M) => Result<Update<S, M>, E>;\n    view: (state: S) => V;\n}): {\n    init: () => Update<S, M>;\n    update: (state: S, event: M) => Result<Update<S, M>, E>;\n    view: (state: S) => V;\n    start(options?: ExecutionOptions): Promise<{\n        snapshot: () => ProgramSnapshot<S, V>;\n        trace: () => ProgramTrace[];\n        subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n        subscribe(listener: (value: ProgramSnapshot<S, V>) => void): () => void;\n        dispatch(event: M, expectedRevision?: number): Promise<Result<ProgramSnapshot<S, V>, E | {\n            kind: 'StaleRevision';\n        }>>;\n    }>;\n};"
+        ]
+      },
+      "effect": {
+        "name": "effect",
+        "module": "program",
+        "declarations": [
+          "declare function effect<I, O, M>(name: string, perform: (input: I) => Promise<O>, message: (output: O) => M): (input: I) => Command<M>;"
+        ]
+      },
+      "next": {
+        "name": "next",
+        "module": "program",
+        "declarations": [
+          "declare const next: <S, M = never>(state: S, ...commands: Command<M>[]) => Update<S, M>;"
+        ]
+      },
+      "Command": {
+        "name": "Command",
+        "module": "program",
+        "declarations": [
+          "interface Command<M> {\n    readonly name: string;\n    readonly execute: () => Promise<M>;\n}"
+        ]
+      },
+      "Update": {
+        "name": "Update",
+        "module": "program",
+        "declarations": [
+          "interface Update<S, M> {\n    readonly state: S;\n    readonly commands: readonly Command<M>[];\n}"
+        ]
+      },
+      "ProgramSnapshot": {
+        "name": "ProgramSnapshot",
+        "module": "program",
+        "declarations": [
+          "interface ProgramSnapshot<S, V> {\n    readonly revision: number;\n    readonly state: S;\n    readonly view: V;\n}"
+        ]
+      },
+      "ProgramTrace": {
+        "name": "ProgramTrace",
+        "module": "program",
+        "declarations": [
+          "interface ProgramTrace {\n    readonly revision: number;\n    readonly kind: 'event' | 'command';\n    readonly name: string;\n    readonly status: 'ok' | 'error';\n}"
+        ]
+      },
+      "defineApplication": {
+        "name": "defineApplication",
+        "module": "application",
+        "declarations": [
+          "declare function defineApplication<S, const T extends Record<string, AnyOperation<S>>, V>(definition: {\n    initial: () => S;\n    operations: T & NoInfer<CheckedDetails<T>>;\n    view: (state: ApplicationState<S, T>) => V;\n}): {\n    initial: () => ApplicationState<S, T>;\n    view: (state: ApplicationState<S, T>) => V;\n    start(options?: ExecutionOptions): Promise<{\n        snapshot: () => import(\"./program.js\").ProgramSnapshot<ApplicationState<S, T>, V>;\n        subscribe: (listener: (value: import(\"./program.js\").ProgramSnapshot<ApplicationState<S, T>, V>) => void) => () => void;\n        trace: () => import(\"./program.js\").ProgramTrace[];\n        subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n        dispatch(event: ApplicationEvent<T>, expectedRevision?: number): Promise<Result<import(\"./program.js\").ProgramSnapshot<ApplicationState<S, T>, V>, {\n            kind: 'StaleRevision';\n        } | {\n            kind: 'UnexpectedMessage';\n        }>>;\n    }>;\n};"
+        ]
+      },
+      "operation": {
+        "name": "operation",
+        "module": "application",
+        "declarations": [
+          "declare function operation<S, I, O, E>(command: {\n    readonly run: (input: I) => Promise<Result<O, E>>;\n    readonly runDetailed?: (input: NoInfer<I>) => Promise<OperationReport<NoInfer<O>, NoInfer<E>>>;\n}, reduce: (state: S, output: NoInfer<O>) => S): Operation<S, I, O, E>;"
+        ]
+      },
+      "operations": {
+        "name": "operations",
+        "module": "application",
+        "declarations": [
+          "declare function operations<S, const T extends Record<string, {\n    run(input: never): Promise<Result<unknown, unknown>>;\n}>>(commands: T & NoInfer<CheckedDetails<T>>, reduce: (state: S, output: CommandOutput<T[keyof T]>) => S): {\n    [K in keyof T]: Operation<S, CommandInput<T[K]>, CommandOutput<T[K]>, CommandError<T[K]>>;\n};"
+        ]
+      },
+      "ApplicationState": {
+        "name": "ApplicationState",
+        "module": "application",
+        "declarations": [
+          "type ApplicationState<S, T> = {\n    readonly kind: 'ready';\n    readonly data: S;\n} | {\n    readonly kind: 'running';\n    readonly data: S;\n    readonly operation: Key<T>;\n} | {\n    readonly kind: 'crashed';\n    readonly data: S;\n    readonly operation: Key<T>;\n    readonly error: UnexpectedException;\n} | {\n    [K in Index<T>]: {\n        readonly kind: 'failed';\n        readonly data: S;\n        readonly operation: OperationName<K>;\n        readonly error: ErrorOf<T[K]>;\n    };\n}[Index<T>];"
+        ]
+      },
+      "ApplicationEvent": {
+        "name": "ApplicationEvent",
+        "module": "application",
+        "declarations": [
+          "type ApplicationEvent<T> = {\n    [K in Index<T>]: {\n        readonly type: OperationName<K>;\n        readonly input: Input<T[K]>;\n    };\n}[Index<T>] | {\n    readonly type: 'dismiss';\n};"
+        ]
+      },
+      "UnexpectedException": {
+        "name": "UnexpectedException",
+        "module": "application",
+        "declarations": [
+          "interface UnexpectedException {\n    readonly kind: 'UnexpectedException';\n    readonly message: string;\n}"
+        ]
+      },
+      "withReplay": {
+        "name": "withReplay",
+        "module": "replay",
+        "declarations": [
+          "declare function withReplay<I, O, E, RE>(command: {\n    readonly run: (input: I) => Promise<Result<Execution<O>, E>>;\n    readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;\n}, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>): {\n    run: (input: I) => Promise<Result<Execution<O>, E | RE | ReplayInputError>>;\n    runDetailed: (input: I) => Promise<ReplayReport<O, E, RE>>;\n};"
+        ]
+      },
+      "replayOperation": {
+        "name": "replayOperation",
+        "module": "replay",
+        "declarations": [
+          "declare function replayOperation<S, I, O, E>(command: {\n    readonly run: (input: I) => Promise<Result<Execution<O>, E>>;\n    readonly runDetailed?: (input: NoInfer<I>) => Promise<OperationReport<Execution<NoInfer<O>>, NoInfer<E>>>;\n}, reduce: (state: S, output: NoInfer<O>) => S): Operation<S, I, Execution<O>, E>;"
+        ]
+      },
+      "replayOperations": {
+        "name": "replayOperations",
+        "module": "replay",
+        "declarations": [
+          "declare function replayOperations<S, const T extends Record<string, {\n    run(input: never): Promise<Result<Execution<unknown>, unknown>>;\n}>>(commands: T & NoInfer<CheckedDetails<T>>, reduce: (state: S, output: ReplayOutput<T[keyof T]>) => S): {\n    [K in keyof T]: Operation<S, ReplayInput<T[K]>, Execution<ReplayOutput<T[K]>>, ReplayError<T[K]>>;\n};"
+        ]
+      },
+      "Execution": {
+        "name": "Execution",
+        "module": "replay",
+        "declarations": [
+          "type Execution<O> = {\n    readonly kind: 'committed';\n    readonly value: O;\n} | {\n    readonly kind: 'replayed';\n    readonly value: O;\n};"
+        ]
+      },
+      "Receipt": {
+        "name": "Receipt",
+        "module": "replay",
+        "declarations": [
+          "type Receipt<O> = {\n    readonly kind: 'missing';\n} | {\n    readonly kind: 'found';\n    readonly value: O;\n};"
+        ]
+      },
+      "ReplayBoundary": {
+        "name": "ReplayBoundary",
+        "module": "replay",
+        "declarations": [
+          "interface ReplayBoundary<I, O, E, RE> {\n    readonly lookup: (input: I) => Result<Receipt<O>, RE> | Promise<Result<Receipt<O>, RE>>;\n    /** Explicitly classify conflict or unknown-commit failures eligible for receipt resolution. */\n    readonly resolveAfter: (error: E) => boolean;\n}"
+        ]
+      },
+      "ReplayInputError": {
+        "name": "ReplayInputError",
+        "module": "replay",
+        "declarations": [
+          "type ReplayInputError = {\n    readonly kind: 'ReplayInputNotCloneable';\n};"
+        ]
+      },
+      "ReplayTrace": {
+        "name": "ReplayTrace",
+        "module": "replay",
+        "declarations": [
+          "type ReplayTrace = {\n    readonly kind: 'snapshot';\n    readonly status: 'ok' | 'error';\n} | {\n    readonly kind: 'lookup';\n    readonly phase: 'before' | 'after-error';\n    readonly status: 'found' | 'missing' | 'error';\n} | {\n    readonly kind: 'command';\n    readonly status: 'committed' | 'replayed' | 'error';\n} | {\n    readonly kind: 'resolution';\n    readonly status: 'lookup' | 'skip';\n};"
+        ]
+      },
+      "ReplayReport": {
+        "name": "ReplayReport",
+        "module": "replay",
+        "declarations": [
+          "interface ReplayReport<O, E, RE> {\n    readonly result: Result<Execution<O>, E | RE | ReplayInputError>;\n    readonly trace: readonly ReplayTrace[];\n    /** null means not executed; trace:null means executed without command-level instrumentation. */\n    readonly attempt: {\n        readonly result: Result<Execution<O>, E>;\n        readonly trace: readonly Trace[] | null;\n        readonly plan: unknown;\n    } | null;\n}"
+        ]
+      },
+      "RequestExecution": {
+        "name": "RequestExecution",
+        "module": "model",
+        "declarations": [
+          "interface RequestExecution<I> {\n    readonly operation: string;\n    readonly request: I;\n}"
+        ]
+      },
+      "Step": {
+        "name": "Step",
+        "module": "model",
+        "declarations": [
+          "interface Step<I, O, E> {\n    readonly name: string;\n    readonly rule: Rule<I, O, E>;\n}"
+        ]
+      },
+      "defineUseCase": {
+        "name": "defineUseCase",
+        "module": "use-case",
+        "declarations": [
+          "declare function defineUseCase<I, C, LE, V, VE, const T extends readonly AnyStep[], O, E, S, SE, RE, const D extends object>(definition: D & Definition<I, C, LE, V, VE, T, O, E, S, SE> & {\n    replay?: ReplayBoundary<NoInfer<I>, ReplayValue<NoInfer<S>>, Errors<LE, VE, T, E, SE>, RE> & ReplaySaveCheck<NoInfer<S>>;\n}): SelectCommand<D, PlainCommand<I, S, Errors<LE, VE, T, E, SE>>, ReplayCommand<I, S, Errors<LE, VE, T, E, SE>, RE>>;"
+        ]
+      },
+      "defineUseCaseGroup": {
+        "name": "defineUseCaseGroup",
+        "module": "use-case-group",
+        "declarations": [
+          "declare function defineUseCaseGroup<N extends string, I, O, S, SE, RE, const D extends object>(definition: D & {\n    operation: (name: N) => string;\n    save: (change: O, execution: GroupExecution<N, I>) => Promise<Result<S, SE>>;\n    replay?: {\n        lookup: (execution: GroupExecution<N, I>) => Result<Receipt<Value<S>>, RE> | Promise<Result<Receipt<Value<S>>, RE>>;\n        resolveAfter: readonly string[] | ((error: unknown) => boolean);\n    } & ReplaySaveCheck<NoInfer<S>>;\n}): {\n    on<J extends I, C, LE, V, VE, const T extends readonly AnyStep[], E>(name: N, entry: {\n        loadName?: string;\n        load: ActionLoad<J, C, LE>;\n        transition: TransitionDefinition<NoInfer<C>, V, VE, T, NoInfer<O>, E>;\n    }): SelectCommand<D, PlainCommand<J, S, Errors<LE, VE, T, E, SE>>, ReplayCommand<J, S, Errors<LE, VE, T, E, SE>, RE>>;\n};"
+        ]
+      },
+      "GroupExecution": {
+        "name": "GroupExecution",
+        "module": "use-case-group",
+        "declarations": [
+          "interface GroupExecution<N extends string, I> extends RequestExecution<I> {\n    readonly name: N;\n}"
+        ]
+      },
+      "business": {
+        "name": "business",
+        "module": "business",
+        "declarations": [
+          "declare function business<L extends Load, O, S extends Execution<unknown>, SE, RE, const T extends Record<string, Entry>, const D extends object>(definition: D & {\n    name: string;\n    operation?: (name: OperationNames<T>) => string;\n    load?: L;\n    save: (value: O, context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Promise<Result<S, SE>>;\n    operations: T & NoInfer<{\n        readonly [K in keyof T]: K extends string | number ? K extends 'then' ? never : Checked<L, T[K], O, OperationName<K>> : never;\n    }>;\n    replay: {\n        lookup: (context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Result<Receipt<ReplayValue<S>>, RE> | Promise<Result<Receipt<ReplayValue<S>>, RE>>;\n        resolveAfter: readonly string[] | ((error: unknown) => boolean);\n    };\n} & NoInfer<SharedLoad<L, T>>): Commands<L, T, S, SE, RE, D & {\n    replay: object;\n}>;",
+          "declare function business<L extends Load, O, S, SE, RE, const T extends Record<string, Entry>, const D extends object>(definition: D & {\n    name: string;\n    operation?: (name: OperationNames<T>) => string;\n    load?: L;\n    save: (value: O, context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Promise<Result<S, SE>>;\n    operations: T & NoInfer<{\n        readonly [K in keyof T]: K extends string | number ? K extends 'then' ? never : Checked<L, T[K], O, OperationName<K>> : never;\n    }>;\n    replay?: {\n        lookup: (context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Result<Receipt<ReplayValue<S>>, RE> | Promise<Result<Receipt<ReplayValue<S>>, RE>>;\n        resolveAfter: readonly string[] | ((error: unknown) => boolean);\n    } & ReplaySaveCheck<NoInfer<S>>;\n} & NoInfer<SharedLoad<L, T>>): Commands<L, T, S, SE, RE, D>;",
+          "declare function business<L extends Load, const A extends object, RE, const T extends Record<string, Entry>, const D extends object>(definition: D & {\n    name: string;\n    operation?: (name: OperationNames<T>) => string;\n    load?: L;\n    save: A & NoInfer<A extends (value: SaveInput<A>, context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Promise<Result<unknown, unknown>> ? unknown : never>;\n    operations: T & NoInfer<{\n        readonly [K in keyof T]: K extends string | number ? K extends 'then' ? never : Checked<L, T[K], SaveInput<A>, OperationName<K>> : never;\n    }>;\n    replay?: {\n        lookup: (context: GroupExecution<OperationNames<T>, Requests<L, T>>) => Result<Receipt<ReplayValue<Value<SaveResult<A>>>>, RE> | Promise<Result<Receipt<ReplayValue<Value<SaveResult<A>>>>, RE>>;\n        resolveAfter: readonly string[] | ((error: unknown) => boolean);\n    } & ReplaySaveCheck<Value<SaveResult<A>>>;\n} & NoInfer<SharedLoad<L, T>>): Commands<L, T, Value<SaveResult<A>>, Failure<SaveResult<A>>, RE, D>;"
+        ]
+      },
+      "collectEffects": {
+        "name": "collectEffects",
+        "module": "collection-effects",
+        "declarations": [
+          "declare function collectEffects<I, O, E>(perform: (item: I, index: number) => Promise<Result<O, E>>, options: {\n    readonly concurrency: number;\n}): (input: readonly I[]) => Promise<Result<readonly O[], readonly {\n    readonly index: number;\n    readonly error: E;\n}[]>>;"
+        ]
+      },
+      "CaptureFailure": {
+        "name": "CaptureFailure",
+        "module": "observation",
+        "declarations": [
+          "interface CaptureFailure {\n    readonly step: string;\n    readonly phase: 'input' | 'result';\n    readonly kind: 'CaptureFailed';\n}"
+        ]
+      },
+      "ObservationReport": {
+        "name": "ObservationReport",
+        "module": "observation",
+        "declarations": [
+          "interface ObservationReport<I, R> {\n    readonly observations: readonly StepObservation<I, R>[];\n    readonly observationErrors: readonly CaptureFailure[];\n}"
+        ]
+      },
+      "createSyncTransaction": {
+        "name": "createSyncTransaction",
+        "module": "transaction",
+        "declarations": [
+          "declare function createSyncTransaction<C = undefined>(driver: SyncTransactionDriver<C>, observe?: (event: TransactionEvent) => void): {\n    run<R extends Result<unknown, unknown>>(work: () => R, context?: C): R;\n};"
+        ]
+      },
+      "TransactionFailure": {
+        "name": "TransactionFailure",
+        "module": "transaction",
+        "declarations": [
+          "declare class TransactionFailure extends Error {\n    readonly phase: 'busy' | 'unusable' | 'begin' | 'work' | 'commit' | 'rollback';\n    readonly outcome: 'not-started' | 'rolled-back' | 'unknown';\n    constructor(phase: 'busy' | 'unusable' | 'begin' | 'work' | 'commit' | 'rollback', outcome: 'not-started' | 'rolled-back' | 'unknown', options?: {\n        cause: unknown;\n    });\n}"
+        ]
+      },
+      "SyncTransactionDriver": {
+        "name": "SyncTransactionDriver",
+        "module": "transaction",
+        "declarations": [
+          "interface SyncTransactionDriver<C = undefined> {\n    readonly begin: (context: C | undefined) => undefined;\n    readonly commit: () => undefined;\n    readonly rollback: () => undefined;\n}"
+        ]
+      },
+      "TransactionEvent": {
+        "name": "TransactionEvent",
+        "module": "transaction",
+        "declarations": [
+          "type TransactionEvent = {\n    readonly kind: 'started';\n} | {\n    readonly kind: 'committed';\n} | {\n    readonly kind: 'rolled-back';\n    readonly reason: 'result' | 'exception' | 'commit';\n} | {\n    readonly kind: 'failed';\n    readonly phase: 'begin' | 'rollback';\n};"
+        ]
+      },
+      "inTransaction": {
+        "name": "inTransaction",
+        "module": "transaction",
+        "declarations": [
+          "declare function inTransaction<C, R extends Result<unknown, unknown>>(host: TransactionHost<C>, work: (context: C) => R | Promise<R>): Promise<R>;"
+        ]
+      },
+      "TransactionHostFailure": {
+        "name": "TransactionHostFailure",
+        "module": "transaction",
+        "declarations": [
+          "declare class TransactionHostFailure extends Error {\n    readonly reason: 'repeated-callback' | 'late-callback' | 'missing-callback' | 'unfinished-callback' | 'swallowed-failure' | 'changed-result';\n    readonly outcome: 'unknown';\n    constructor(reason: 'repeated-callback' | 'late-callback' | 'missing-callback' | 'unfinished-callback' | 'swallowed-failure' | 'changed-result');\n}"
+        ]
+      },
+      "TransactionHost": {
+        "name": "TransactionHost",
+        "module": "transaction",
+        "declarations": [
+          "interface TransactionHost<C> {\n    readonly transaction: <T>(work: (context: C) => Promise<T>) => Promise<T>;\n}"
+        ]
+      },
+      "auditRecord": {
+        "name": "auditRecord",
+        "module": "audit",
+        "declarations": [
+          "declare function auditRecord(identity: AuditIdentity, operation: string, change: AuditChange): AuditRecord;"
+        ]
+      },
+      "AuditIdentity": {
+        "name": "AuditIdentity",
+        "module": "audit",
+        "declarations": [
+          "interface AuditIdentity {\n    readonly actorId: string;\n    readonly operationId: string;\n    readonly definitionVersion: string;\n    readonly occurredAt: string;\n}"
+        ]
+      },
+      "AuditChange": {
+        "name": "AuditChange",
+        "module": "audit",
+        "declarations": [
+          "interface AuditChange {\n    readonly targetType: string;\n    readonly targetId: string;\n    readonly beforeVersion: number | null;\n    readonly afterVersion: number;\n}"
+        ]
+      },
+      "AuditRecord": {
+        "name": "AuditRecord",
+        "module": "audit",
+        "declarations": [
+          "interface AuditRecord extends AuditIdentity, AuditChange {\n    readonly schema: 'koyuki.audit.v1';\n    readonly operation: string;\n}"
+        ]
+      },
+      "ExecutionEvent": {
+        "name": "ExecutionEvent",
+        "module": "execution",
+        "declarations": [
+          "type ExecutionEvent = ExecutionMetadata & ExecutionDetail;"
+        ]
+      },
+      "ExecutionObserver": {
+        "name": "ExecutionObserver",
+        "module": "execution",
+        "declarations": [
+          "type ExecutionObserver = (event: ExecutionEvent) => void;"
+        ]
+      },
+      "ExecutionOptions": {
+        "name": "ExecutionOptions",
+        "module": "execution",
+        "declarations": [
+          "interface ExecutionOptions {\n    /** Host prefix when correlating across module copies, workers or restarts. */\n    readonly sessionId?: string;\n    readonly observeExecution?: ExecutionObserver;\n    readonly clock?: () => number;\n}"
+        ]
+      },
+      "OperationReport": {
+        "name": "OperationReport",
+        "module": "execution",
+        "declarations": [
+          "interface OperationReport<O, E> {\n    readonly result: Result<O, E>;\n    readonly trace: readonly unknown[];\n    readonly attempt?: {\n        readonly trace: readonly unknown[] | null;\n    } | null;\n}"
+        ]
+      },
+      "OperationCommands": {
+        "name": "OperationCommands",
+        "module": "execution",
+        "declarations": [
+          "type OperationCommands<T> = T & NoInfer<CheckedDetails<T>>;"
+        ]
+      },
+      "describeFlow": {
+        "name": "describeFlow",
+        "module": "structure",
+        "declarations": [
+          "declare function describeFlow(target: object, trace?: readonly Trace[]): FlowGraph;"
+        ]
+      },
+      "flowMermaid": {
+        "name": "flowMermaid",
+        "module": "structure",
+        "declarations": [
+          "declare function flowMermaid(target: object, trace?: readonly Trace[]): string;"
+        ]
+      },
+      "FlowGraph": {
+        "name": "FlowGraph",
+        "module": "structure",
+        "declarations": [
+          "interface FlowGraph {\n    readonly schema: 'koyuki.flow.v1';\n    readonly semantics: 'declared-composition';\n    readonly nodes: readonly FlowNode[];\n    readonly edges: readonly FlowEdge[];\n    readonly unmatchedTrace: readonly Trace[];\n}"
+        ]
+      },
+      "FlowNode": {
+        "name": "FlowNode",
+        "module": "structure",
+        "declarations": [
+          "interface FlowNode {\n    readonly id: string;\n    readonly kind: 'step' | 'branch' | 'join';\n    readonly name: string;\n    readonly role: Role | 'branch' | 'join';\n    readonly implementation: 'opaque' | 'synthetic';\n    /** Names are matched, not a proof of execution identity. */\n    readonly match?: 'none' | 'ok' | 'error' | 'ambiguous';\n}"
+        ]
+      },
+      "FlowEdge": {
+        "name": "FlowEdge",
+        "module": "structure",
+        "declarations": [
+          "interface FlowEdge {\n    readonly from: string;\n    readonly to: string;\n    readonly choice?: 'yes' | 'no';\n}"
+        ]
+      },
+      "retryEffect": {
+        "name": "retryEffect",
+        "module": "retry",
+        "declarations": [
+          "declare function retryEffect<I, O, E>(effect: (input: I, execution: RetryAttempt) => Promise<Result<O, E>>, policy: {\n    readonly maxAttempts: number;\n    readonly decide: (error: NoInfer<E>, execution: RetryAttempt) => RetryDecision;\n}): (input: I, options?: {\n    readonly signal?: AbortSignal;\n}) => Promise<Result<O, E | RetryFailure<E>>>;"
+        ]
+      },
+      "RetryDecision": {
+        "name": "RetryDecision",
+        "module": "retry",
+        "declarations": [
+          "type RetryDecision = {\n    readonly kind: 'stop';\n} | {\n    readonly kind: 'retry';\n    /** Host assertion about this failed attempt, not an inference from its error name. */\n    readonly safety: 'not-applied' | 'idempotent';\n    readonly delayMs: number;\n};"
+        ]
+      },
+      "RetryAttempt": {
+        "name": "RetryAttempt",
+        "module": "retry",
+        "declarations": [
+          "interface RetryAttempt {\n    readonly attempt: number;\n    readonly signal?: AbortSignal;\n}"
+        ]
+      },
+      "RetryFailure": {
+        "name": "RetryFailure",
+        "module": "retry",
+        "declarations": [
+          "type RetryFailure<E> = {\n    readonly kind: 'RetryInputNotCloneable';\n} | {\n    readonly kind: 'RetryInterrupted';\n    readonly attempts: number;\n    readonly lastError?: E;\n};"
+        ]
+      },
+      "schemaParser": {
+        "name": "schemaParser",
+        "module": "schema",
+        "declarations": [
+          "declare function schemaParser<S extends StandardSchemaV1>(schema: S): (input: unknown) => Promise<Result<StandardSchemaV1.InferOutput<S>, SchemaValidationError>>;"
+        ]
+      },
+      "SchemaValidationError": {
+        "name": "SchemaValidationError",
+        "module": "schema",
+        "declarations": [
+          "interface SchemaValidationError {\n    readonly kind: 'SchemaValidationFailed';\n    readonly issues: readonly StandardSchemaV1.Issue[];\n}"
+        ]
+      },
+      "ExecutionScopeOptions": {
+        "name": "ExecutionScopeOptions",
+        "module": "operation-runtime",
+        "declarations": [
+          "interface ExecutionScopeOptions {\n    readonly acquire?: () => Promise<() => void | Promise<void>>;\n}"
+        ]
+      },
+      "ExecutionAborted": {
+        "name": "ExecutionAborted",
+        "module": "execution-control",
+        "declarations": [
+          "declare class ExecutionAborted extends Error {\n    readonly operation: string;\n    readonly commitMayHaveCompleted: boolean;\n    readonly reason: unknown;\n    readonly name = \"ExecutionAborted\";\n    constructor(operation: string, commitMayHaveCompleted: boolean, reason: unknown);\n}"
+        ]
+      },
+      "OperationExecutionOptions": {
+        "name": "OperationExecutionOptions",
+        "module": "execution-control",
+        "declarations": [
+          "interface OperationExecutionOptions {\n    readonly signal?: AbortSignal;\n}"
+        ]
+      },
+      "projection": {
+        "name": "projection",
+        "module": "authoring-view",
+        "declarations": [
+          "declare function projection<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>): {\n    readonly operation: BusinessOperation<I, O, E, D>;\n    readonly reduce: <S>(state: S) => S;\n};",
+          "declare function projection<S, I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, reduce: (state: S, output: NoInfer<O>) => S): {\n    readonly operation: BusinessOperation<I, O, E, D>;\n    readonly reduce: (state: S, output: O) => S;\n};"
+        ]
+      },
+      "defineView": {
+        "name": "defineView",
+        "module": "authoring-view",
+        "declarations": [
+          "declare function defineView<S, const T extends ProjectionTable<S>, V, const Q extends RefreshTable<S> = {}>(definition: ViewDefinition<S, T, Q, V>): ViewDefinition<S, T, Q, V>;"
+        ]
+      },
+      "refreshQuery": {
+        "name": "refreshQuery",
+        "module": "authoring-view",
+        "declarations": [
+          "declare function refreshQuery<S, I, O, E>(query: BusinessQuery<I, O, E>, config: {\n    input: (state: S) => NoInfer<I>;\n    on: readonly EventTrigger[];\n    reduce: (state: S, value: NoInfer<O>) => S;\n}): Readonly<{\n    input: (state: S) => NoInfer<I>;\n    on: readonly EventTrigger[];\n    reduce: (state: S, value: NoInfer<O>) => S;\n    query: BusinessQuery<I, O, E>;\n}>;"
+        ]
+      },
+      "ViewDefinition": {
+        "name": "ViewDefinition",
+        "module": "authoring-view",
+        "declarations": [
+          "type ViewDefinition<S, T extends ProjectionTable<S>, Q extends RefreshTable<S>, V> = {\n    initial: () => S;\n    operations: T & NoInfer<CheckedProjections<S, T>>;\n    queries?: Q & NoInfer<CheckedQueries<S, Q>>;\n    view: (state: ViewState<S, T, Q>) => V;\n};"
+        ]
+      },
+      "ProjectionTable": {
+        "name": "ProjectionTable",
+        "module": "authoring-view",
+        "declarations": [
+          "type ProjectionTable<S> = Record<string, {\n    readonly operation: BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>;\n    readonly reduce: (state: S, output: never) => S;\n}>;"
+        ]
+      },
+      "RefreshTable": {
+        "name": "RefreshTable",
+        "module": "authoring-view",
+        "declarations": [
+          "type RefreshTable<S> = Record<string, {\n    readonly query: BusinessQuery<never, unknown, unknown>;\n    readonly input: (state: S) => unknown;\n    readonly on: readonly EventTrigger[];\n    readonly reduce: (state: S, output: never) => S;\n}>;"
+        ]
+      },
+      "BoundProjections": {
+        "name": "BoundProjections",
+        "module": "authoring-view",
+        "declarations": [
+          "type BoundProjections<S, T extends ProjectionTable<S>> = {\n    [K in keyof T]: T[K]['operation'] extends BusinessOperation<infer I, infer O, infer E, OperationReport<infer O, infer E>> ? ApplicationOperation<S, I, O, E> : never;\n};"
+        ]
+      },
+      "CheckedProjections": {
+        "name": "CheckedProjections",
+        "module": "authoring-view",
+        "declarations": [
+          "type CheckedProjections<S, T extends ProjectionTable<S>> = {\n    [K in keyof T]: T[K]['operation'] extends BusinessOperation<infer I, infer O, infer E, OperationReport<infer O, infer E>> ? T[K]['reduce'] extends (state: S, output: O) => S ? unknown : never : never;\n};"
+        ]
+      },
+      "CheckedQueries": {
+        "name": "CheckedQueries",
+        "module": "authoring-view",
+        "declarations": [
+          "type CheckedQueries<S, Q extends RefreshTable<S>> = {\n    [K in keyof Q]: Q[K]['query'] extends BusinessQuery<infer I, infer O, infer E> ? Q[K]['input'] extends (state: S) => I ? Q[K]['reduce'] extends (state: S, output: O) => S ? unknown : never : never : never;\n};"
+        ]
+      },
+      "QueryStatus": {
+        "name": "QueryStatus",
+        "module": "authoring-view",
+        "declarations": [
+          "type QueryStatus<E> = {\n    readonly kind: 'idle' | 'running' | 'ready';\n} | {\n    readonly kind: 'failed';\n    readonly error: E;\n} | {\n    readonly kind: 'crashed';\n    readonly error: UnexpectedException;\n};"
+        ]
+      },
+      "ViewState": {
+        "name": "ViewState",
+        "module": "authoring-view",
+        "declarations": [
+          "type ViewState<S, T extends ProjectionTable<S>, Q extends RefreshTable<S>> = ApplicationState<S, BoundProjections<S, T>> & {\n    readonly refreshing: boolean;\n    readonly queries: {\n        readonly [K in keyof Q]: QueryStatus<Q[K]['query'] extends BusinessQuery<never, unknown, infer E> ? E : never>;\n    };\n};"
+        ]
+      },
+      "EventTrigger": {
+        "name": "EventTrigger",
+        "module": "authoring-view",
+        "declarations": [
+          "type EventTrigger = Readonly<{\n    name: string;\n    external: boolean;\n}>;"
+        ]
+      },
+      "ViewExecutor": {
+        "name": "ViewExecutor",
+        "module": "authoring-view",
+        "declarations": [
+          "interface ViewExecutor {\n    deliver(envelope: EventEnvelope): Promise<{\n        invalidates: readonly string[];\n    }>;\n    ensure(operation: BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>): void;\n    eventKnown(event: EventTrigger): boolean;\n    invalidates(operation: BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>, report?: OperationReport<unknown, unknown> & Partial<EventReport>): readonly string[];\n    execute(operation: BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>, input: unknown): Promise<OperationReport<unknown, unknown> & Partial<EventReport>>;\n}"
+        ]
+      },
+      "ApplicationOperation": {
+        "name": "ApplicationOperation",
+        "module": "application",
+        "declarations": [
+          "interface Operation<S, I, O, E> {\n    readonly run: (input: I) => Promise<Result<O, E>>;\n    readonly reduce: (state: S, output: O) => S;\n    readonly runDetailed?: (input: I) => Promise<OperationReport<O, E>>;\n}"
+        ]
+      },
+      "defineResource": {
+        "name": "defineResource",
+        "module": "wiring",
+        "declarations": [
+          "declare function defineResource<N extends ResourceTable, F extends ResourceLoader>(name: string, declaration: {\n    readonly needs: N;\n    readonly useLoad: () => F & NoInfer<(context: NeedsValues<N>) => Result<unknown, unknown> | Promise<Result<unknown, unknown>>>;\n}): BusinessResource<NeedsInput<N>, ResourceSuccess<Awaited<ReturnType<F>>>, NeedsError<N> | ResourceFailure<Awaited<ReturnType<F>>>>;",
+          "declare function defineResource<F extends ResourceLoader>(name: string, factory: () => F): BusinessResource<ResourceCallInput<F>, ResourceSuccess<Awaited<ReturnType<F>>>, ResourceFailure<Awaited<ReturnType<F>>>>;"
+        ]
+      },
+      "defineEvent": {
+        "name": "defineEvent",
+        "module": "wiring",
+        "declarations": [
+          "declare function defineEvent<T>(name: string, options?: {\n    readonly external?: boolean;\n    readonly decode?: (input: unknown) => Result<T, unknown>;\n}): BusinessEvent<T>;"
+        ]
+      },
+      "emit": {
+        "name": "emit",
+        "module": "wiring",
+        "declarations": [
+          "declare function emit<T>(event: BusinessEvent<T>): Emission<T>;",
+          "declare function emit<T, O>(event: BusinessEvent<T>, project: (value: O) => NoInfer<T>): Emission<O>;"
+        ]
+      },
+      "BusinessResource": {
+        "name": "BusinessResource",
+        "module": "wiring",
+        "declarations": [
+          "interface BusinessResource<I, V, E> {\n    readonly name: string;\n    readonly use: () => (input: I) => Result<V, E> | Promise<Result<V, E>>;\n}"
+        ]
+      },
+      "BusinessEvent": {
+        "name": "BusinessEvent",
+        "module": "wiring",
+        "declarations": [
+          "interface BusinessEvent<T> {\n    readonly name: string;\n    readonly external: boolean;\n    readonly decode?: (input: unknown) => Result<T, unknown>;\n    readonly [payloadType]: (value: T) => T;\n}"
+        ]
+      },
+      "EventEnvelope": {
+        "name": "EventEnvelope",
+        "module": "wiring",
+        "declarations": [
+          "interface EventEnvelope<T = unknown> {\n    readonly id: string;\n    readonly type: string;\n    readonly payload: T;\n}"
+        ]
+      },
+      "EventReport": {
+        "name": "EventReport",
+        "module": "wiring",
+        "declarations": [
+          "interface EventReport {\n    readonly publications: readonly EventEnvelope[];\n    readonly deliveries: readonly EventDelivery[];\n}"
+        ]
+      },
+      "EventDelivery": {
+        "name": "EventDelivery",
+        "module": "wiring",
+        "declarations": [
+          "interface EventDelivery {\n    readonly eventId: string;\n    readonly event: string;\n    readonly operation: string | null;\n    readonly status: 'ok' | 'error' | 'defect' | 'denied' | 'external' | 'limit';\n    readonly trace?: readonly unknown[];\n    readonly error?: unknown;\n}"
+        ]
+      },
+      "ResourceSpec": {
+        "name": "ResourceSpec",
+        "module": "wiring",
+        "declarations": [
+          "type ResourceSpec = ResourceTable | BusinessResource<never, unknown, unknown>;"
+        ]
+      },
+      "ResourceTable": {
+        "name": "ResourceTable",
+        "module": "wiring",
+        "declarations": [
+          "type ResourceTable = Readonly<Record<string, BusinessResource<never, unknown, unknown>>>;"
+        ]
+      },
+      "NeedsInput": {
+        "name": "NeedsInput",
+        "module": "wiring",
+        "declarations": [
+          "type NeedsInput<N extends ResourceSpec> = [SpecCalls<N>] extends [never] ? unknown : [SpecCalls<N>] extends [(input: infer I) => void] ? I : never;"
+        ]
+      },
+      "NeedsValues": {
+        "name": "NeedsValues",
+        "module": "wiring",
+        "declarations": [
+          "type NeedsValues<N extends ResourceSpec> = N extends BusinessResource<never, infer V, unknown> ? V : {\n    readonly [K in keyof N]: N[K] extends BusinessResource<never, infer V, unknown> ? V : never;\n};"
+        ]
+      },
+      "NeedsError": {
+        "name": "NeedsError",
+        "module": "wiring",
+        "declarations": [
+          "type NeedsError<N extends ResourceSpec> = N extends BusinessResource<never, unknown, infer E> ? E : N[keyof N] extends BusinessResource<never, unknown, infer E> ? E : never;"
+        ]
+      },
+      "BusinessOperation": {
+        "name": "BusinessOperation",
+        "module": "authoring",
+        "declarations": [
+          "interface BusinessOperation<I, O, E, D extends OperationReport<O, E> = ActionReport<O, E>> {\n    readonly name: string;\n    /** Builds a fresh handler synchronously in the current Provider scope; no caching or state. */\n    readonly use: () => OperationHandler<I, O, E, D>;\n}"
+        ]
+      },
+      "h": {
+        "name": "h",
+        "module": "authoring",
+        "declarations": [
+          "declare function h<P>(component: (props: P) => Node, props: P, ...children: Children[]): Node;",
+          "declare namespace h {\n    namespace JSX {\n        type Element = Node;\n        interface ElementChildrenAttribute {\n            children: unknown;\n        }\n        interface IntrinsicAttributes {\n            readonly key?: string | number;\n        }\n    }\n}"
+        ]
+      },
+      "Fragment": {
+        "name": "Fragment",
+        "module": "authoring",
+        "declarations": [
+          "declare function Fragment({ children }: {\n    children: Children;\n}): Node;"
+        ]
+      },
+      "BusinessContext": {
+        "name": "BusinessContext",
+        "module": "authoring",
+        "declarations": [
+          "interface BusinessContext<T> {\n    readonly id: symbol;\n    readonly Provider: (props: {\n        value: T;\n        children: Children;\n    }) => Node;\n    readonly type: T | undefined;\n}"
+        ]
+      },
+      "createContext": {
+        "name": "createContext",
+        "module": "authoring",
+        "declarations": [
+          "declare function createContext<T>(): BusinessContext<T>;"
+        ]
+      },
+      "useContext": {
+        "name": "useContext",
+        "module": "authoring",
+        "declarations": [
+          "declare function useContext<T>(context: ReturnType<typeof createContext<T>>): T;"
+        ]
+      },
+      "useResources": {
+        "name": "useResources",
+        "module": "authoring",
+        "declarations": [
+          "declare function useResources<N extends ResourceSpec>(needs: N): {\n    readonly runDetailed: (input: NeedsInput<N>) => Promise<ActionReport<NeedsValues<N>, NeedsError<N>>>;\n};"
+        ]
+      },
+      "ExecutionDenied": {
+        "name": "ExecutionDenied",
+        "module": "authoring",
+        "declarations": [
+          "declare class ExecutionDenied extends Error {\n    readonly operation: string;\n    readonly reason: unknown;\n    constructor(operation: string, reason: unknown);\n}"
+        ]
+      },
+      "Guard": {
+        "name": "Guard",
+        "module": "authoring",
+        "declarations": [
+          "declare function Guard({ useCheck, children }: {\n    useCheck: () => ExecutionGuard;\n    children: Children;\n}): Node;"
+        ]
+      },
+      "createApplicationTemplate": {
+        "name": "createApplicationTemplate",
+        "module": "authoring",
+        "declarations": [
+          "declare function createApplicationTemplate(root: Node, options?: AuthoringOptions): Readonly<{\n    scope: (provide: (children: Node) => Node) => Readonly<{\n        subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n        subscribeDelivery(listener: (delivery: EventDelivery) => void): () => void;\n        deliver: (envelope: EventEnvelope) => Promise<Pick<EventReport, 'deliveries'>>;\n        start: <S, const T extends ProjectionTable<S>, V, const Q extends RefreshTable<S> = {}>(definition: ViewDefinition<S, T, Q, V>) => Promise<Readonly<{\n            snapshot: () => import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>;\n            subscribe: (listener: (value: import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>) => void) => () => void;\n            trace: () => import(\"./program.js\").ProgramTrace[];\n            deliver: (envelope: EventEnvelope, expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n                kind: 'StaleRevision';\n            } | {\n                kind: 'UnexpectedMessage';\n            }>>;\n            refresh: (expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n                kind: 'StaleRevision';\n            } | {\n                kind: 'UnexpectedMessage';\n            }>>;\n            dispatch: (event: import(\"./application.js\").ApplicationEvent<import(\"./authoring-view.js\").BoundProjections<S, T>>, expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n                kind: 'StaleRevision';\n            } | {\n                kind: 'UnexpectedMessage';\n            }>>;\n            subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n            subscribeDelivery(listener: (delivery: EventDelivery) => void): () => void;\n        }>>;\n        execute: <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, execution?: OperationExecutionOptions) => Promise<OperationResult<T>>;\n        executeDetailed: {\n            <T extends ExecutableOperation, A, B>(operation: T, input: NoInfer<OperationInput<T>>, capture: WorkflowCapture<A, B>, execution?: OperationExecutionOptions): Promise<CapturedDetail<OperationDetail<T>, A, B>>;\n            <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>): Promise<OperationDetail<T>>;\n            <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, capture: undefined, execution: OperationExecutionOptions): Promise<OperationDetail<T>>;\n        };\n    }>;\n}>;"
+        ]
+      },
+      "OperationIdentity": {
+        "name": "OperationIdentity",
+        "module": "authoring",
+        "declarations": [
+          "interface OperationIdentity {\n    readonly name: string;\n}"
+        ]
+      },
+      "defineOperation": {
+        "name": "defineOperation",
+        "module": "authoring",
+        "declarations": [
+          "declare function defineOperation<N extends ResourceSpec, X, const F extends object>(name: string, definition: {\n    readonly needs: N;\n    readonly execute: X & NoInfer<Decision<NeedsValues<N>>>;\n    readonly emits?: readonly Emission<DecisionOutput<NoInfer<X>>>[];\n    readonly useSave: () => F & NoInfer<F extends (value: DecisionOutput<X>, input: NeedsInput<N>, events: readonly EventEnvelope[]) => Promise<Result<unknown, unknown>> ? unknown : never>;\n    readonly useReplay?: never;\n}): BusinessOperation<NeedsInput<N>, SavedOutput<{\n    useSave: () => F;\n}, DecisionOutput<X>, DecisionOutput<F>, DecisionError<F>, NeedsInput<N>>, NeedsError<N> | DecisionError<X> | DecisionError<F>, ActionReport<SavedOutput<{\n    useSave: () => F;\n}, DecisionOutput<X>, DecisionOutput<F>, DecisionError<F>, NeedsInput<N>>, NeedsError<N> | DecisionError<X> | DecisionError<F>> & EventReport>;",
+          "declare function defineOperation<N extends ResourceSpec, X, S, SE, RE>(name: string, definition: ConnectedDefinition<N, X, Execution<S>, SE> & {\n    readonly useReplay: () => ReplayBoundary<NeedsInput<N>, NoInfer<S>, NeedsError<N> | DecisionError<X> | SE, RE>;\n}): BusinessOperation<NeedsInput<N>, Execution<S>, NeedsError<N> | DecisionError<X> | SE | RE | ReplayInputError, ReplayReport<S, NeedsError<N> | DecisionError<X> | SE, RE> & EventReport>;",
+          "declare function defineOperation<N extends ResourceSpec, X, S, SE>(name: string, definition: ConnectedDefinition<N, X, S, SE> & {\n    readonly useReplay?: never;\n}): BusinessOperation<NeedsInput<N>, S, NeedsError<N> | DecisionError<X> | SE, ActionReport<S, NeedsError<N> | DecisionError<X> | SE> & EventReport>;",
+          "declare function defineOperation<I, C, LE, O, DE, S, SE, RE>(name: string, useDefinition: (operation: OperationIdentity) => Omit<Definition<I, C, LE, O, DE, Execution<S>, SE>, 'name'> & {\n    name?: never;\n    needs?: never;\n    emits: readonly Emission<NoInfer<O>>[];\n    replay: ReplayBoundary<NoInfer<I>, NoInfer<S>, LE | DE | SE, RE>;\n}): BusinessOperation<I, Execution<S>, LE | DE | SE | RE | ReplayInputError, ReplayReport<S, LE | DE | SE, RE> & EventReport>;",
+          "declare function defineOperation<I, C, LE, O, DE, S, SE>(name: string, useDefinition: (operation: OperationIdentity) => Omit<Definition<I, C, LE, O, DE, S, SE>, 'name'> & {\n    name?: never;\n    needs?: never;\n    emits: readonly Emission<NoInfer<O>>[];\n    replay?: never;\n}): BusinessOperation<I, S, LE | DE | SE, ActionReport<S, LE | DE | SE> & EventReport>;",
+          "declare function defineOperation<I, C, LE, O, DE, S, SE, RE>(name: string, useDefinition: (operation: OperationIdentity) => Omit<Definition<I, C, LE, O, DE, Execution<S>, SE>, 'name'> & {\n    name?: never;\n    needs?: never;\n    emits?: never;\n    replay: ReplayBoundary<NoInfer<I>, NoInfer<S>, LE | DE | SE, RE>;\n}): BusinessOperation<I, Execution<S>, LE | DE | SE | RE | ReplayInputError, ReplayReport<S, LE | DE | SE, RE>>;",
+          "declare function defineOperation<I, C, LE, O, DE, S, SE>(name: string, useDefinition: (operation: OperationIdentity) => Omit<Definition<I, C, LE, O, DE, S, SE>, 'name'> & {\n    name?: never;\n    needs?: never;\n    emits?: never;\n    replay?: never;\n}): BusinessOperation<I, S, LE | DE | SE, ActionReport<S, LE | DE | SE>>;"
+        ]
+      },
+      "BusinessQuery": {
+        "name": "BusinessQuery",
+        "module": "authoring",
+        "declarations": [
+          "interface BusinessQuery<I, O, E> extends BusinessOperation<I, O, E> {\n    readonly query: true;\n}"
+        ]
+      },
+      "defineQuery": {
+        "name": "defineQuery",
+        "module": "authoring",
+        "declarations": [
+          "declare function defineQuery<N extends ResourceSpec, X>(name: string, definition: {\n    needs: N;\n    select: X & NoInfer<Rule<NeedsValues<N>, unknown, unknown> | Workflow<NeedsValues<N>, unknown, unknown>>;\n}): BusinessQuery<NeedsInput<N>, DecisionOutput<X>, NeedsError<N> | DecisionError<X>>;"
+        ]
+      },
+      "Query": {
+        "name": "Query",
+        "module": "authoring",
+        "declarations": [
+          "declare function Query<I, O, E>({ query }: {\n    query: BusinessQuery<I, O, E>;\n}): Node;"
+        ]
+      },
+      "Operation": {
+        "name": "Operation",
+        "module": "authoring",
+        "declarations": [
+          "declare function Operation<I, O, E, D extends OperationReport<O, E>>({ operation }: {\n    operation: BusinessOperation<I, O, E, D>;\n}): Node;"
+        ]
+      },
+      "On": {
+        "name": "On",
+        "module": "authoring",
+        "declarations": [
+          "declare function On<T, O, E, D extends OperationReport<O, E>>({ event, operation }: {\n    event: BusinessEvent<T>;\n    operation: BusinessOperation<NoInfer<T>, O, E, D>;\n}): Node;"
+        ]
+      },
+      "AuthoringOptions": {
+        "name": "AuthoringOptions",
+        "module": "authoring",
+        "declarations": [
+          "interface AuthoringOptions extends ExecutionOptions {\n    readonly maxDeliveries?: number;\n    readonly scope?: ExecutionScopeOptions;\n}"
+        ]
+      },
+      "createApplication": {
+        "name": "createApplication",
+        "module": "authoring",
+        "declarations": [
+          "declare function createApplication(root: Node, options?: AuthoringOptions): Readonly<{\n    subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n    subscribeDelivery(listener: (delivery: EventDelivery) => void): () => void;\n    deliver: (envelope: EventEnvelope) => Promise<Pick<EventReport, 'deliveries'>>;\n    start: <S, const T extends ProjectionTable<S>, V, const Q extends RefreshTable<S> = {}>(definition: ViewDefinition<S, T, Q, V>) => Promise<Readonly<{\n        snapshot: () => import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>;\n        subscribe: (listener: (value: import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>) => void) => () => void;\n        trace: () => import(\"./program.js\").ProgramTrace[];\n        deliver: (envelope: EventEnvelope, expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n            kind: 'StaleRevision';\n        } | {\n            kind: 'UnexpectedMessage';\n        }>>;\n        refresh: (expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n            kind: 'StaleRevision';\n        } | {\n            kind: 'UnexpectedMessage';\n        }>>;\n        dispatch: (event: import(\"./application.js\").ApplicationEvent<import(\"./authoring-view.js\").BoundProjections<S, T>>, expectedRevision?: number) => Promise<Result<import(\"./program.js\").ProgramSnapshot<import(\"./authoring-view.js\").ViewState<S, T, Q>, V>, {\n            kind: 'StaleRevision';\n        } | {\n            kind: 'UnexpectedMessage';\n        }>>;\n        subscribeExecution: (listener: (value: import(\"./execution.js\").ExecutionEvent) => void, key?: object) => () => void;\n        subscribeDelivery(listener: (delivery: EventDelivery) => void): () => void;\n    }>>;\n    execute: <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, execution?: OperationExecutionOptions) => Promise<OperationResult<T>>;\n    executeDetailed: {\n        <T extends ExecutableOperation, A, B>(operation: T, input: NoInfer<OperationInput<T>>, capture: WorkflowCapture<A, B>, execution?: OperationExecutionOptions): Promise<CapturedDetail<OperationDetail<T>, A, B>>;\n        <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>): Promise<OperationDetail<T>>;\n        <T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, capture: undefined, execution: OperationExecutionOptions): Promise<OperationDetail<T>>;\n    };\n}>;"
+        ]
+      }
+    },
+    "./jsx-runtime": {
+      "Fragment": {
+        "name": "Fragment",
+        "module": "authoring",
+        "declarations": [
+          "declare function Fragment({ children }: {\n    children: Children;\n}): Node;"
+        ]
+      },
+      "jsx": {
+        "name": "jsx",
+        "module": "jsx-runtime",
+        "declarations": [
+          "declare function jsx<P>(component: (props: P) => h.JSX.Element, props: P, _key?: string | number): h.JSX.Element;"
+        ]
+      },
+      "jsxs": {
+        "name": "jsxs",
+        "module": "jsx-runtime",
+        "declarations": [
+          "declare function jsx<P>(component: (props: P) => h.JSX.Element, props: P, _key?: string | number): h.JSX.Element;"
+        ]
+      },
+      "JSX": {
+        "name": "JSX",
+        "module": "jsx-runtime",
+        "declarations": [
+          "declare namespace JSX {\n    type Element = h.JSX.Element;\n    interface ElementChildrenAttribute {\n        children: unknown;\n    }\n    interface IntrinsicAttributes {\n        readonly key?: string | number;\n    }\n}"
+        ]
+      }
+    },
+    "./jsx-dev-runtime": {
+      "Fragment": {
+        "name": "Fragment",
+        "module": "authoring",
+        "declarations": [
+          "declare function Fragment({ children }: {\n    children: Children;\n}): Node;"
+        ]
+      },
+      "JSX": {
+        "name": "JSX",
+        "module": "jsx-runtime",
+        "declarations": [
+          "declare namespace JSX {\n    type Element = h.JSX.Element;\n    interface ElementChildrenAttribute {\n        children: unknown;\n    }\n    interface IntrinsicAttributes {\n        readonly key?: string | number;\n    }\n}"
+        ]
+      },
+      "jsxDEV": {
+        "name": "jsxDEV",
+        "module": "jsx-dev-runtime",
+        "declarations": [
+          "declare function jsxDEV<P>(component: (props: P) => import('./authoring.js').h.JSX.Element, props: P, key?: string | number, _staticChildren?: boolean, _source?: unknown, _self?: unknown): Readonly<{\n    evaluate: () => void;\n}>;"
+        ]
+      }
+    }
+  }
+}
