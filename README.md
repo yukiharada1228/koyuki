@@ -2,35 +2,33 @@
 
 独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
 
-## 開発中：ReactらしいカスタムHooksと自動JSX
+## alpha.8：カスタムHooksと自動JSX
 
-業務関数・Hooks・JSXのAPIを`koyuki`へ統一しました。開発版では`koyuki/experimental`を廃止し、旧サブパスからのimportを`koyuki`へ変更します。
+`koyuki@0.1.0-alpha.8`をnpmの`alpha`タグで公開しました。`latest`はalpha.0のままです。
 
-alpha.7公開後の作業ツリーでは、`useResources`で取得グラフをカスタムHookへまとめ、保存・再送を同じHookで組み立てられます。`jsxImportSource: "koyuki"`による自動JSX変換にも対応します。**これらは公開済みalpha.7には含まれません**。[設計・利用例・保証範囲](docs/react-authoring-ergonomics.md)を参照してください。最新ソースを試す場合は`npm run prepare:authoring:quickstart -- ../my-bookings-development`を使ってください。
+業務関数・Hooks・JSXのAPIを`koyuki`へ統一し、`koyuki/experimental`を削除しました。`useResources`で取得グラフをカスタムHookへまとめ、保存・再送を同じHookで組み立てられます。`jsxImportSource: "koyuki"`による自動JSX変換にも対応します。[変更一覧](docs/releases/0.1.0-alpha.8.md)、[移行手順](docs/migration-alpha.8.md)、[設計・保証範囲](docs/react-authoring-ergonomics.md)を参照してください。
 
-部署別のprops／Providerを使う[二段階の経費承認](docs/expense-dual-approval-study.md)も追加しています。10万円以上の上長→経理承認、ルートの保存、再送と競合を検証する開発版の例です。旧D1保存形式への自動移行は含みません。
+部署別のprops／Providerを使う[二段階の経費承認](docs/expense-dual-approval-study.md)も追加しています。10万円以上の上長→経理承認、申請時のルート保存、再送と競合を検証する例です。**経費サンプルの既存DBへの自動移行は提供していません。**
 
-次のローカル候補は**0.1.0-alpha.8（未公開）**です。[変更一覧](docs/releases/0.1.0-alpha.8.md)。開発版へ更新する場合は[alpha.8移行準備](docs/migration-alpha.8.md)を参照してください。経費サンプルの既存DBへの自動移行は提供していません。
-
-## alpha.7：Effectを唯一の実行基盤に統合
-
-`0.1.0-alpha.7`をnpmの`alpha`タグで公開しています。Effect 4.1.7へ実行制御を委譲します。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開APIの整理](docs/effect-followup.md)を参照してください。ローカル版のQuick Startは`npm run prepare:authoring:quickstart -- ../my-bookings`で作成できます。以下のregistry手順は公開版に対応する`3a49b64`時点のコードで実行してください。
-
-開発版をHTTP APIで試す場合は、[Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)を参照してください。`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、実際のworkerdとD1 bindingで検証できます。
-
-[alpha.7の変更と移行手順](docs/releases/0.1.0-alpha.7.md)を参照してください。公開版を独立したプロジェクトで試す手順：
+公開版を別プロジェクトで試す手順：
 
 ```sh
-# 公開alpha.7に対応する3a49b64チェックアウトで
+# alpha.8に対応する現在のリポジトリで
 npm ci
-npm run prepare:authoring:quickstart:registry -- ../my-bookings-alpha7
-cd ../my-bookings-alpha7
+npm run prepare:authoring:quickstart:registry -- ../my-bookings-alpha8
+cd ../my-bookings-alpha8
 npm install
 npm run check
 npm start
 ```
 
-この手順はnpmからalpha.7を取得し、公開importだけで使います。開発中の作業ツリーを試す場合は`prepare:authoring:quickstart`でローカルtarballを使ってください。
+この手順はnpmからalpha.8を取得し、公開importだけで使います。ローカル変更を試す場合は`prepare:authoring:quickstart`で開発tarballを使ってください。[最初の業務操作を作る](examples/authoring-quickstart/README.md)から、Operation → JSXの実行スコープ → Guard → trace → 再送へ進めます。
+
+[Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)は、`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、ローカルworkerdとD1 bindingで検証できます。このコマンドは作業ツリーをpackします。
+
+## alpha.7以前からの変更
+
+alpha.7でEffect 4.1.7を唯一の実行基盤にしました。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開API](docs/effect-followup.md)、[alpha.7の公開記録](docs/releases/0.1.0-alpha.7.md)。旧alpha.7のサンプルは`3a49b64`時点のコードを参照してください。
 
 ## 旧公開版alpha.6のQuick Start
 

@@ -1,5 +1,7 @@
 # React経験者向けの業務の組み立て方を整理する
 
+追記：以下はalpha.7後の実装時の記録。この実装はalpha.8として公開済み。[公開記録](releases/0.1.0-alpha.8.md)。
+
 開発版の公開入口は`koyuki`へ統一した。`koyuki/experimental`は削除されているため、旧サブパスからのimportは`koyuki`へ変更する。`koyuki/testing`はテスト専用、`koyuki/jsx-runtime`と`koyuki/jsx-dev-runtime`はcompilerの自動JSX変換用である。過去の公開alpha.7と同じexport構成ではない。
 
 統一前にauthoring内部のroot importを具体的な内部moduleへ変更し、barrelの循環を避けた。業務関数は引き続きDB・JSX・Applicationを構築せず呼び出せる。純粋な業務関数の型と保存adapterの契約を変更する移行ではない。

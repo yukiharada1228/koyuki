@@ -1,6 +1,6 @@
 # 経費精算 — Hono / Workers / D1
 
-**alpha.7後の開発版Koyukiを使うサンプル**。カスタムHookの`useResources`は公開alpha.7には含まれない。
+**Koyuki alpha.8を使うサンプル**。カスタムHookの`useResources`はalpha.8で利用できる。
 業務関数は[domain.ts](domain.ts)、JSX・Hooksによる組み立ては[application.tsx](application.tsx)、HTTP境界は[worker.ts](worker.ts)。内部ソースimport、React、Node互換は不要。
 
 ## 配布物から試す
