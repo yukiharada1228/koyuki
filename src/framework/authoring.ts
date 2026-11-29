@@ -1,3 +1,6 @@
+import { frame, within, visit, type Node, type Children, type ExecutionGuard } from './composition.js';
+export { h, Fragment, createContext, useContext } from './composition.js';
+export type { BusinessContext } from './composition.js';
 import { notificationChannel } from './notification-channel.js';
 import * as Effect from 'effect/Effect';
 import * as Exit from 'effect/Exit';
@@ -7,7 +10,6 @@ import { runPromise, observeProgram, fromDomainResult, type EvaluationState } fr
 export type { ExecutionScopeOptions } from './operation-runtime.js';
 import type { ExecutionScopeOptions } from './operation-runtime.js';
 import * as EffectContext from 'effect/Context';
-import * as Option from 'effect/Option';
 import type { Definition, RuntimeDefinition } from './engine-definition.js';
 import { compileOperation } from './compile-operation.js';
 import { ExecutionAborted, type OperationExecutionOptions } from './execution-control.js';
@@ -52,67 +54,6 @@ type OperationInput<T> = [T] extends [{ use: () => { run: (input: infer I) => Pr
 type OperationDetail<T> = T extends { use: () => { runDetailed: (...args: never[]) => Promise<infer D> } } ? D : never;
 type OperationResult<T> = T extends { use: () => { run: (...args: never[]) => Promise<infer R> } } ? R : never;
 type CapturedDetail<D, A, B> = D extends unknown ? Omit<D, 'observations' | 'observationErrors'> & ObservationReport<A, B> : never;
-type Node = Readonly<{ evaluate: () => void }>;
-type Children = Node | readonly Children[] | null;
-interface Frame { values: EffectContext.Context<never>; handlers: Map<object, unknown>; names: Set<string>; events: Map<string, BusinessEvent<never>>; routes: Map<object, object[]>; collect?: BusinessEvent<never>[]; guards?: readonly ExecutionGuard[]; scope?: ExecutionScopeOptions }
-let current: Frame | undefined;
-function frame(): Frame {
-  if (!current) throw new Error('HooksRequireComponentEvaluation');
-  return current;
-}
-function within<R>(scope: Frame, evaluate: () => R): R {
-  const previous = current;
-  current = scope;
-  try { return evaluate(); } finally { current = previous; }
-}
-function visit(children: Children): void {
-  if (children === null) return;
-  if (Array.isArray(children)) { for (const child of children) visit(child); return; }
-  (children as Node).evaluate();
-}
-export function h<P>(component: (props: P) => Node, props: P, ...children: Children[]): Node {
-  // Defer component evaluation until the enclosing Providers have established scope.
-  return { evaluate: () => visit(component({ ...props, ...(children.length ? { children } : {}) })) };
-}
-export namespace h { export namespace JSX {
-  export type Element = Node;
-  export interface ElementChildrenAttribute { children: unknown }
-  export interface IntrinsicAttributes { readonly key?: string | number }
-} }
-/** Group sibling operations without introducing another dependency scope. */
-export function Fragment({ children }: { children: Children }): Node {
-  return { evaluate: () => visit(children) };
-}
-let contextSequence = 0;
-export interface BusinessContext<T> {
-  readonly id: symbol;
-  /** @internal Effect's dependency key is an implementation detail. */
-  readonly service: EffectContext.Service<T, T>;
-  readonly Provider: (props: { value: T; children: Children }) => Node;
-  readonly type: T | undefined;
-}
-export function createContext<T>(): BusinessContext<T> {
-  const service = EffectContext.Service<T>(`koyuki.context.${++contextSequence}`);
-  const id = Symbol('Context');
-  return {
-    id, service,
-    Provider({ value, children }: { value: T; children: Children }): Node {
-      return { evaluate() {
-        const parent = frame();
-        const values = EffectContext.add(parent.values, service, value);
-        within({ ...parent, values }, () => visit(children));
-      } };
-    },
-    // Type-only witness; contexts cannot provide a default actor implicitly.
-    type: undefined as T | undefined,
-  };
-}
-export function useContext<T>(context: ReturnType<typeof createContext<T>>): T {
-  const values = frame().values;
-  const value = EffectContext.getOption(values, context.service);
-  if (Option.isNone(value)) throw new Error('MissingContextProvider');
-  return value.value;
-}
 /** Bind an explicit Resource graph in the current Provider scope.
  * No IO occurs until the resulting operation is invoked. */
 export function useResources<N extends ResourceSpec>(needs: N): {
@@ -122,7 +63,6 @@ export function useResources<N extends ResourceSpec>(needs: N): {
   return loadResources(needs);
 }
 /** Execution gates are separate from the domain Result and run before replay lookup or IO. */
-type ExecutionGuard = (operation: Readonly<{ name: string }>) => Result<void, unknown> | Promise<Result<void, unknown>>;
 export class ExecutionDenied extends Error {
   constructor(readonly operation: string, readonly reason: unknown) {
     super(`ExecutionDenied:${operation}`); this.name = 'ExecutionDenied';
@@ -258,8 +198,8 @@ export function defineQuery<N extends ResourceSpec, X>(name: string, definition:
 }
 export function Query<I, O, E>({ query }: { query: BusinessQuery<I, O, E> }): Node { return Operation({ operation: query }); }
 
-export function Operation<I, O, E, D extends OperationReport<O, E>>({ operation }: {
-  operation: BusinessOperation<I, O, E, D>;
+export function Operation<T extends ExecutableOperation>({ operation }: {
+  operation: T;
 }): Node {
   return { evaluate() {
     const { handlers, names } = frame();

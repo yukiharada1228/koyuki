@@ -1,0 +1,61 @@
+--- a/domain.ts
++++ b/domain.ts
+@@ -28,12 +28,18 @@
+ });
+ export type Request = v.InferOutput<typeof RequestSchema>;
+ const details = { id: ExpenseId, owner: ActorId, manager: ActorId, amount: money, purpose: v.pipe(v.string(), v.minLength(1), v.maxLength(1000)), version: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(Number.MAX_SAFE_INTEGER)) };
+-export const ExpenseSchema = v.variant('kind', [
++const ActiveExpenseSchema = v.variant('kind', [
+   v.strictObject({ ...details, kind: v.literal('draft') }),
+   v.strictObject({ ...details, kind: v.literal('submitted'), route }),
+   v.strictObject({ ...details, kind: v.literal('approved'), approvedBy: ActorId, approval }),
+   v.strictObject({ ...details, kind: v.literal('returned'), returnedBy: ActorId, reason: v.pipe(v.string(), v.minLength(1), v.maxLength(1000)) }),
+   v.strictObject({ ...details, kind: v.literal('manager-approved'), managerApprovedBy: ActorId, financeApprover: ActorId }),
++]);
++export const ExpenseSchema = v.variant('kind', [
++  ...ActiveExpenseSchema.options,
++  v.strictObject({ ...details, kind: v.literal('withdrawn'),
++    snapshot: ActiveExpenseSchema, withdrawnBy: ActorId,
++    withdrawalReason: v.pipe(v.string(), v.minLength(1), v.maxLength(1000)) }),
+ ]);
+ export type Expense = v.InferOutput<typeof ExpenseSchema>;
+ export type ManagerApproved = Extract<Expense, { kind: 'manager-approved' }>;
+@@ -87,3 +93,12 @@
+   const reason = request.reason.trim();
+   return reason ? ok(change({ ...fields(expense), kind: 'returned', returnedBy: actor.id, reason }, request.expectedVersion)) : err('ReasonRequired');
+ });
++
++export const withdrawExpense = workflow('check-owner', owner).then('withdraw', ({ expense, actor, request }): Result<Change<Extract<Expense, { kind: 'withdrawn' }>>, 'InvalidState' | 'ReasonRequired'> => {
++  if (expense.kind !== 'submitted' && expense.kind !== 'manager-approved') return err('InvalidState');
++  if (expense.version === Number.MAX_SAFE_INTEGER) return err('InvalidState');
++  const withdrawalReason = request.reason.trim();
++  if (!withdrawalReason) return err('ReasonRequired');
++  return ok({ expectedVersion: request.expectedVersion, next: { ...fields(expense), version: expense.version + 1,
++    kind: 'withdrawn', snapshot: structuredClone(expense), withdrawnBy: actor.id, withdrawalReason } });
++});
+--- a/application.tsx
++++ b/application.tsx
+@@ -1,6 +1,6 @@
+ import * as v from 'valibot';
+ import { ok, type Result, type Receipt, type Execution, createContext, useContext, useResources, defineResource, defineOperation, defineEvent, emit, Operation, createApplication, type EventEnvelope, type OperationIdentity, type BusinessOperation, type OperationReport } from 'koyuki';
+-import { submitExpense, approveExpense, financeApproveExpense, returnExpense, ApprovalPolicySchema, managerOnlyPolicy, type ApprovalPolicy, type Actor, type Expense, type Request, type Loaded, type Change, type RuleError } from './domain.js';
++import { withdrawExpense, submitExpense, approveExpense, financeApproveExpense, returnExpense, ApprovalPolicySchema, managerOnlyPolicy, type ApprovalPolicy, type Actor, type Expense, type Request, type Loaded, type Change, type RuleError } from './domain.js';
+ export type StorageError = 'Missing' | 'Conflict' | 'IdempotencyConflict' | 'StorageUnavailable' | 'CorruptStorage';
+ export interface ExpenseRepository {
+   load(request: Request, actor: Actor): Promise<Result<Loaded, StorageError>>;
+@@ -46,11 +46,14 @@
+ export const financeApproval = defineOperation('expense.finance-approve.v1', operation => ({
+   ...useExpenseChange(operation), execute: financeApproveExpense,
+ }));
++export const withdrawal = defineOperation('expense.withdraw.v1', operation => ({
++  ...useExpenseChange(operation), execute: withdrawExpense,
++}));
+ // An ordinary component adapter also works with the published alpha.8 JSX types.
+ function entry<T extends BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>>(operation: T) {
+   return { operation, node: <Operation operation={operation} /> };
+ }
+-export const expenseOperations = { submit: entry(submission), approve: entry(approval), 'finance-approve': entry(financeApproval), return: entry(sendBack) };
++export const expenseOperations = { submit: entry(submission), approve: entry(approval), 'finance-approve': entry(financeApproval), return: entry(sendBack), withdraw: entry(withdrawal) };
+ export function selectExpenseOperation(action: string) {
+   return Object.entries(expenseOperations).find(([path]) => path === action)?.[1].operation;
+ }

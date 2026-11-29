@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { ok, type Result, type Receipt, type Execution, createContext, useContext, useResources, defineResource, defineOperation, defineEvent, emit, Operation, createApplication, type EventEnvelope, type OperationIdentity } from 'koyuki';
+import { ok, type Result, type Receipt, type Execution, createContext, useContext, useResources, defineResource, defineOperation, defineEvent, emit, Operation, createApplication, type EventEnvelope, type OperationIdentity, type BusinessOperation, type OperationReport } from 'koyuki';
 import { submitExpense, approveExpense, financeApproveExpense, returnExpense, ApprovalPolicySchema, managerOnlyPolicy, type ApprovalPolicy, type Actor, type Expense, type Request, type Loaded, type Change, type RuleError } from './domain.js';
 export type StorageError = 'Missing' | 'Conflict' | 'IdempotencyConflict' | 'StorageUnavailable' | 'CorruptStorage';
 export interface ExpenseRepository {
@@ -46,9 +46,17 @@ export const sendBack = defineOperation('expense.return.v2', operation => ({
 export const financeApproval = defineOperation('expense.finance-approve.v1', operation => ({
   ...useExpenseChange(operation), execute: financeApproveExpense,
 }));
+// An ordinary component adapter also works with the published alpha.8 JSX types.
+function entry<T extends BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>>(operation: T) {
+  return { operation, node: <Operation operation={operation} /> };
+}
+export const expenseOperations = { submit: entry(submission), approve: entry(approval), 'finance-approve': entry(financeApproval), return: entry(sendBack) };
+export function selectExpenseOperation(action: string) {
+  return Object.entries(expenseOperations).find(([path]) => path === action)?.[1].operation;
+}
 export function ExpenseBusiness({ policy }: { policy: ApprovalPolicy }) {
   const configured = Object.freeze(v.parse(ApprovalPolicySchema, policy));
-  return <ApprovalPolicies.Provider value={configured}><Operation operation={submission} /><Operation operation={approval} /><Operation operation={financeApproval} /><Operation operation={sendBack} /></ApprovalPolicies.Provider>;
+  return <ApprovalPolicies.Provider value={configured}>{Object.values(expenseOperations).map(entry => entry.node)}</ApprovalPolicies.Provider>;
 }
 export function createExpenseApp(repository: ExpenseRepository, actor: Actor, policy: ApprovalPolicy = managerOnlyPolicy) {
   return createApplication(<Expenses.Provider value={repository}><Actors.Provider value={actor}><ExpenseBusiness policy={policy} /></Actors.Provider></Expenses.Provider>);

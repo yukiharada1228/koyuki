@@ -2,7 +2,7 @@
 import { ok, err, type Result, type Receipt, type Execution } from '../../framework/index.js';
 import type { Actor, Input, Loaded, Change, ExpenseState } from '../../expenses/domain.js';
 import type { LoadError, SaveError } from '../../expenses/repository.js';
-import { h, createContext, useContext, defineOperation, Operation, defineResource, defineEvent, emit, defineQuery, Query, Fragment, type EventEnvelope } from './runtime.js';
+import { h, createContext, useContext, defineOperation, Operation, defineResource, defineEvent, emit, defineQuery, Query, Fragment, type EventEnvelope } from '../../framework/authoring.js';
 import { approveExpense, ActorContext, useActor } from './expense.js';
 export interface ApprovalRequest { readonly requestId: string; readonly input: Input }
 export interface ApprovalIdentity extends ApprovalRequest { readonly operation: 'approve'; readonly actor: Actor }

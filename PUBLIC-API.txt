@@ -47,7 +47,7 @@ npmパッケージとしての公開、互換性保証、利用者向け安定AP
 選ばれた経路だけを評価し、出力型と失敗型をunionとして保持する。
 分岐名:yes/noと選択経路の実行記録を返す。
 利用例: src/examples/expense.ts
-検証結果と制約: BRANCH-RESULTS.txt
+検証結果と制約: docs/history/reports/BRANCH-RESULTS.txt
 
 5. collect({ field: result, ... })
 独立した検証結果を合成する。成功時は値のオブジェクト、失敗時はfield/errorの配列。
@@ -62,7 +62,7 @@ run/runDetailedが実行する。自動再試行・全体トランザクショ�
 途中IOの利用例と通常TS版: src/shipping/feature.ts
 独立検証と純粋な判断: src/shipping/domain.ts
 実行: npm run demo:shipping
-検証結果と制約: SHIPPING-RESULTS.txt
+検証結果と制約: docs/history/reports/SHIPPING-RESULTS.txt
 
 ドメインモデルの直和レビュー
 MODEL-UNION-REVIEW.txtを参照。
@@ -76,7 +76,7 @@ run(input)とrunDetailed(input)、低水準の検証用mutationを返す。
 各関数の型から入力・成功・全失敗を推論する。
 loadNameは省略時operation:load。途中IOにはprocessを利用する。
 利用例: src/examples/create-tag.ts
-タグでの適用と検証: COMMAND-RESULTS.txt
+タグでの適用と検証: docs/history/reports/COMMAND-RESULTS.txt
 
 8. defineTarget({ operation, load, save, loadName? }).on(event)
 通常の作成・更新向けのモデル境界。取得・保存を一度登録し、純粋なイベントを接続する。
@@ -89,7 +89,7 @@ requireは型付きの固定長配列として定義する（独立定義ではa
 利用側: src/examples/tag-events.ts（npm run demo:events）
 業務イベント: src/tags/events.ts
 モデル境界の登録: src/tags/model.ts
-達成条件と制限: MODEL-EVENT-RESULTS.txt
+達成条件と制限: docs/history/reports/MODEL-EVENT-RESULTS.txt
 
 9. defineProgram({ init, update, view })
 状態・イベント・表示・コマンドを統一するElm型の実行モデル。
@@ -98,7 +98,7 @@ effect(name, adapter, completionMessage)は入力からCommandを生成する関
 program.start()でセッションを起動し、dispatch/subscribe/snapshot/traceを利用する。
 updateが返したコマンドの実行と完了イベント、表示の再計算はランタイムが担当。
 init/update/viewは純粋な評価用に公開している（純粋性を型が強制するものではない）。
-単一プロセスのMVPで永続ランタイムではない。例外からの復旧等の制約はPROGRAM-RESULTS.txt。
+単一プロセスのMVPで永続ランタイムではない。例外からの復旧等の制約はdocs/history/reports/PROGRAM-RESULTS.txt。
 実例: src/tags/program.ts
 実行: npm run demo:program
 
@@ -107,7 +107,7 @@ src/react/view.tsxで表示をJSXの部品として記述する。
 useProgramViewで表示ストアを購読し、ランタイムの状態更新をReactへ反映する。
 JSXは業務の検証や保存の接続には使わない。
 実画面: /react
-構成と検証結果: JSX-VIEW-RESULTS.txt
+構成と検証結果: docs/history/reports/JSX-VIEW-RESULTS.txt
 
 10. defineApplication({ initial, operations, view })
 通常操作の実行中・成功・失敗と内部完了イベントを自動生成する標準ライフサイクル。
@@ -116,19 +116,19 @@ operations = { name: operation(登録済みコマンド, 純粋な成功結果�
 外部dispatchは操作名に対応するinput、またはdismissのみ。
 ApplicationState/ ApplicationEventは操作定義から導出される。
 利用例: src/tags/program.ts
-比較と保証範囲: APPLICATION-RESULTS.txt
+比較と保証範囲: docs/history/reports/APPLICATION-RESULTS.txt
 
 第2ドメインでの検証
 src/expenses/application.tsで申請・上長承認・経理承認・却下を同じ標準形で宣言。
 新しいフレームワークAPIや手書きの完了イベントは追加していない。
 実行: npm run demo:expenses
-通常TSとの比較、残る業務定義と制約: EXPENSES-RESULTS.txt
+通常TSとの比較、残る業務定義と制約: docs/history/reports/EXPENSES-RESULTS.txt
 
 実DBへの差し替え検証
 経費申請のアプリ/イベント定義を変更せずSqliteExpensesへ差し替えた。
 再起動後の次の承認、別プロセスの競合、復元時の検証を確認。
 実行: npm run demo:expenses:sqlite
-詳細: EXPENSES-SQLITE-RESULTS.txt
+詳細: docs/history/reports/EXPENSES-SQLITE-RESULTS.txt
 
 開発版alpha.2の任意の再送境界
 withReplay(command, { lookup, resolveAfter })

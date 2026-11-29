@@ -1,6 +1,6 @@
 /** @jsx h */
 import { ok, err, type Result, type Receipt, type Execution } from '../../framework/index.js';
-import { h, createContext, useContext, defineOperation, Operation, defineResource, defineEvent, emit, defineQuery, Query, Fragment, type EventEnvelope } from './runtime.js';
+import { h, createContext, useContext, defineOperation, Operation, defineResource, defineEvent, emit, defineQuery, Query, Fragment, type EventEnvelope } from '../../framework/authoring.js';
 import { ActorContext, useActor } from './expense.js';
 import { leaveDecision } from './leave.js';
 import type { Actor } from '../../expenses/domain.js';
@@ -15,20 +15,19 @@ export interface ReplayLeaveRepository {
 }
 export const ReplayLeaveContext = createContext<ReplayLeaveRepository>();
 export const leaveChanged = defineEvent<{ id: string }>('leave.changed.v1', { external: true, decode: value => value && typeof value === 'object' && 'id' in value && typeof value.id === 'string' && value.id ? ok({ id: value.id }) : err('InvalidLeaveEvent') });
-const leaveContext = defineResource('leave-approval-context', () => {
-  const repository = useContext(ReplayLeaveContext), actor = useActor();
-  return (request: LeaveRequest) => repository.load(request.input, actor);
-});
 function useLeaveServices() { return { repository: useContext(ReplayLeaveContext), actor: useActor() }; }
-export const replayedLeaveApproval = defineOperation('leave.approve.v1', {
-  needs: leaveContext, execute: leaveDecision, emits: [emit(leaveChanged, (value: ApprovedLeave) => ({ id: value.id }))],
-  useSave: () => { const { repository, actor } = useLeaveServices();
-    return (next: ApprovedLeave, request: LeaveRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ ...request, actor }, next, events);
-  },
-  useReplay: () => { const { repository, actor } = useLeaveServices(); return {
-    lookup: (request: LeaveRequest) => repository.receipt({ ...request, actor }),
-    resolveAfter: (error: string) => error === 'SaveConflict' || error === 'StorageUnavailable' || error === 'AlreadyDecided',
-  }; },
+export const replayedLeaveApproval = defineOperation('leave.approve.v1', () => {
+  const { repository, actor } = useLeaveServices();
+  return {
+    load: (request: LeaveRequest) => repository.load(request.input, actor),
+    execute: leaveDecision,
+    emits: [emit(leaveChanged, (value: ApprovedLeave) => ({ id: value.id }))],
+    save: (next: ApprovedLeave, request: LeaveRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ ...request, actor }, next, events),
+    replay: {
+      lookup: (request: LeaveRequest) => repository.receipt({ ...request, actor }),
+      resolveAfter: (error: string) => error === 'SaveConflict' || error === 'StorageUnavailable' || error === 'AlreadyDecided',
+    },
+  };
 });
 const leaveRead = defineResource('leave-query', () => {
   const { repository, actor } = useLeaveServices();

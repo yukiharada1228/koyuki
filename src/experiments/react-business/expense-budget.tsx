@@ -1,7 +1,7 @@
 /** @jsx h */
 import { process, workflow, ok, err, type Result } from '../../framework/index.js';
 import { validateApproval, approve, type Loaded, type AuthorizedApproval, type Input, type Actor } from '../../expenses/domain.js';
-import { h, createContext, useContext, defineOperation, Operation } from './runtime.js';
+import { h, createContext, useContext, defineOperation, Operation } from '../../framework/authoring.js';
 import { ActorContext, ExpenseRepositoryContext, useActor, useExpenseSave, type ExpenseRepository } from './expense.js';
 export interface BudgetPolicy { readonly approvalLimit: number }
 export interface BudgetPolicyRepository {

@@ -1,0 +1,20 @@
+{
+  "comparison": "pre-pilot working-tree snapshot versus candidate; excludes frozen comparison copy and tests",
+  "before": {
+    "lines": 52,
+    "resourceDeclarations": 5,
+    "contextReads": 6
+  },
+  "after": {
+    "lines": 46,
+    "resourceDeclarations": 0,
+    "contextReads": 3
+  },
+  "applicationDiff": {
+    "added": 24,
+    "removed": 30
+  },
+  "publicSdkAdditions": 0,
+  "frameworkImplementationChanges": 0,
+  "frozenBaselineLines": 53
+}

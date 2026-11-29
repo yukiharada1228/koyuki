@@ -1,6 +1,6 @@
 /** @jsx h */
 import { workflow, type Result } from '../../framework/index.js';
-import { h, createContext, useContext, useResources, defineOperation, Operation, defineResource } from './runtime.js';
+import { h, createContext, useContext, useResources, defineOperation, Operation, defineResource } from '../../framework/authoring.js';
 import { ActorContext, useActor } from './expense.js';
 import type { Actor } from '../../expenses/domain.js';
 import { authorizeLeave, approveLeave, type LeaveInput, type LeaveContext, type ApprovedLeave } from './leave-domain.js';

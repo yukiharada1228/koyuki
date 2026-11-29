@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ok, err, type Result } from './framework/index.js';
-import { h, createApplication, createContext, useContext, defineOperation, Operation } from './experiments/react-business/runtime.js';
+import { h, createApplication, createContext, useContext, defineOperation, Operation } from './framework/authoring.js';
 import { Expenses, ApproveExpense, ActorContext, ExpenseRepositoryContext, approval, approveExpense, type ExpenseRepository } from './experiments/react-business/expense.js';
 import type { Actor, Input, Loaded, Change, RuleError } from './expenses/domain.js';
 const manager: Actor = { id: 'boss', active: true, role: 'manager' };

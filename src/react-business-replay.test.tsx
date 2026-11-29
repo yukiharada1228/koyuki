@@ -1,7 +1,7 @@
 /** @jsx h */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { h, createApplication, defineOperation, defineView, projection, refreshQuery, type EventEnvelope } from './experiments/react-business/runtime.js';
+import { h, createApplication, defineOperation, defineView, projection, refreshQuery, type EventEnvelope } from './framework/authoring.js';
 import { ReplayExpenses, replayedApproval, expenseQuery, expenseChanged, type ReplayExpenseRepository, type ReplayStorageError as HookStorageError } from './experiments/react-business/expense-replay.js';
 import { ReplaySqliteExpenses, type ExpenseRequest, type ReplayStorageError } from './expenses/sqlite-replay.js';
 import { expenseReplayCommands } from './expenses/replay.js';
