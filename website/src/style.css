@@ -183,6 +183,7 @@ header nav a[aria-current] {
 }
 main {
   min-width: 0;
+  overflow-wrap: anywhere;
   padding: 42px 58px 24px;
 }
 article > p:first-of-type {

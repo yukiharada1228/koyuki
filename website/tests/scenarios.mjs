@@ -54,7 +54,9 @@ export async function docsScenario(page, {baseURL, screenshot, viewport}) {
  check(await page.evaluate(()=>decodeURIComponent(location.hash)==='#変更コード'),'mobile toc');
  for(const route of ['/learn','/reference/operation','/reference/catalog','/learn/expenses/state']){
   await page.goto(baseURL+route);await page.waitForSelector('main h1');
-  check(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no mobile overflow '+route);
+  const width=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,layout:document.documentElement.clientWidth}));
+  if(width.scroll>width.layout+1)throw Error(`no mobile overflow ${route}: ${width.scroll} > ${width.layout}`);
+  check(true,'no mobile overflow '+route);
  }
  await page.goto(baseURL+'/learn');await page.waitForSelector('main h1');
  for(const mode of ['light','dark']){

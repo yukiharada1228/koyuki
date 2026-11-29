@@ -28,3 +28,7 @@
 CIはデスクトップEgo Liteを利用できないためPlaywright Chromium adapterで同じシナリオを実行する。`docs-browser`ジョブでブラウザをインストールし、`npm run test:docs:browser`を実行する。これはVM/bundle検査ではなくChromium実行。初回のローカル対応時点では未pushで新ジョブは未実行だった。後続の[PR #14](https://github.com/yukiharada1228/koyuki/pull/14)で新ジョブの結果を確認する。ローカルのEgo Lite成功とCI成功を混同しない。CI画像・結果はartifactとして保存する。
 
 aria-liveを使う失敗表示、実clipboard完了、選択されたページは検査するが、スクリーンリーダーによる読み上げの人間評価や全WCAG適合は未検証。ライセンス・帰属はwebsite/README.mdとページfooterに保持する。
+
+## PRで初めて実行したChromiumの修正
+
+初回のLinux Chromiumでは`createApplicationTemplate(tree)`という長い見出しが390pxの画面からはみ出し、検査が失敗した。本文と見出しを`overflow-wrap: anywhere`で折り返す。コードブロックはpreの内部スクロールを維持し、文字を非表示にしない。回帰検査も、モバイル時に内容で拡大することがあるinnerWidthと比較せず、レイアウトのclientWidthとscrollWidthを比較するよう修正した。失敗時の画像とログはGitHub artifactとローカル`artifacts/review-pr/`へ保持した。
