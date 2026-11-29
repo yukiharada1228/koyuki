@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
@@ -250,5 +250,6 @@ try{
   if(dev.exitCode===null){if(process.platform==='win32')dev.kill('SIGTERM');else process.kill(-dev.pid,'SIGTERM');}
   await exited;writeFileSync(join(workspace,'dev-validation.log'),devLog);
 }
+mkdirSync(join(root, 'artifacts'), { recursive: true });
 writeFileSync(join(root,'artifacts/expenses-workers-package-latest.txt'),workspace+'\n');
 console.log('Installed public package: Hono → workerd → D1 passed. No deployment or publication.');

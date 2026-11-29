@@ -85,4 +85,5 @@ if (!process.argv.includes('--types-only')) {
   }
   console.log('Installed package ran in stable workerd and current Wrangler workerd, without Node compatibility; no deployment.');
 }
+mkdirSync(join(root, 'artifacts'), { recursive: true });
 writeFileSync(join(root, 'artifacts/effect-workers-package-latest.txt'), workspace + '\n');
