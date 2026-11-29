@@ -2,7 +2,11 @@
 
 独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
 
-## alpha.8：カスタムHooksと自動JSX
+## 次版alpha.9の候補（未公開）
+
+JSXの部品化と操作登録の型を改善し、Reference・段階的Learn教材・ブラウザ回帰検査を追加しました。[候補の変更・検証範囲](docs/releases/0.1.0-alpha.9.md)を参照してください。npmのalphaタグは引き続きalpha.8です。
+
+## 公開済みalpha.8：カスタムHooksと自動JSX
 
 `koyuki@0.1.0-alpha.8`をnpmの`alpha`タグで公開しました。`latest`はalpha.0のままです。
 
