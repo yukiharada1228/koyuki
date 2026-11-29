@@ -2,13 +2,26 @@
 
 独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
 
-## 開発版：Effectを唯一の実行基盤に統合
+## alpha.7公開候補：Effectを唯一の実行基盤に統合
 
-現在の未公開作業ツリーはEffect 4.1.7へ実行制御を委譲します。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開APIの整理](docs/effect-followup.md)を参照してください。ローカル版のQuick Startは`npm run prepare:authoring:quickstart -- ../my-bookings`で作成できます。以下のregistry手順は公開済みalpha.6です。
+現在の作業ツリーは`0.1.0-alpha.7`の公開候補です（npm公開前）。Effect 4.1.7へ実行制御を委譲します。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開APIの整理](docs/effect-followup.md)を参照してください。ローカル版のQuick Startは`npm run prepare:authoring:quickstart -- ../my-bookings`で作成できます。以下のregistry手順は公開済みalpha.6です。
 
 開発版をHTTP APIで試す場合は、[Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)を参照してください。`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、実際のworkerdとD1 bindingで検証できます。
 
-## Quick Start（公開alpha.6）
+[alpha.7の変更と移行手順](docs/releases/0.1.0-alpha.7.md)を参照してください。公開前の候補を独立したプロジェクトで試す手順：
+
+```sh
+npm ci
+npm run prepare:authoring:quickstart -- ../my-bookings-alpha7
+cd ../my-bookings-alpha7
+npm install
+npm run check
+npm start
+```
+
+この手順は作業ツリーからalpha.7のtarballを作り、公開importだけで使います。registryからalpha.7を取得したという意味ではありません。
+
+## 旧公開版alpha.6のQuick Start
 
 **[最初の業務操作を作る](examples/authoring-quickstart/README.md)** を推奨の入口とします。普通の業務関数から始め、Operation → JSXの実行スコープ → Guard → trace → 再送へ進みます。
 

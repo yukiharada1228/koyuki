@@ -1,6 +1,6 @@
 # 経費精算 — Hono / Workers / D1
 
-**未公開のEffect版Koyukiを使うサンプル**。registryのalpha.6とは区別する。
+**alpha.7公開候補のEffect版Koyukiを使うサンプル**。registryのalpha.6とは区別する。
 業務関数は[domain.ts](domain.ts)、JSX・Hooksによる組み立ては[application.tsx](application.tsx)、HTTP境界は[worker.ts](worker.ts)。内部ソースimport、React、Node互換は不要。
 
 ## 配布物から試す
@@ -13,7 +13,7 @@ npm run test:expenses:workers
 
 コアをpackし、別の一時プロジェクトにtarball・Hono・Valibot・Wranglerをインストールする。生成されたパスはログと`artifacts/expenses-workers-package-latest.txt`に残る。テストはローカルworkerdのHTTPからD1 bindingへ到達し、型検査・宣言生成も行う。Cloudflareへのデプロイやnpm公開はしない。
 
-ソースディレクトリで`npm install`するだけでは、古い公開alpha.6が入る。現時点では上記の生成済みプロジェクトを使うこと。
+ソースの依存指定はalpha.7だが、npm公開前なので、このディレクトリで`npm install`しても取得できない。現時点では上記の生成済みtarballプロジェクトを使うこと。
 
 ## ローカルで手動操作する
 

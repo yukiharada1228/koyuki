@@ -1,30 +1,16 @@
 # Changes
 
-## Unreleased — Hono / Workers / D1 expense API
+## 0.1.0-alpha.7 — 公開候補（2026-11-29、npm公開前）
 
-Add a packed-SDK-only expense example with validated branded IDs, signed JWT actors, JSX operation composition, D1 CAS/receipt/outbox atomic commits and at-least-once notification recovery. Local workerd integration includes concurrent requests and restart/replay. Added post-commit response-loss/receipt-outage tests, actual scheduled recovery and a private D1-backed receiver with durable duplicate suppression. No new core API or release. See examples/expenses-workers/README.md and docs/releases/next-alpha-expense-recovery.md.
+- 通常のApplicationをEffect 4.1.7の唯一の実行基盤へ統合。実行器選択と独立アダプターを削除し、既存の低レベルAPIも同じ基盤へ接続。
+- JSX・Context・Hooksと純粋なResult業務関数は維持。要求単位の中断、非同期Scope解放、内部trace・capture・実行中通知を提供。
+- 公開宣言から内部Effect graphを分離。Workers専用型・Wrangler生成型とTS6/7の配布物検証に対応。
+- Standard Schema境界とValibotのID検証例、共有save Hookの再利用例、fast-checkの業務シーケンス検証を追加。
+- Hono/Workers/D1経費APIと永続的に重複排除する通知受信Workerを追加。CAS・receipt・outboxの原子的保存、応答不明、scheduled再配送を検証。
+- クリーンCIでのartifacts作成漏れ、二Workerのローカル保存先の不一致、HTTPサイズ超過応答、receipt照会失敗の扱いを修正。
+- Effectは実行時依存、@standard-schema/specは公開型の依存。依存ゼロという以前の説明は適用されない。
 
-## Unreleased — Workers public types
-
-Public declarations no longer expose Effect execution graphs or Context services. Workers-only TypeScript 6/7 consumers and Wrangler-generated runtime types pass without DOM, Node types or skipLibCheck. The packed SDK is verified in stable and current Wrangler workerd. Async Result/report boundaries are shared; business Result, trace, replay and persistence contracts are retained. See docs/effect-followup.md.
-
-## Unreleased — sole Effect execution foundation
-
-Effect 4.1.7 is now a production dependency. Application, Resource, Workflow and existing low-level facades compose Effect programs. Removed engine selection and the independent Effect prototype adapter. Per-request cancellation is supported by the normal Application. Scope finalizers may be asynchronous; defects remain observable. See docs/effect-unification.md for migration, replay boundaries and Workers type limitations.
-
-## [Unreleased]
-
-- Add per-invocation cancellation options, explicit unsupported/aborted errors, common interpreter contracts, and cancellation-safe diagnostic closure.
-
-- Add an experimental interpreter seam and a source-only Effect expense execution prototype, preserving rule trace and durable receipt contracts.
-
-- Add Standard Schema boundary parsing with transformed output inference; Valibot booking example and isolated package verification.
-- Add fast-check expense/replay sequence properties and a development-only Effect comparison.
-- Public declarations now depend on @standard-schema/spec; emitted core JS still has no external runtime imports.
-
-## Unreleased
-
-変更なし。
+破壊的変更・利用例・検証範囲は[alpha.7リリースノート](docs/releases/0.1.0-alpha.7.md)を参照。npm公開・タグ変更・本番デプロイは行っていない。
 
 ## 0.1.0-alpha.6 — 2026-11-28
 

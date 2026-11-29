@@ -1,5 +1,7 @@
 # 最初の業務操作を作る
 
+現在の作業ツリーはalpha.7公開候補。公開前は`npm run prepare:authoring:quickstart -- ../my-bookings-alpha7`でローカルtarballを作る。以下のregistry手順は**v0.1.0-alpha.6チェックアウト**向けであり、現在の作業ツリーのregistryコマンドは未公開alpha.7を探すため使用しない。[alpha.7の移行手順](../../docs/releases/0.1.0-alpha.7.md)。
+
 開発tarballはEffectをproduction dependencyとして含みます。JSX・Hooks・純粋な業務関数の書き方に実行器の選択は不要です。[実行基盤と中断契約](../../docs/effect-unification.md)、[Workersの配布物検証](../../docs/effect-followup.md)を参照してください。registryのalpha.6は移行前の公開版です。
 
 React経験者向けのalpha.6 Quick Start。純粋な業務関数 → Operation → JSXの実行スコープ → Guard → trace → 再送の順に試す。

@@ -1,5 +1,7 @@
 # 次alphaの公開候補 — 経費APIと永続回復
 
+この文書は版更新前の案。確定したalpha.7候補と移行手順は[0.1.0-alpha.7](0.1.0-alpha.7.md)を参照。以下の版未更新の記述は当時の記録。
+
 2026-11-29。**公開前のドラフト**。package.jsonの版・npmタグは変更していない。
 2026-11-29にnpmを照会した結果は`alpha=0.1.0-alpha.6`、`latest=0.1.0-alpha.0`。`npm install koyuki`と`npm install koyuki@alpha`は同じではない。この候補はローカルtarballで試す。
 
