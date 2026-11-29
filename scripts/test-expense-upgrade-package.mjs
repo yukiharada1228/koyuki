@@ -107,13 +107,22 @@ try {
   const backupPath = join(workspace, 'expenses-backup.sql'), notificationBackup = join(workspace, 'inbox-backup.sql');
   writeFileSync(backupPath, await backupSql(db, join(old, 'migrations/0001_expenses.sql'), ['expenses', 'receipts', 'outbox'], 'commit_expense'));
   writeFileSync(notificationBackup, await backupSql(inbox, join(old, 'notifications/migrations/0001_inbox.sql'), ['inbox', 'notifications'], 'record_notification'));
+  // Synchronous Wrangler subprocesses block this process for tens of seconds.
+  // Do not retain an idle Miniflare proxy socket across that interval: undici
+  // can reuse a connection the server has already closed (UND_ERR_SOCKET).
+  // Preserve table expectations, stop the Worker, then reconnect to its durable
+  // storage after the CLI phase. No business command is retried.
+  const cliExpected = {};
+  for (const table of ['expenses', 'receipts', 'outbox']) cliExpected[table] = await snapshot(db, table);
+  for (const table of ['inbox', 'notifications']) cliExpected[table] = await snapshot(inbox, table);
+  await mf.dispose(); mf = undefined;
   // Actual documented local CLI restore + maintenance, in a new storage path.
   const cliState = join(current, '.wrangler/state');
   run('npx', ['wrangler', 'd1', 'execute', 'koyuki-expenses', '--local', '--file', backupPath, '--persist-to', cliState], current);
   run('npx', ['wrangler', 'd1', 'execute', 'expense-notifications', '--config', 'notifications/wrangler.jsonc', '--local', '--file', notificationBackup, '--persist-to', cliState], current);
   const cliRows = (directory, state, table, notification = false) => JSON.parse(run('npx', ['wrangler', 'd1', 'execute', notification ? 'expense-notifications' : 'koyuki-expenses', ...(notification ? ['--config', 'notifications/wrangler.jsonc'] : []), '--local', '--command', `SELECT * FROM ${table} ORDER BY rowid`, '--persist-to', state, '--json'], directory))[0].results;
-  for (const table of ['expenses', 'receipts', 'outbox']) assert.deepEqual(cliRows(current, cliState, table), await snapshot(db, table));
-  for (const table of ['inbox', 'notifications']) assert.deepEqual(cliRows(current, cliState, table, true), await snapshot(inbox, table));
+  for (const table of ['expenses', 'receipts', 'outbox']) assert.deepEqual(cliRows(current, cliState, table), cliExpected[table]);
+  for (const table of ['inbox', 'notifications']) assert.deepEqual(cliRows(current, cliState, table, true), cliExpected[table]);
   console.log(run('npx', ['tsx', 'upgrade/cli.mjs', 'stop', '--persist-to', join(cliState, 'v3')], current));
   const exportExpense = join(workspace, 'wrangler-expenses-backup.sql'), exportInbox = join(workspace, 'wrangler-inbox-backup.sql');
   run('npx', ['wrangler', 'd1', 'export', 'koyuki-expenses', '--local', '--output', exportExpense], current);
@@ -126,11 +135,11 @@ try {
   restoreRun(['d1', 'execute', 'expense-notifications', '--config', 'notifications-backup.wrangler.jsonc', '--local', '--file', exportInbox]);
   for (const table of ['expenses', 'receipts', 'outbox']) {
     const restored = JSON.parse(restoreRun(['d1', 'execute', 'koyuki-expenses', '--local', '--command', `SELECT * FROM ${table} ORDER BY rowid`, '--json']))[0].results;
-    assert.deepEqual(restored, await snapshot(db, table));
+    assert.deepEqual(restored, cliExpected[table]);
   }
   for (const table of ['inbox', 'notifications']) {
     const restored = JSON.parse(restoreRun(['d1', 'execute', 'expense-notifications', '--config', 'notifications-backup.wrangler.jsonc', '--local', '--command', `SELECT * FROM ${table} ORDER BY rowid`, '--json']))[0].results;
-    assert.deepEqual(restored, await snapshot(inbox, table));
+    assert.deepEqual(restored, cliExpected[table]);
   }
   const restoredState = JSON.parse(restoreRun(['d1', 'execute', 'koyuki-expenses', '--local', '--command', 'SELECT model,writes FROM expense_upgrade', '--json']))[0].results;
   assert.deepEqual(restoredState, [{ model: 7, writes: 0 }]);
@@ -155,6 +164,9 @@ try {
   const cliStatus = run('npx', ['wrangler', 'd1', 'execute', 'koyuki-expenses', '--local', '--command', 'SELECT model,writes FROM expense_upgrade', '--persist-to', cliState, '--json'], current);
   assert(cliStatus.includes('"model": 8') && cliStatus.includes('"writes": 1'), cliStatus);
   checks.push('SQL backup restores committed tables without firing business triggers; real Wrangler local CLI stop/plan/apply/resume uses the same restored DB');
+  await start(true);
+  for (const table of ['expenses', 'receipts', 'outbox']) assert.deepEqual(await snapshot(db, table), cliExpected[table]);
+  for (const table of ['inbox', 'notifications']) assert.deepEqual(await snapshot(inbox, table), cliExpected[table]);
   const before = await snapshot(db, 'expenses'), eventsBefore = await snapshot(db, 'outbox'), inboxBefore = await snapshot(inbox, 'inbox');
   await db.prepare("CREATE TRIGGER upgrade_test_failure BEFORE UPDATE OF value ON expenses WHEN NEW.id='high' BEGIN SELECT RAISE(ABORT,'injected_upgrade_failure'); END").run();
   await maintenance('apply', 500); assert.deepEqual(await snapshot(db, 'expenses'), before); assert.equal((await db.prepare('SELECT model FROM expense_upgrade').first()).model, 7);

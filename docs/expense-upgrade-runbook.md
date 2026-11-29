@@ -205,3 +205,12 @@ v2書込みの有無はreceiptの操作名（expense.submit.v2、expense.approve
 経費Workerジョブでは既存の15検証群と移行前検査3件に加え、固定旧ソース`3a49b64`と公開alpha.7/alpha.8を使う移行試験が成功した。TS6/7・宣言consumer、旧状態生成、停止・drain、原子的変換・古い計画の拒否・再適用、旧要求の読取り専用回復、通知の版と内容の照合、実際のWrangler export/import・固定旧コードでの復元を含む。
 
 これはGitHubのLinux runner上のローカルworkerd/D1検証であり、本番Cloudflareや実DBへ適用した結果ではない。記録更新コミットについてもpush後の全CIを確認し、最終SHAと実行URLを完了報告に記載する。SDK版番号・npm配布物・本番環境は変更しない。
+
+
+### 記録更新後のCIで見つかった検証基盤の接続寿命
+
+記録更新`c003681`の[実行46237291753](https://github.com/yukiharada1228/koyuki/actions/runs/46237291753)では、移行試験の同期Wrangler subprocess群が終了した直後、既存Miniflare D1 proxyへの最初の照会が`UND_ERR_SOCKET: other side closed`で失敗した。TS6/7・CLIでの復元と移行はその前に成功しており、業務の期待値による失敗ではない。
+
+検証WorkerをCLIフェーズ前にdisposeし、CLI終了後に同じ永続ストレージへ再接続するよう修正した。前後の全5テーブルを比較するため、保持・復元の検査は省略しない。業務書込みの再試行や、接続失敗を無視する処理は追加しない。これにより、同期subprocessをまたいで古いproxy接続を再利用する必要がなくなる。最終コミットの全CI成功は別途確認する。
+
+修正後のローカル`npm run test:expenses:upgrade:package`は、TS6/7・宣言consumerを含む全5検証群に成功した。`node --check scripts/test-expense-upgrade-package.mjs`と`git diff --check`も成功した。変更は試験基盤と本記録に限定し、SDK・業務コードは変更していない。
