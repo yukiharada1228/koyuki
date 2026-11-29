@@ -1,6 +1,6 @@
 /** @jsx h */
 import { workflow, ok, err, type Result, type Receipt, type Execution } from '../../framework/index.js';
-import { h, createContext, useContext, useResources, defineOperation, Operation, Fragment, defineResource, defineEvent, emit, defineQuery, Query, type EventEnvelope } from './runtime.js';
+import { h, createContext, useContext, useResources, defineOperation, Operation, Fragment, defineResource, defineEvent, emit, defineQuery, Query, type EventEnvelope } from '../../framework/authoring.js';
 import { useActor, ActorContext } from './expense.js';
 import { digestToken as digest } from '../../registration/secrets.js';
 import type { Actor } from '../../expenses/domain.js';

@@ -1,7 +1,7 @@
 /** @jsx h */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { h, createApplication } from './experiments/react-business/runtime.js';
+import { h, createApplication } from './framework/authoring.js';
 import { Leaves, leaveApproval, leaveDecision, type LeaveRepository, type LeaveState } from './experiments/react-business/leave.js';
 import { ok, err } from './framework/index.js';
 const manager = { id: 'boss', role: 'manager', active: true } as const;

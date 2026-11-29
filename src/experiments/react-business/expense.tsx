@@ -1,7 +1,7 @@
 /** @jsx h */
 import { workflow, type Result } from '../../framework/index.js';
 import { validateApproval, approve, validateSubmission, submit, type Actor, type Input, type Loaded, type Change } from '../../expenses/domain.js';
-import { h, createContext, useContext, useResources, defineOperation, Operation, defineResource } from './runtime.js';
+import { h, createContext, useContext, useResources, defineOperation, Operation, defineResource } from '../../framework/authoring.js';
 
 // Independently callable pure business calculation. No hooks or repository needed.
 export const submitExpense = workflow('validate-submission', validateSubmission).then('submit', submit);

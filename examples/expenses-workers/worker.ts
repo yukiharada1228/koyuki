@@ -4,7 +4,7 @@ import { verify } from 'hono/jwt';
 import { bodyLimit } from 'hono/body-limit';
 import * as v from 'valibot';
 import { ActorId, ActorSchema, RequestSchema, ApprovalPolicySchema, type Actor } from './domain.js';
-import { createExpenseApp, submission, approval, financeApproval, sendBack } from './application.js';
+import { createExpenseApp, selectExpenseOperation } from './application.js';
 import { D1Expenses } from './repository.js';
 import { deliverOutbox } from './outbox.js';
 import { LegacyOperation } from './legacy.js';
@@ -40,10 +40,9 @@ api.post('/expenses/:id/legacy-receipts/:action', async c => {
   return result.value.kind === 'missing' ? c.json({ error: 'Missing' }, 404) : c.json({ kind: 'replayed', value: result.value.value }, 200);
 });
 const policy = v.parse(ApprovalPolicySchema, { kind: 'manager-and-finance', threshold: 100000, financeApprover: 'finance' });
-const operations = { submit: submission, approve: approval, 'finance-approve': financeApproval, return: sendBack };
 api.post('/expenses/:id/:action', async c => {
   const action = c.req.param('action');
-  const operation = action === 'submit' ? operations.submit : action === 'approve' ? operations.approve : action === 'finance-approve' ? operations['finance-approve'] : action === 'return' ? operations.return : null;
+  const operation = selectExpenseOperation(action);
   if (!operation) return c.json({ error: 'NotFound' }, 404);
   let raw: unknown;
   try { raw = await c.req.json(); } catch { return c.json({ error: 'InvalidInput' }, 400); }
