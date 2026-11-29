@@ -104,7 +104,8 @@
     "test:effect:workers": "node scripts/test-effect-workers-package.mjs",
     "test:effect:workers:types": "node scripts/test-effect-workers-package.mjs --types-only",
     "test:expenses:workers": "node scripts/test-expenses-workers-package.mjs",
-    "test:expenses:upgrade": "node --test scripts/expense-upgrade-preflight.test.mjs"
+    "test:expenses:upgrade": "node --test scripts/expense-upgrade-preflight.test.mjs",
+    "test:expenses:upgrade:package": "node scripts/test-expense-upgrade-package.mjs"
   },
   "devDependencies": {
     "@babel/parser": "8.1.3",

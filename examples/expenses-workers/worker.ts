@@ -7,6 +7,8 @@ import { ActorId, ActorSchema, RequestSchema, ApprovalPolicySchema, type Actor }
 import { createExpenseApp, submission, approval, financeApproval, sendBack } from './application.js';
 import { D1Expenses } from './repository.js';
 import { deliverOutbox } from './outbox.js';
+import { LegacyOperation } from './legacy.js';
+import { recoverLegacyReceipt } from './legacy-recovery.js';
 const Claims = v.object({ sub: ActorId, exp: v.number() });
 const api = new Hono<{ Bindings: Env; Variables: { actor: Actor } }>();
 api.use('/expenses/*', bodyLimit({ maxSize: 4096 }));
@@ -21,6 +23,21 @@ api.use('/expenses/*', async (c, next) => {
   if (!claims.success) return c.json({ error: 'Unauthenticated' }, 401);
   c.set('actor', v.parse(ActorSchema, { id: claims.output.sub }));
   await next();
+});
+// Explicitly versioned recovery route. Never invokes an Operation or drains an outbox.
+api.post('/expenses/:id/legacy-receipts/:action', async c => {
+  const operation = v.safeParse(LegacyOperation, `expense.${c.req.param('action')}.v1`);
+  if (!operation.success) return c.json({ error: 'NotFound' }, 404);
+  let raw: unknown;
+  try { raw = await c.req.json(); } catch { return c.json({ error: 'InvalidInput' }, 400); }
+  const Body = v.strictObject({ requestId: RequestSchema.entries.requestId, expectedVersion: RequestSchema.entries.expectedVersion, reason: RequestSchema.entries.reason });
+  const body = v.safeParse(Body, raw);
+  if (!body.success) return c.json({ error: 'InvalidInput' }, 400);
+  const input = v.safeParse(RequestSchema, { ...body.output, id: c.req.param('id') });
+  if (!input.success) return c.json({ error: 'InvalidInput' }, 400);
+  const result = await recoverLegacyReceipt(c.env.DB, operation.output, input.output, c.get('actor'));
+  if (!result.ok) return c.json({ error: result.error }, result.error === 'Forbidden' ? 403 : result.error === 'IdempotencyConflict' ? 409 : result.error === 'StorageUnavailable' ? 503 : 500);
+  return result.value.kind === 'missing' ? c.json({ error: 'Missing' }, 404) : c.json({ kind: 'replayed', value: result.value.value }, 200);
 });
 const policy = v.parse(ApprovalPolicySchema, { kind: 'manager-and-finance', threshold: 100000, financeApprover: 'finance' });
 const operations = { submit: submission, approve: approval, 'finance-approve': financeApproval, return: sendBack };

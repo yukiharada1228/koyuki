@@ -2,8 +2,8 @@ import * as v from 'valibot';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { ExpenseSchema } from '../domain.js';
-const Payload = ExpenseSchema;
-const Event = v.strictObject({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(200)), type: v.literal('expense.changed.v2'), payload: Payload });
+import { LegacyEvent } from '../legacy.js';
+const Event = v.variant('type', [LegacyEvent, v.strictObject({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(200)), type: v.literal('expense.changed.v2'), payload: ExpenseSchema })]);
 const Receipt = v.object({ content: v.string() });
 const api = new Hono<{ Bindings: NotificationEnv }>();
 api.use('/events', bodyLimit({ maxSize: 16384 }));
@@ -23,7 +23,9 @@ api.post('/events', async c => {
       await env.INBOX.prepare('INSERT INTO inbox(id,content) VALUES(?,?)').bind(event.id, content).run();
       return Response.json({ kind: 'accepted' }, { status: 201 });
     } catch (cause) {
-      const raw: unknown = await env.INBOX.prepare('SELECT content FROM inbox WHERE id=?').bind(event.id).first();
+      let raw: unknown;
+      try { raw = await env.INBOX.prepare('SELECT content FROM inbox WHERE id=?').bind(event.id).first(); }
+      catch { return new Response(null, { status: 503 }); }
       if (raw === null) { console.error('Notification receipt unavailable', cause); return new Response(null, { status: 503 }); }
       const receipt = v.safeParse(Receipt, raw);
       if (!receipt.success) return new Response(null, { status: 500 });

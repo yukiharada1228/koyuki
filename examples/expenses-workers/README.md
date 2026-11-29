@@ -55,7 +55,7 @@ export const financeApproval = defineOperation('expense.finance-approve.v1', ope
 
 申請時にルートを保存するため、申請後に部署設定を変えても経理承認を省略できない。Workflowは`submitExpense.run({ loaded, policy })`のようにApplicationなしでも呼べる。[状態遷移・AI試用・破壊的変更と検証](../../docs/expense-dual-approval-study.md)を参照。
 
-この版は`submitted.route`と`approved.approval`が必須。操作はsubmit/approve/returnのv2、新規finance-approveはv1、イベントは`expense.changed.v2`。古い状態・receipt・outbox・通知inboxを持つD1への自動移行は含まない。以前のローカルDBを削除せず、新しい一時プロジェクトで試すこと。
+この版は`submitted.route`と`approved.approval`が必須。操作はsubmit/approve/returnのv2、新規finance-approveはv1、イベントは`expense.changed.v2`。暗黙の自動移行は行わない。既存DBを更新するときは、末尾の停止移行手順に従いコピーから試す。以前のローカルDBを削除しない。
 
 ## HTTP
 
@@ -107,3 +107,7 @@ commit後にoutboxを最大20件送る。`NOTIFICATIONS`は通知サービスの
 [検証記録](../../docs/expenses-workers-validation.md)。
 
 [D1 batchとトランザクション](https://developers.cloudflare.com/d1/worker-api/d1-database/)、[D1 SQL](https://developers.cloudflare.com/d1/sql-api/sql-statements/)、[Hono JWT](https://hono.dev/docs/helpers/jwt)を参照。
+
+## 旧DBの停止移行（alpha.8公開後の追加実装）
+
+作業ツリーには旧状態の変換、v1 receipt回復、v1/v2受信を追加した。npmのalpha.8本体の変更ではない。[バックアップ・移行・復元・切替手順](../../docs/expense-upgrade-runbook.md)に従い、最初はDBコピーで検証する。`npm run test:expenses:upgrade:package`はリポジトリのルートから実行する。
