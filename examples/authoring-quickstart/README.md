@@ -1,16 +1,16 @@
 # 最初の業務操作を作る
 
-現在の作業ツリーはalpha.7公開候補。公開前は`npm run prepare:authoring:quickstart -- ../my-bookings-alpha7`でローカルtarballを作る。以下のregistry手順は**v0.1.0-alpha.6チェックアウト**向けであり、現在の作業ツリーのregistryコマンドは未公開alpha.7を探すため使用しない。[alpha.7の移行手順](../../docs/releases/0.1.0-alpha.7.md)。
+alpha.7をnpmの`alpha`タグで公開しています。以下のregistry手順は現在の作業ツリーで実行できます。[alpha.7の移行手順](../../docs/releases/0.1.0-alpha.7.md)。
 
 開発tarballはEffectをproduction dependencyとして含みます。JSX・Hooks・純粋な業務関数の書き方に実行器の選択は不要です。[実行基盤と中断契約](../../docs/effect-unification.md)、[Workersの配布物検証](../../docs/effect-followup.md)を参照してください。registryのalpha.6は移行前の公開版です。
 
-React経験者向けのalpha.6 Quick Start。純粋な業務関数 → Operation → JSXの実行スコープ → Guard → trace → 再送の順に試す。
+React経験者向けのalpha.7 Quick Start。純粋な業務関数 → Operation → JSXの実行スコープ → Guard → trace → 再送の順に試す。
 
-alpha.6のnpmパッケージに含まれる`koyuki/experimental`を使う。alpha.5以前にはこの入口は含まれない。Reactは不要。Hooksは構成時に依存を取得する仕組みで、Reactの再描画・useState・useEffectは提供しない。
+alpha.7のnpmパッケージに含まれる`koyuki/experimental`を使う。alpha.5以前にはこの入口は含まれない。Reactは不要。Hooksは構成時に依存を取得する仕組みで、Reactの再描画・useState・useEffectは提供しない。
 
 ## 1. 独立プロジェクトで実行する
 
-Node.js 22以上とnpmが必要。リポジトリのv0.1.0-alpha.6タグのチェックアウトで実行する。
+Node.js 26とnpmを用意し、リポジトリの現在の作業ツリーで実行する。
 
 ```sh
 npm ci
@@ -21,7 +21,7 @@ npm run check
 npm start
 ```
 
-成功すると`{ ok: true, value: { kind: 'cancelled', id: 'booking-1', owner: 'alice' } }`が表示される。既存フォルダーは上書きしない。npmから取得したalpha.6と公開importのみで動き、元リポジトリへの相対importはない。`REGISTRY.json`に対象版とregistryのintegrityを記録する。未公開の変更を試す場合は`prepare:authoring:quickstart`でtarballを使う。この場合だけ`DEVELOPMENT.json`へ作成元コミットとtarballのhashを記録する。
+成功すると`{ ok: true, value: { kind: 'cancelled', id: 'booking-1', owner: 'alice' } }`が表示される。既存フォルダーは上書きしない。npmから取得したalpha.7と公開importのみで動き、元リポジトリへの相対importはない。`REGISTRY.json`に対象版とregistryのintegrityを記録する。未公開の変更を試す場合は`prepare:authoring:quickstart`でtarballを使う。この場合だけ`DEVELOPMENT.json`へ作成元コミットとtarballのhashを記録する。
 
 ## 2. 業務関数を読む
 
@@ -123,6 +123,6 @@ npm run verify
 
 成功・拒否・未検出・重複実行・保存回数・純粋な核・内部traceを検査する。操作は`cancellation`の参照を登録と実行で共有し、名前の再入力をしない。同名操作は構成時に拒否する。予約IDと操作者IDの取り違え、未検証文字列、余分なactor入力は`npm run check`の負例で検査する。
 
-このリポジトリのルートでは`npm run test:authoring:quickstart`が準備から実行、認可ガード、ルール変更まで検証する。公開されたalpha.6を検証するには`npm run test:authoring:quickstart:registry`を使う。
+このリポジトリのルートでは`npm run test:authoring:quickstart`が準備から実行、認可ガード、ルール変更まで検証する。公開されたalpha.7を検証するには`npm run test:authoring:quickstart:registry`を使う。
 
 次にリポジトリの`docs/execution-scopes.md`、`docs/declarative-connections.md`、`docs/expense-budget-study.md`へ進む。予算付き経費精算のSQLite例はNode.js 26を使用する。独立プロジェクトへコピーしたこのREADMEからは、これらを元リポジトリで参照する。

@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.0-alpha.7 — 公開候補（2026-11-29、npm公開前）
+## 0.1.0-alpha.7 — 2026-11-29
 
 - 通常のApplicationをEffect 4.1.7の唯一の実行基盤へ統合。実行器選択と独立アダプターを削除し、既存の低レベルAPIも同じ基盤へ接続。
 - JSX・Context・Hooksと純粋なResult業務関数は維持。要求単位の中断、非同期Scope解放、内部trace・capture・実行中通知を提供。
@@ -10,7 +10,7 @@
 - クリーンCIでのartifacts作成漏れ、二Workerのローカル保存先の不一致、HTTPサイズ超過応答、receipt照会失敗の扱いを修正。
 - Effectは実行時依存、@standard-schema/specは公開型の依存。依存ゼロという以前の説明は適用されない。
 
-破壊的変更・利用例・検証範囲は[alpha.7リリースノート](docs/releases/0.1.0-alpha.7.md)を参照。npm公開・タグ変更・本番デプロイは行っていない。
+破壊的変更・利用例・検証範囲は[alpha.7リリースノート](docs/releases/0.1.0-alpha.7.md)を参照。npmのalphaタグへ公開済み。latestタグの変更・本番デプロイは行っていない。
 
 ## 0.1.0-alpha.6 — 2026-11-28
 
