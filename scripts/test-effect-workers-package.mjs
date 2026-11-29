@@ -19,7 +19,7 @@ writeFileSync(join(workspace, 'package.json'), JSON.stringify({ private: true, t
 run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund']);
 mkdirSync(join(workspace, 'fixtures/shipping'), { recursive: true });
 for (const name of ['application.tsx', 'domain.ts', 'feature.ts', 'memory.ts']) {
-  const source = readFileSync(join(root, 'src/shipping', name), 'utf8').replaceAll("'../framework/index.js'", "'koyuki'").replaceAll("'../framework/authoring.js'", "'koyuki/experimental'");
+  const source = readFileSync(join(root, 'src/shipping', name), 'utf8').replaceAll("'../framework/index.js'", "'koyuki'").replaceAll("'../framework/authoring.js'", "'koyuki'");
   writeFileSync(join(workspace, 'fixtures/shipping', name), source);
 }
 for (const name of ['worker.ts', 'public-api.tsx']) cpSync(join(root, 'scripts/fixtures/workers', name), join(workspace, name));

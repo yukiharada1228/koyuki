@@ -1,5 +1,5 @@
 // Historical path; all contracts use the current declaration API.
-import { defineOperation, createApplication } from 'koyuki/experimental';
+import { defineOperation, createApplication } from 'koyuki';
 import { ok, process, workflow, type Result, type Process } from 'koyuki';
 const key = defineOperation('contract', () => ({
   load: async (input: Readonly<{ id: string }>): Promise<Result<number, 'Unavailable'>> => ok(input.id.length),

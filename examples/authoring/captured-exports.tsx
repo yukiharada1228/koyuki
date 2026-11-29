@@ -1,5 +1,5 @@
 /** @jsx h */
-import { h, createApplication } from 'koyuki/experimental';
+import { h, createApplication } from 'koyuki';
 import { Expenses, approval, type ExpenseRepository } from './expense.js';
 import { ReplayExpenses, replayedApproval, type ReplayExpenseRepository, type ApprovalRequest } from './expense-replay.js';
 import type { Actor, Input } from './domain/expenses.js';

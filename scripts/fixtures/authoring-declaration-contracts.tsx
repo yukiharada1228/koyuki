@@ -1,6 +1,6 @@
 /** @jsx h */
-import { h, defineOperation, Operation, createApplication } from 'koyuki/experimental';
-import * as authoring from 'koyuki/experimental';
+import { h, defineOperation, Operation, createApplication } from 'koyuki';
+import * as authoring from 'koyuki';
 import { workflow, ok, type Result, type Execution, type ReplayInputError, type ReplayReport, type StepObservation } from 'koyuki';
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 const noLegacyExports: Equal<Extract<keyof typeof authoring, 'useOperation' | 'operationKey' | 'replayOperationKey'>, never> = true; void noLegacyExports;

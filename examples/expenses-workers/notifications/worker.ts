@@ -2,13 +2,8 @@ import * as v from 'valibot';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { ExpenseSchema } from '../domain.js';
-const Payload = v.variant('kind', [
-  v.strictObject(ExpenseSchema.options[0].entries),
-  v.strictObject(ExpenseSchema.options[1].entries),
-  v.strictObject(ExpenseSchema.options[2].entries),
-  v.strictObject(ExpenseSchema.options[3].entries),
-]);
-const Event = v.strictObject({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(200)), type: v.literal('expense.changed.v1'), payload: Payload });
+const Payload = ExpenseSchema;
+const Event = v.strictObject({ id: v.pipe(v.string(), v.minLength(1), v.maxLength(200)), type: v.literal('expense.changed.v2'), payload: Payload });
 const Receipt = v.object({ content: v.string() });
 const api = new Hono<{ Bindings: NotificationEnv }>();
 api.use('/events', bodyLimit({ maxSize: 16384 }));

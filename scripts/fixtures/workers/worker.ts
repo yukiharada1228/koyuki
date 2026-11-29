@@ -1,6 +1,6 @@
 
 import { ok } from 'koyuki';
-import { h, Operation, createApplication, defineOperation } from 'koyuki/experimental';
+import { h, Operation, createApplication, defineOperation } from 'koyuki';
 import { createShippingApp, shipment } from './fixtures/shipping/application.js';
 import { MemoryShipping } from './fixtures/shipping/memory.js';
 function check(value: unknown, message: string): asserts value { if(!value) throw new Error(message); }

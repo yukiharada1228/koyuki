@@ -1,4 +1,23 @@
 {
-  "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2022"], "types": ["./worker-configuration.d.ts"], "strict": true, "noUncheckedIndexedAccess": true, "noEmit": true, "skipLibCheck": false, "jsx": "react", "jsxFactory": "h" },
-  "include": ["*.ts", "*.tsx"]
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "./worker-configuration.d.ts"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "koyuki"
+  },
+  "include": [
+    "*.ts",
+    "*.tsx"
+  ]
 }

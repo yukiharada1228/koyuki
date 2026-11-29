@@ -3,8 +3,8 @@ import { HTTPException } from 'hono/http-exception';
 import { verify } from 'hono/jwt';
 import { bodyLimit } from 'hono/body-limit';
 import * as v from 'valibot';
-import { ActorId, ActorSchema, RequestSchema, type Actor } from './domain.js';
-import { createExpenseApp, submission, approval, sendBack } from './application.js';
+import { ActorId, ActorSchema, RequestSchema, ApprovalPolicySchema, type Actor } from './domain.js';
+import { createExpenseApp, submission, approval, financeApproval, sendBack } from './application.js';
 import { D1Expenses } from './repository.js';
 import { deliverOutbox } from './outbox.js';
 const Claims = v.object({ sub: ActorId, exp: v.number() });
@@ -22,10 +22,11 @@ api.use('/expenses/*', async (c, next) => {
   c.set('actor', v.parse(ActorSchema, { id: claims.output.sub }));
   await next();
 });
-const operations = { submit: submission, approve: approval, return: sendBack };
+const policy = v.parse(ApprovalPolicySchema, { kind: 'manager-and-finance', threshold: 100000, financeApprover: 'finance' });
+const operations = { submit: submission, approve: approval, 'finance-approve': financeApproval, return: sendBack };
 api.post('/expenses/:id/:action', async c => {
   const action = c.req.param('action');
-  const operation = action === 'submit' ? operations.submit : action === 'approve' ? operations.approve : action === 'return' ? operations.return : null;
+  const operation = action === 'submit' ? operations.submit : action === 'approve' ? operations.approve : action === 'finance-approve' ? operations['finance-approve'] : action === 'return' ? operations.return : null;
   if (!operation) return c.json({ error: 'NotFound' }, 404);
   let raw: unknown;
   try { raw = await c.req.json(); } catch { return c.json({ error: 'InvalidInput' }, 400); }
@@ -35,7 +36,7 @@ api.post('/expenses/:id/:action', async c => {
   if (!body.success) return c.json({ error: 'InvalidInput' }, 400);
   const input = v.safeParse(RequestSchema, { ...body.output, id: c.req.param('id') });
   if (!input.success) return c.json({ error: 'InvalidInput' }, 400);
-  const app = createExpenseApp(new D1Expenses(c.env.DB), c.get('actor'));
+  const app = createExpenseApp(new D1Expenses(c.env.DB), c.get('actor'), policy);
   const report = await app.executeDetailed(operation, input.output);
   if (!report.result.ok) {
     const error = report.result.error;

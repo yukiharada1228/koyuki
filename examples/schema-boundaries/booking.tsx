@@ -1,7 +1,7 @@
 /** @jsx h */
 import * as v from 'valibot';
 import { schemaParser, workflow, ok, err, type Result } from 'koyuki';
-import { h, createContext, useContext, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki/experimental';
+import { h, createContext, useContext, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki';
 // Brands and state choices belong to this domain, not to the framework.
 export const BookingId = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.brand('BookingId'));
 export const ActorId = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.brand('ActorId'));

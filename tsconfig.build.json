@@ -15,6 +15,8 @@
   "include": [
     "src/framework/index.ts",
     "src/framework/testing.ts",
-    "src/framework/authoring.ts"
+    "src/framework/authoring.ts",
+    "src/framework/jsx-runtime.ts",
+    "src/framework/jsx-dev-runtime.ts"
   ]
 }

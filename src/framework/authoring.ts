@@ -13,8 +13,13 @@ import { compileOperation } from './compile-operation.js';
 import { ExecutionAborted, type OperationExecutionOptions } from './execution-control.js';
 export { ExecutionAborted } from './execution-control.js';
 export type { OperationExecutionOptions } from './execution-control.js';
-/** Experimental authoring API. Mount is synchronous; IO belongs to execute. */
-import { defineCommand, defineAction, process, workflow, withReplay, type Result, type Execution, type ReplayBoundary, type ReplayInputError, type ReplayReport } from './index.js';
+/** Mount is synchronous; IO belongs to execute. Import concrete modules to keep the public barrel acyclic. */
+import { defineCommand } from './command.js';
+import { defineAction } from './action.js';
+import { process } from './process.js';
+import { workflow } from './workflow.js';
+import { withReplay, type Execution, type ReplayBoundary, type ReplayInputError, type ReplayReport } from './replay.js';
+import type { Result } from './result.js';
 import { createObservation, type ObservationReport } from './observation.js';
 import { Workflow, type Rule, type WorkflowCapture, type StageObserver, type StageReceiver } from './workflow.js';
 import { bindDetailed, bindDetailedFunction, invokeDetailed, registerDetailed } from './instrumentation.js';
@@ -39,6 +44,14 @@ export interface BusinessOperation<I, O, E, D extends OperationReport<O, E> = Ac
   /** Builds a fresh handler synchronously in the current Provider scope; no caching or state. */
   readonly use: () => OperationHandler<I, O, E, D>;
 }
+// Infer from the declaration as a whole, rather than selecting one member's
+// error type when a runtime-selected operation is a union. Input inference is
+// deliberately non-distributive: every possible handler must accept the value.
+type ExecutableOperation = BusinessOperation<never, unknown, unknown, OperationReport<unknown, unknown>>;
+type OperationInput<T> = [T] extends [{ use: () => { run: (input: infer I) => Promise<unknown> } }] ? I : never;
+type OperationDetail<T> = T extends { use: () => { runDetailed: (...args: never[]) => Promise<infer D> } } ? D : never;
+type OperationResult<T> = T extends { use: () => { run: (...args: never[]) => Promise<infer R> } } ? R : never;
+type CapturedDetail<D, A, B> = D extends unknown ? Omit<D, 'observations' | 'observationErrors'> & ObservationReport<A, B> : never;
 type Node = Readonly<{ evaluate: () => void }>;
 type Children = Node | readonly Children[] | null;
 interface Frame { values: EffectContext.Context<never>; handlers: Map<object, unknown>; names: Set<string>; events: Map<string, BusinessEvent<never>>; routes: Map<object, object[]>; collect?: BusinessEvent<never>[]; guards?: readonly ExecutionGuard[]; scope?: ExecutionScopeOptions }
@@ -64,6 +77,7 @@ export function h<P>(component: (props: P) => Node, props: P, ...children: Child
 export namespace h { export namespace JSX {
   export type Element = Node;
   export interface ElementChildrenAttribute { children: unknown }
+  export interface IntrinsicAttributes { readonly key?: string | number }
 } }
 /** Group sibling operations without introducing another dependency scope. */
 export function Fragment({ children }: { children: Children }): Node {
@@ -98,6 +112,14 @@ export function useContext<T>(context: ReturnType<typeof createContext<T>>): T {
   const value = EffectContext.getOption(values, context.service);
   if (Option.isNone(value)) throw new Error('MissingContextProvider');
   return value.value;
+}
+/** Bind an explicit Resource graph in the current Provider scope.
+ * No IO occurs until the resulting operation is invoked. */
+export function useResources<N extends ResourceSpec>(needs: N): {
+  readonly runDetailed: (input: NeedsInput<N>) => Promise<ActionReport<NeedsValues<N>, NeedsError<N>>>;
+} {
+  frame();
+  return loadResources(needs);
 }
 /** Execution gates are separate from the domain Result and run before replay lookup or IO. */
 type ExecutionGuard = (operation: Readonly<{ name: string }>) => Result<void, unknown> | Promise<Result<void, unknown>>;
@@ -154,6 +176,8 @@ type DecisionSuccess<R> = R extends { ok: true; value: infer O } ? O : never;
 type DecisionFailure<R> = R extends { ok: false; error: infer E } ? E : never;
 type DecisionOutput<X> = DecisionSuccess<DecisionResult<X>>;
 type DecisionError<X> = DecisionFailure<DecisionResult<X>>;
+/** Stable business identity supplied to a custom operation Hook. */
+export interface OperationIdentity { readonly name: string }
 type ConnectedDefinition<N extends ResourceSpec, X, S, SE> = {
   readonly needs: N;
   readonly execute: X & NoInfer<Decision<NeedsValues<N>>>;
@@ -183,23 +207,30 @@ export function defineOperation<N extends ResourceSpec, X, S, SE, RE>(name: stri
 export function defineOperation<N extends ResourceSpec, X, S, SE>(name: string, definition:
   ConnectedDefinition<N, X, S, SE> & { readonly useReplay?: never }
 ): BusinessOperation<NeedsInput<N>, S, NeedsError<N> | DecisionError<X> | SE, ActionReport<S, NeedsError<N> | DecisionError<X> | SE> & EventReport>;
+/** An operation Hook may declare typed emissions alongside its save boundary. */
+export function defineOperation<I, C, LE, O, DE, S, SE, RE>(name: string, useDefinition: (operation: OperationIdentity) =>
+  Omit<Definition<I, C, LE, O, DE, Execution<S>, SE>, 'name'> & { name?: never; needs?: never; emits: readonly Emission<NoInfer<O>>[]; replay: ReplayBoundary<NoInfer<I>, NoInfer<S>, LE | DE | SE, RE> }
+): BusinessOperation<I, Execution<S>, LE | DE | SE | RE | ReplayInputError, ReplayReport<S, LE | DE | SE, RE> & EventReport>;
+export function defineOperation<I, C, LE, O, DE, S, SE>(name: string, useDefinition: (operation: OperationIdentity) =>
+  Omit<Definition<I, C, LE, O, DE, S, SE>, 'name'> & { name?: never; needs?: never; emits: readonly Emission<NoInfer<O>>[]; replay?: never }
+): BusinessOperation<I, S, LE | DE | SE, ActionReport<S, LE | DE | SE> & EventReport>;
 /** Declare an operation once; reuse it for JSX registration and execution. */
-export function defineOperation<I, C, LE, O, DE, S, SE, RE>(name: string, useDefinition: () =>
+export function defineOperation<I, C, LE, O, DE, S, SE, RE>(name: string, useDefinition: (operation: OperationIdentity) =>
   Omit<Definition<I, C, LE, O, DE, Execution<S>, SE>, 'name'> & { name?: never; needs?: never; emits?: never; replay: ReplayBoundary<NoInfer<I>, NoInfer<S>, LE | DE | SE, RE> }
 ): BusinessOperation<I, Execution<S>, LE | DE | SE | RE | ReplayInputError, ReplayReport<S, LE | DE | SE, RE>>;
-export function defineOperation<I, C, LE, O, DE, S, SE>(name: string, useDefinition: () =>
+export function defineOperation<I, C, LE, O, DE, S, SE>(name: string, useDefinition: (operation: OperationIdentity) =>
   Omit<Definition<I, C, LE, O, DE, S, SE>, 'name'> & { name?: never; needs?: never; emits?: never; replay?: never }
 ): BusinessOperation<I, S, LE | DE | SE, ActionReport<S, LE | DE | SE>>;
-export function defineOperation(name: string, factory: (() => object) | { needs: ResourceSpec; execute: unknown; useSave: () => Function; emits?: readonly Emission<never>[]; useReplay?: () => object }) {
+export function defineOperation(name: string, factory: ((operation: OperationIdentity) => object) | { needs: ResourceSpec; execute: unknown; useSave: () => Function; emits?: readonly Emission<never>[]; useReplay?: () => object }) {
   if (!name.trim()) throw new Error('EmptyOperationName');
   return Object.freeze({ name, use() {
     const scope = frame(), collect: BusinessEvent<never>[] = [];
     const handler = within({ ...scope, collect }, () => {
-      const definition = typeof factory === 'function' ? factory() : {
+      const setup = typeof factory === 'function' ? factory(Object.freeze({ name })) : {
         load: loadResources(factory.needs), execute: factory.execute, save: factory.useSave(), emits: factory.emits ?? [],
         ...(factory.useReplay ? { replay: factory.useReplay() } : {}),
       };
-      return useDefinition({ ...definition, name } as RuntimeDefinition) as object;
+      return useDefinition({ ...setup, name } as RuntimeDefinition) as object;
     });
     const events = [...new Set([...(emittedEvents.get(handler) ?? []), ...collect])];
     emittedEvents.set(handler, events); scope.collect?.push(...events);
@@ -363,9 +394,9 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
       return Object.freeze(deliveries);
     }));
   }
-  function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture: WorkflowCapture<A, B>, execution?: OperationExecutionOptions): Promise<Omit<D, 'observations' | 'observationErrors'> & ObservationReport<A, B>>;
-  function executeDetailed<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>): Promise<D>;
-  function executeDetailed<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture: undefined, execution: OperationExecutionOptions): Promise<D>;
+  function executeDetailed<T extends ExecutableOperation, A, B>(operation: T, input: NoInfer<OperationInput<T>>, capture: WorkflowCapture<A, B>, execution?: OperationExecutionOptions): Promise<CapturedDetail<OperationDetail<T>, A, B>>;
+  function executeDetailed<T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>): Promise<OperationDetail<T>>;
+  function executeDetailed<T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, capture: undefined, execution: OperationExecutionOptions): Promise<OperationDetail<T>>;
   async function executeDetailed<I, O, E, D extends OperationReport<O, E>, A, B>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, capture?: WorkflowCapture<A, B>, execution?: OperationExecutionOptions) {
     const report = await runOne(operation, input, capture, execution);
     return 'publications' in report ? { ...report, deliveries: await route(report.publications as readonly EventEnvelope[]) } : report;
@@ -383,6 +414,7 @@ export function createApplication(root: Node, options?: AuthoringOptions) {
     }
     return { deliveries: await route([{ ...envelope, payload: decoded.value }]) };
   }
+  function execute<T extends ExecutableOperation>(operation: T, input: NoInfer<OperationInput<T>>, execution?: OperationExecutionOptions): Promise<OperationResult<T>>;
   function execute<I, O, E, D extends OperationReport<O, E>>(operation: BusinessOperation<I, O, E, D>, input: NoInfer<I>, execution?: OperationExecutionOptions): Promise<Result<O, E>> {
     entry(operation);
     return executeDetailed(operation, input, undefined, execution ?? {}).then(report => report.result);

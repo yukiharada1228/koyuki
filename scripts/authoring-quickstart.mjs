@@ -34,6 +34,7 @@ try {
     writeFileSync(join(consumer, 'DEVELOPMENT.json'), JSON.stringify({ baseCommit: run('git', ['rev-parse', 'HEAD']).trim(), sha256: createHash('sha256').update(readFileSync(join(temp, pack.filename))).digest('hex'), scope: 'Tarball built from current working tree; not fetched from npm registry.' }, null, 2));
   }
   for (const file of ['domain.ts', 'app.tsx', 'main.tsx', 'trace.tsx', 'replay.tsx', 'verify.tsx', 'access.tsx', 'tsconfig.json', 'README.md']) copyFileSync(join(root, 'examples/authoring-quickstart', file), join(consumer, file));
+  if (!registry) copyFileSync(join(root, 'scripts/fixtures/automatic-jsx.tsx'), join(consumer, 'automatic-jsx.tsx'));
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module', scripts: { check: 'tsc --noEmit', start: 'tsx main.tsx', trace: 'tsx trace.tsx', replay: 'tsx replay.tsx', verify: 'tsx verify.tsx', access: 'tsx access.tsx' }, dependencies: { koyuki: dependency }, devDependencies: { typescript: '7.0.2', tsx: '4.23.15' } }, null, 2));
   if (!verify) { console.log(`Prepared ${consumer}. Run npm install, npm run check and npm start there. ${registry ? `Registry package koyuki@${version}.` : 'Development tarball only.'}`); }
   else {
@@ -45,12 +46,28 @@ try {
       assert.equal(installed.integrity, metadata.integrity);
       assert(installed.resolved.startsWith('https://registry.npmjs.org/koyuki/'));
     }
+    if (!registry) run(process.execPath, ['--input-type=module', '-e', `
+      const api = await import('koyuki');
+      for (const name of ['ok', 'workflow', 'createContext', 'useResources', 'defineOperation', 'Operation', 'createApplication'])
+        if (typeof api[name] !== 'function') throw new Error('MissingPublicEntry:' + name);
+      let refused = false;
+      try { await import('koyuki/experimental'); }
+      catch (error) { if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error; refused = true; }
+      if (!refused) throw new Error('ObsoleteExperimentalEntryStillExported');
+    `], consumer);
     for (const name of ['react', '@types/react', '@types/node']) assert(!existsSync(join(consumer, 'node_modules', name)), `Unexpected ${name}`);
     for (const version of ['7.0.2', '6.0.3']) {
       if (version === '6.0.3') run('npm', ['install', '--save-dev', `typescript@${version}`, '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
       run('npm', ['run', 'check'], consumer);
       run('npm', ['exec', '--', 'tsc', '--noEmit', 'false', '--declaration', '--emitDeclarationOnly', '--rootDir', '.', '--outDir', 'declarations'], consumer);
-      console.log(`Quick Start TypeScript ${version}: checks and declaration emit passed.`);
+      for (const jsx of ['react-jsx', 'react-jsxdev']) {
+        run('npm', ['exec', '--', 'tsc', '--noEmit', 'false', '--jsx', jsx, '--outDir', jsx], consumer);
+        const output = run(process.execPath, [join(jsx, 'main.js')], consumer);
+        assert(output.includes("kind: 'cancelled'"), output);
+        if (!registry) assert(run(process.execPath, [join(jsx, 'automatic-jsx.js')], consumer).includes('Automatic JSX: fragments'));
+
+      }
+      console.log(`Quick Start TypeScript ${version}: checks, declarations, production/development automatic JSX and emitted JS execution passed.`);
     }
     for (const command of ['check', 'start', 'trace', 'access', 'replay', 'verify']) console.log(run('npm', ['run', command], consumer).trim());
     const domainFile = join(consumer, 'domain.ts'), source = readFileSync(domainFile, 'utf8');
@@ -64,7 +81,7 @@ try {
     const changed = source.replace("return booking.kind === 'booked'", "if (booking.id === 'locked') return err('CancellationLocked');\n    return booking.kind === 'booked'").replace("'Forbidden' | 'AlreadyCancelled'>", "'Forbidden' | 'AlreadyCancelled' | 'CancellationLocked'>");
     assert.notEqual(source, changed); writeFileSync(domainFile, changed);
     writeFileSync(join(consumer, 'changed.tsx'), `/** @jsx h */
-import { h } from 'koyuki/experimental';
+import { h } from 'koyuki';
 import { bookingId, actorId } from './domain.js';
 import { Actor, cancellation, createBookingApp, memoryBookings } from './app.js';
 const id = bookingId('locked'), actor = actorId('alice');

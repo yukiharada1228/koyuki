@@ -26,7 +26,7 @@ function rewrite(directory) {
     if (entry.isDirectory()) rewrite(path);
     else if (/\.tsx?$/.test(path)) {
       let text = readFileSync(path, 'utf8');
-      text = text.replace(/(['"])(?:\.\.\/|\.\/)+(?:framework\/)(index|result|authoring)\.js\1/g, (_all, quote, name) => `${quote}${name === 'authoring' ? 'koyuki/experimental' : 'koyuki'}${quote}`);
+      text = text.replace(/(['"])(?:\.\.\/|\.\/)+(?:framework\/)(index|result|authoring)\.js\1/g, (_all, quote, name) => `${quote}${name === 'authoring' ? 'koyuki' : 'koyuki'}${quote}`);
       writeFileSync(path, text);
     }
   }
@@ -60,7 +60,7 @@ console.log(run('npx', ['tsx', 'controls.tsx'], consumer));
 const source = `import { createShippingApp, shipment } from './fixtures/shipping/application.tsx';
 import { MemoryShipping } from './fixtures/shipping/memory.ts';
 import { ok, workflow } from 'koyuki';
-import { h, createApplication, defineOperation, Operation } from 'koyuki/experimental';
+import { h, createApplication, defineOperation, Operation } from 'koyuki';
 globalThis.finished = (async () => {
  let saves = 0, released = 0, entered, resume;
  const started = new Promise(r => entered = r), pending = new Promise(r => resume = r);

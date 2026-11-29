@@ -1,6 +1,6 @@
 /** @jsx h */
 import { ok, err, type Result, type StepObservation } from 'koyuki';
-import { h, createApplication, defineOperation, Operation, type OperationExecutionOptions } from 'koyuki/experimental';
+import { h, createApplication, defineOperation, Operation, type OperationExecutionOptions } from 'koyuki';
 let acquisitions = 0, releases = 0;
 const scopeCountMatches = (expected: number) => acquisitions === expected && releases === expected;
 export const operation = defineOperation('public-control-probe.v1', () => ({

@@ -59,7 +59,7 @@ npx tsx --test src/expense-budget.test.tsx
 npm run test:expense-budget:package
 ```
 
-配布物検査は開発版tgzを別ディレクトリにインストールし、koyuki / koyuki/experimentalだけをimportする。サンプルのNode SQLiteはホスト用で、コアの実行時依存には含まれない。生成宣言consumerで差し戻し・編集の必須入力も検査する。
+配布物検査は開発版tgzを別ディレクトリにインストールし、koyuki / koyukiだけをimportする。サンプルのNode SQLiteはホスト用で、コアの実行時依存には含まれない。生成宣言consumerで差し戻し・編集の必須入力も検査する。
 
 未検証は本番負荷・実際のメール・人間の初回学習・他のDBの分離レベル。承認閾値の変更比較は下記の範囲で実施したが、開発生産性全般を証明したとはしない。
 

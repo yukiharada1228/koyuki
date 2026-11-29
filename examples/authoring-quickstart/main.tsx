@@ -1,5 +1,3 @@
-/** @jsx h */
-import { h } from 'koyuki/experimental';
 import { collect } from 'koyuki';
 import { bookingId, actorId, parseBookingInput } from './domain.js';
 import { Actor, cancellation, createBookingApp, memoryBookings } from './app.js';

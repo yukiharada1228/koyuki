@@ -27,11 +27,13 @@ const calculate = workflow('validate-amount', validateAmount)
 
 ## 3. 取得・計算・保存を宣言する
 
-既存の業務関数に、`defineResource`で入力を供給し、`defineOperation`の`needs`・`execute`・`useSave`で接続する。実際の例は[予算付き経費精算](expense-budget-study.md)の`application.tsx`。取得・業務拒否・保存失敗のResultの伝播を、操作ごとに手で書かずに済む。
+`defineOperation(name, () => ...)`の中でContextを取得し、`load`・`execute`・`save`を返す。取得を再利用する場合は`useResources`でResourceを接続する。取得・業務拒否・保存失敗のResultの伝播を、操作ごとに手で書かずに済む。[具体例と保証範囲](react-authoring-ergonomics.md)。
 
-`useSave`は構成時に保存関数を返すHookであり、構成時に保存するものではない。Operationは普通の業務関数も受け取れるので、一つの関数を必ずWorkflowで包む必要はない。
+Hookは保存関数を返すだけで、構成時には保存しない。共通の取得・保存・再送を普通のカスタムHookにまとめられる。Operationは普通の業務関数も受け取れるので、一つの関数を必ずWorkflowで包む必要はない。
 
 ## 4. JSXで業務を組み立てる
+
+`jsx: "react-jsx"`と`jsxImportSource: "koyuki"`を設定する。業務関数・Hooks・JSXのAPIはすべて`koyuki`からimportでき、ファイルごとの`h`設定は不要。この書き方はalpha.7後の開発版が対象である。
 
 Repository・認証済みActor・設定をContextで受け、Providerで適用範囲を示す。業務コンポーネントが複数のOperationを登録する。実行は明示的な`execute`で行い、JSXの評価だけで業務I/Oを開始しない。
 

@@ -1,11 +1,11 @@
 # 実行スコープと業務部品の認可合成（実験API）
 
-`koyuki/experimental`の`createApplicationTemplate`は、操作者を含まない業務ツリーを再利用する入口である。`scope`にProviderを適用する関数を渡し、リクエストごとのApplicationを構成する。共有ApplicationのContextを書き換える機能ではない。各scopeでコンポーネント・Hooksを同期評価し、独立したハンドラーと購読を作る。構成時には業務I/Oを行わない。
+`koyuki`の`createApplicationTemplate`は、操作者を含まない業務ツリーを再利用する入口である。`scope`にProviderを適用する関数を渡し、リクエストごとのApplicationを構成する。共有ApplicationのContextを書き換える機能ではない。各scopeでコンポーネント・Hooksを同期評価し、独立したハンドラーと購読を作る。構成時には業務I/Oを行わない。
 
 ```tsx
 import {
   h, Guard, createContext, useContext, createApplicationTemplate,
-} from 'koyuki/experimental';
+} from 'koyuki';
 import { ok, err } from 'koyuki';
 
 const Actor = createContext<{ id: string; roles: readonly string[] }>();

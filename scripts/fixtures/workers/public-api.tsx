@@ -1,6 +1,6 @@
 export { exploreModel } from 'koyuki/testing';
 import { workflow, ok, err, bindMutation, defineAction, type Result, type Workflow } from 'koyuki';
-import { h, Operation, createApplication, createContext, useContext, defineResource, defineOperation, type BusinessContext } from 'koyuki/experimental';
+import { h, Operation, createApplication, createContext, useContext, defineResource, defineOperation, type BusinessContext } from 'koyuki';
 export interface Actor { readonly id: string }
 export const Actors = createContext<Actor>();
 export const approved = workflow('validate', (input: { amount: number; actor: Actor }): Result<number, 'Negative'> => input.amount < 0 ? err('Negative') : ok(input.amount))

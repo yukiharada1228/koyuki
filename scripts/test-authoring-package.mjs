@@ -49,9 +49,9 @@ try {
     ["'../../framework/index.js'", "'koyuki'"], ["'../../expenses/domain.js'", "'./domain/expenses.js'"],
     ...(name === 'registration' ? [["'../../registration/domain.js'", "'./domain/registration.js'"], ["'../../registration/secrets.js'", "'./domain/registration-secrets.js'"]] : []),
     ...(name === 'expense-replay' ? [["'../../expenses/repository.js'", "'./domain/repository.js'"]] : []),
-    ["'./runtime.js'", "'koyuki/experimental'"],
+    ["'./runtime.js'", "'koyuki'"],
   ]);
-  source('src/experiments/react-business/dashboard.ts', 'dashboard.ts', [["'../../framework/authoring.js'", "'koyuki/experimental'"], ["'../../expenses/domain.js'", "'./domain/expenses.js'"]]);
+  source('src/experiments/react-business/dashboard.ts', 'dashboard.ts', [["'../../framework/authoring.js'", "'koyuki'"], ["'../../expenses/domain.js'", "'./domain/expenses.js'"]]);
   source('src/experiments/react-business/leave-domain.ts', 'leave-domain.ts', [["'../../framework/index.js'", "'koyuki'"], ["'../../expenses/domain.js'", "'./domain/expenses.js'"]]);
   copyFileSync(join(root, 'src/registration/secrets.ts'), join(workspace, 'domain/registration-secrets.ts'));
   source('src/registration/domain.ts', 'domain/registration.ts', [["'../framework/index.js'", "'koyuki'"]]);
@@ -126,7 +126,7 @@ void inferred(signal); void result;`);
         assert(diagnostics.includes('key-contracts.ts'), diagnostics);
         assert.equal((diagnostics.match(/TS2578/g) ?? []).length, 2, diagnostics);
       } finally { writeFileSync(leaveDomain, originalDomain); }
-      console.log(`TypeScript ${version}: installed experimental subpath, strict inputs/results, JSX, declaration emit and declaration-only consumer passed without Node types.`);
+      console.log(`TypeScript ${version}: installed unified public entry, strict inputs/results, JSX, declaration emit and declaration-only consumer passed without Node types.`);
     }
     console.log(run('npm', ['exec', '--', 'tsx', 'request-cancellation-contracts.tsx'], workspace).trim());
     console.log(run('npm', ['start'], workspace).trim());
@@ -136,21 +136,21 @@ void inferred(signal); void result;`);
     source('src/registration/repository.ts', 'integration/repository.ts', [
       ["'../framework/index.js'", "'koyuki'"], ["'./domain.js'", "'../domain/registration.js'"],
     ]);
-    source('src/adapters/sqlite-business-events.ts', 'integration/business-outbox.ts', [["'../framework/authoring.js'", "'koyuki/experimental'"]]);
+    source('src/adapters/sqlite-business-events.ts', 'integration/business-outbox.ts', [["'../framework/authoring.js'", "'koyuki'"]]);
     source('src/registration/replay-repository.ts', 'integration/replay-repository.ts', [
-      ["'../adapters/sqlite-business-events.js'", "'./business-outbox.js'"], ["'../framework/authoring.js'", "'koyuki/experimental'"],
+      ["'../adapters/sqlite-business-events.js'", "'./business-outbox.js'"], ["'../framework/authoring.js'", "'koyuki'"],
       ["'../framework/index.js'", "'koyuki'"], ["'./domain.js'", "'../domain/registration.js'"],
       ["'./secrets.js'", "'../domain/registration-secrets.js'"],
       ["'../experiments/react-business/registration.js'", "'../registration.js'"],
     ]);
     source('src/authoring-registration.test.tsx', 'integration/registration.test.tsx', [
-      ["'./framework/authoring.js'", "'koyuki/experimental'"], ["'./framework/index.js'", "'koyuki'"],
+      ["'./framework/authoring.js'", "'koyuki'"], ["'./framework/index.js'", "'koyuki'"],
       ["'./experiments/react-business/registration.js'", "'../registration.js'"],
       ["'./registration/replay-repository.js'", "'./replay-repository.js'"],
       ["'./registration/secrets.js'", "'../domain/registration-secrets.js'"],
     ]);
     console.log(run('npm', ['exec', '--', 'tsx', '--test', 'integration/registration.test.tsx'], workspace).trim());
-    console.log('Installed experimental registration: SQLite restart, confirmation, atomic outbox/receipt rollback, concurrent replay and identity binding passed.');
+    console.log('Installed public registration: SQLite restart, confirmation, atomic outbox/receipt rollback, concurrent replay and identity binding passed.');
     // Bundle only host sample code. The framework must remain an external SDK
     // import, so this integration cannot silently test the root source engine.
     const adapters = await build({
@@ -171,7 +171,7 @@ void inferred(signal); void result;`);
     }
     writeFileSync(join(workspace, 'integration/sqlite-adapters.mjs'), adapters.outputFiles[0].contents);
     source('src/authoring-leave-replay.test.tsx', 'integration/three-businesses.test.tsx', [
-      ["'./framework/authoring.js'", "'koyuki/experimental'"], ["'./framework/index.js'", "'koyuki'"],
+      ["'./framework/authoring.js'", "'koyuki'"], ["'./framework/index.js'", "'koyuki'"],
       ["'./experiments/react-business/leave-replay.js'", "'../leave-replay.js'"],
       ["'./experiments/react-business/leave-sqlite.js'", "'./sqlite-adapters.mjs'"],
       ["'./experiments/react-business/registration.js'", "'../registration.js'"],
@@ -183,7 +183,7 @@ void inferred(signal); void result;`);
     ]);
     console.log(run('npm', ['exec', '--', 'tsx', '--test', 'integration/three-businesses.test.tsx'], workspace).trim());
     source('src/authoring-dashboard.test.tsx', 'integration/dashboard.test.tsx', [
-      ["'./framework/authoring.js'", "'koyuki/experimental'"],
+      ["'./framework/authoring.js'", "'koyuki'"],
       ["'./experiments/react-business/expense-replay.js'", "'../expense-replay.js'"],
       ["'./experiments/react-business/leave-replay.js'", "'../leave-replay.js'"],
       ["'./experiments/react-business/registration.js'", "'../registration.js'"],

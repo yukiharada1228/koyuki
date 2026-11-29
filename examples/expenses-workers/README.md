@@ -1,6 +1,6 @@
 # 経費精算 — Hono / Workers / D1
 
-**公開版alpha.7のEffect版Koyukiを使うサンプル**。
+**alpha.7後の開発版Koyukiを使うサンプル**。カスタムHookの`useResources`は公開alpha.7には含まれない。
 業務関数は[domain.ts](domain.ts)、JSX・Hooksによる組み立ては[application.tsx](application.tsx)、HTTP境界は[worker.ts](worker.ts)。内部ソースimport、React、Node互換は不要。
 
 ## 配布物から試す
@@ -13,7 +13,7 @@ npm run test:expenses:workers
 
 コアをpackし、別の一時プロジェクトにtarball・Hono・Valibot・Wranglerをインストールする。生成されたパスはログと`artifacts/expenses-workers-package-latest.txt`に残る。テストはローカルworkerdのHTTPからD1 bindingへ到達し、型検査・宣言生成も行う。Cloudflareへのデプロイやnpm公開はしない。
 
-依存指定のalpha.7はnpmで公開済み。このディレクトリでも`npm install`で取得できる。上記コマンドは作業ツリーをpackして検証するため、registry検証とは区別する。
+上記コマンドは作業ツリーをpackしてインストールする。現在のソースを公開alpha.7へ直接接続しない。公開alpha.7を使う例は対応する`3a49b64`時点のコードを参照する。
 
 ## ローカルで手動操作する
 
@@ -43,27 +43,23 @@ dev・両migration・seedは同じ`--persist-to .wrangler/state`を使う。特�
 
 手動用のD1はWranglerのローカル状態、統合検査用のD1は一時プロジェクトの`d1-state`へ保存するため、それぞれ分離している。検証用probe・faultファイルは本番の`worker.ts`から参照しない。
 
-## 操作の追加
+## 操作の追加と二段階承認
 
 ```tsx
-export const approval = expenseOperation('expense.approve.v1', approveExpense);
-
-function ExpenseBusiness() {
-  return <Fragment>
-    <Operation operation={submission} />
-    <Operation operation={approval} />
-    <Operation operation={sendBack} />
-  </Fragment>;
-}
+export const financeApproval = defineOperation('expense.finance-approve.v1', operation => ({
+  ...useExpenseChange(operation), execute: financeApproveExpense,
+}));
 ```
 
-共通Resource・保存・再送設定はローカルの`expenseOperation`で共有する。フレームワークAPIを追加せず、同じ宣言オブジェクトで登録と呼出しを接続する。RepositoryとActorはProviderの範囲に閉じる。各HTTP要求で認証済みActorとD1 bindingを渡してApplicationを構築する。モジュール変数に操作者を保持しない。
+共通Resource・保存・再送は普通のカスタムHookで共有する。部署の方針は`<ExpenseBusiness policy={policy} />`のpropsとProviderから供給する。Workerのデモ設定は10万円以上を上長承認→経理承認とし、経理は認証済みID `finance`に限る。本人・上長による経理承認、指定外の操作者、承認順序の省略を拒否する。
 
-Workflowは普通のTypeScript関数とResultから構成し、Applicationなしでも`submitExpense.run(loaded)`で呼べる。状態・権限・遷移・保存の原子性は業務側の責務。Koyukiは宣言をEffect上で実行し、型の接続、失敗停止、trace、再送照会と保存の順序を扱う。
+申請時にルートを保存するため、申請後に部署設定を変えても経理承認を省略できない。Workflowは`submitExpense.run({ loaded, policy })`のようにApplicationなしでも呼べる。[状態遷移・AI試用・破壊的変更と検証](../../docs/expense-dual-approval-study.md)を参照。
+
+この版は`submitted.route`と`approved.approval`が必須。操作はsubmit/approve/returnのv2、新規finance-approveはv1、イベントは`expense.changed.v2`。古い状態・receipt・outbox・通知inboxを持つD1への自動移行は含まない。以前のローカルDBを削除せず、新しい一時プロジェクトで試すこと。
 
 ## HTTP
 
-`POST /expenses/:id/submit`、`/approve`、`/return`。
+`POST /expenses/:id/submit`、`/approve`、`/finance-approve`、`/return`。
 
 ```json
 {"requestId":"submit-123","expectedVersion":1}

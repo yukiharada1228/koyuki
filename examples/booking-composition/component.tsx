@@ -1,5 +1,5 @@
 /** @jsx h */
-import { h, Fragment, createContext, useContext, defineOperation, Operation, createApplication } from 'koyuki/experimental';
+import { h, Fragment, createContext, useContext, defineOperation, Operation, createApplication } from 'koyuki';
 import { definitions, type BookingProps } from './definitions.js';
 import type { Actor, Input } from './domain.js';
 export const ActorContext = createContext<Actor>();

@@ -1,6 +1,6 @@
 # 業務の依存とイベント接続を宣言する
 
-開発版`koyuki/experimental`の新しい操作宣言。必要な情報を`needs`、発生イベントを`emits`、受け手を`On`で一度宣言すると、取得の順序・値の組み立て・失敗停止・保存後の配送をruntimeへ任せられる。Reactらしい業務部品を推奨する組み立て方とし、業務の核は通常のTypeScript関数のままにする。実行時外部依存は追加しない。
+開発版`koyuki`の新しい操作宣言。必要な情報を`needs`、発生イベントを`emits`、受け手を`On`で一度宣言すると、取得の順序・値の組み立て・失敗停止・保存後の配送をruntimeへ任せられる。Reactらしい業務部品を推奨する組み立て方とし、業務の核は通常のTypeScript関数のままにする。実行時外部依存は追加しない。
 
 予約ID・操作者IDは検証付きの別型にしています。[識別子と接続の安全性](identifier-safety.md)で、文字列の役割、既存の接続保証、構成時検査の範囲を説明します。
 
@@ -174,7 +174,7 @@ await session.dispatch({ type: 'request', input: { id: 'two' } });
 unsubscribe();
 ```
 
-`defineView`・`projection`は`koyuki/experimental`からimportする。`defineView`は再利用する定義の型推論を保持するための関数で、同じ内容をstartへ直接渡してもよい。operationはJSXに登録した同じオブジェクトを参照する。ここでは再登録せず、表示用の操作名と成功値の反映方法を宣言する。要求・成功・失敗の型を保持し、viewのstateとエラーは推論する。通常の業務型や表示データ型は必要である。
+`defineView`・`projection`は`koyuki`からimportする。`defineView`は再利用する定義の型推論を保持するための関数で、同じ内容をstartへ直接渡してもよい。operationはJSXに登録した同じオブジェクトを参照する。ここでは再登録せず、表示用の操作名と成功値の反映方法を宣言する。要求・成功・失敗の型を保持し、viewのstateとエラーは推論する。通常の業務型や表示データ型は必要である。
 
 - マウントと購読では業務I/Oを実行しない。startにqueriesを宣言した場合は、その初期取得を実行する。未登録操作・同じ操作の重複したprojectionはstartで拒否する。
 - dispatchごとにrunningを通知し、取得・計算・保存・自動配送には同じ実行経路を使う。業務失敗はfailed、例外やprojectionの例外はcrashedとなり、直前の表示データを保持する。dismissでreadyへ戻れる。保存後の表示計算が失敗してもDBは巻き戻らないため、再実行時は業務の再送契約が必要である。

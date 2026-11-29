@@ -28,12 +28,12 @@ try {
   mkdirSync(join(consumer, 'connected')); mkdirSync(join(consumer, 'integration'));
   for (const file of ['business.tsx', 'domain.ts', 'memory.ts', 'demo.tsx', 'rescheduling.tsx', 'rescheduling-request.ts', 'cancellation-domain.ts', 'cancellation.tsx']) {
     const source = readFileSync(join(root, 'src/experiments/declarative-booking', file), 'utf8')
-      .replaceAll("'../../framework/index.js'", "'koyuki'").replaceAll("'../../framework/authoring.js'", "'koyuki/experimental'");
+      .replaceAll("'../../framework/index.js'", "'koyuki'").replaceAll("'../../framework/authoring.js'", "'koyuki'");
     writeFileSync(join(consumer, 'connected', file), source);
   }
   copyFileSync(join(root, 'scripts/fixtures/authoring-wiring-contracts.tsx'), join(consumer, 'connected/contracts.tsx'));
   for (const file of ['authoring-fee-cancellation.test.tsx', 'authoring-scope.test.tsx', 'authoring-wiring.test.tsx', 'authoring-wiring-contracts.test.tsx', 'authoring-wiring-sqlite.test.tsx', 'authoring-rescheduling.test.tsx', 'authoring-view.test.tsx', 'authoring-refresh.test.tsx']) {
-    const source = readFileSync(join(root, 'src', file), 'utf8').replaceAll("'./framework/index.js'", "'koyuki'").replaceAll("'./framework/authoring.js'", "'koyuki/experimental'")
+    const source = readFileSync(join(root, 'src', file), 'utf8').replaceAll("'./framework/index.js'", "'koyuki'").replaceAll("'./framework/authoring.js'", "'koyuki'")
       .replaceAll("'./experiments/declarative-booking/business.js'", "'../connected/business.js'")
       .replaceAll("'./experiments/declarative-booking/domain.js'", "'../connected/domain.js'")
       .replaceAll("'./experiments/declarative-booking/rescheduling.js'", "'../connected/rescheduling.js'")

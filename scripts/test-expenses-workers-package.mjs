@@ -20,17 +20,19 @@ run('npm', ['run', 'build'], root);
 const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--pack-destination', workspace, '--json'], root))[0];
 const manifest = JSON.parse(readFileSync(join(workspace, 'package.json')));
 manifest.dependencies.koyuki = `file:./${packed.filename}`;
+manifest.devDependencies.tsx = '4.23.15';
 writeFileSync(join(workspace, 'package.json'), JSON.stringify(manifest));
 run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund']);
 cpSync(join(root,'scripts/fixtures/expenses-workers-probe.ts'),join(workspace,'probe.ts'));
 cpSync(join(root,'scripts/fixtures/expenses-workers-faults.ts'),join(workspace,'faults.ts'));
+cpSync(join(root,'scripts/fixtures/expense-dual-approval.tsx'),join(workspace,'dual-approval.tsx'));
 console.log(run('npx', ['wrangler', 'types']));
 console.log(run('npx', ['wrangler', 'types','--config','notifications/wrangler.jsonc','notifications/worker-configuration.d.ts','--env-interface','NotificationEnv','--include-main-module=false']));
 // Public consumer and declaration client, including refusal of mixed business IDs.
 writeFileSync(join(workspace, 'public-types.ts'), `import * as v from 'valibot';
 import {type Result, type Execution} from 'koyuki';
 import {ActorId,ExpenseId,RequestSchema,type Expense} from './domain.js';
-import {createExpenseApp,approval,type ExpenseRepository,type StorageError} from './application.js';
+import {createExpenseApp,approval,sendBack,type ExpenseRepository,type StorageError} from './application.js';
 const actor = v.parse(ActorId,'manager');
 const expense = v.parse(ExpenseId,'e1');
 // @ts-expect-error ExpenseId and ActorId are distinct validated identifiers.
@@ -39,7 +41,14 @@ export function infer(repository:ExpenseRepository) {
   return createExpenseApp(repository,{id:actor}).execute(approval,v.parse(RequestSchema,{id:expense,requestId:'r1',expectedVersion:1}));
 }
 type Equal<A,B> = (<T>()=>T extends A?1:2) extends (<T>()=>T extends B?1:2)?true:false;
-const exact:Equal<Awaited<ReturnType<typeof infer>>,Result<Execution<Expense>,StorageError|'Forbidden'|'InvalidState'|'ReasonRequired'|{readonly kind:'ReplayInputNotCloneable'}>> = true;
+const exact:Equal<Awaited<ReturnType<typeof infer>>,Result<Execution<Expense>,StorageError|'Forbidden'|'InvalidState'|{readonly kind:'ReplayInputNotCloneable'}>> = true;
+
+export function inferSelected(repository: ExpenseRepository, managerApproval: boolean) {
+  return createExpenseApp(repository,{id:actor}).executeDetailed(managerApproval ? approval : sendBack,v.parse(RequestSchema,{id:expense,requestId:'r1',expectedVersion:1}));
+}
+type Failure<T> = T extends {ok:false;error:infer E} ? E : never;
+const exactSelectedErrors:Equal<Failure<Awaited<ReturnType<typeof inferSelected>>['result']>,StorageError|'Forbidden'|'InvalidState'|'ReasonRequired'|{readonly kind:'ReplayInputNotCloneable'}> = true;
+void exactSelectedErrors;
 void exact;void mixed;`);
 for (const version of ['7.0.2', '6.0.3']) {
   if (version !== '7.0.2') run('npm', ['install', '--save-dev', `typescript@${version}`, '--ignore-scripts', '--no-audit', '--no-fund']);
@@ -52,6 +61,7 @@ for (const version of ['7.0.2', '6.0.3']) {
   writeFileSync(join(workspace,'declaration-client.ts'), `import {infer} from './declarations/public-types.js';import type {ExpenseRepository} from './application.js';export const call=(r:ExpenseRepository)=>infer(r);`);
   run('npx', ['tsc']);
   console.log(`Public package TS ${version}: exact inference, ID refusal, declaration emit/client; no DOM/Node/Effect types.`);
+  console.log(run('npx', ['tsx', 'dual-approval.tsx']));
 }
 const bundle = await build({ entryPoints: [join(workspace, 'probe.ts')], bundle: true, platform: 'browser', format: 'esm', write: false, metafile: true });
 assert.equal(Object.values(bundle.metafile.outputs).flatMap(x => x.imports).length, 0);
@@ -92,7 +102,7 @@ try {
   const schema = readFileSync(join(workspace,'migrations/0001_expenses.sql'),'utf8');
   // D1 exec splits newlines; trigger bodies must remain on a single line.
   await db.exec(schema.replace(/--[^\n]*/g,'').replace(/\s+/g,' '));
-  async function seed(id, kind='draft') { await db.prepare('INSERT INTO expenses(id,version,value) VALUES(?,1,?)').bind(id,JSON.stringify({id,owner:'employee',manager:'manager',amount:1200,purpose:'Travel',kind,version:1})).run(); }
+  async function seed(id, kind='draft', amount=1200) { await db.prepare('INSERT INTO expenses(id,version,value) VALUES(?,1,?)').bind(id,JSON.stringify({id,owner:'employee',manager:'manager',amount,purpose:'Travel',kind,version:1,...(kind==='submitted'?{route:{kind:'manager-only'}}:{})})).run(); }
   async function row(id) { return JSON.parse((await db.prepare('SELECT value FROM expenses WHERE id=?').bind(id).first()).value); }
   async function count(table) { return (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first()).n; }
   async function post(id, action, body, auth=employee, status=200) {
@@ -123,6 +133,37 @@ try {
   const approved=await post('e1','approve',{requestId:'approve1',expectedVersion:2},manager);assert.equal(approved.value.approvedBy,'manager');
   assert.equal(await count('receipts'),2);assert.equal(await count('outbox'),2);
   checks.push('submit/approve, exact receipt replay and operation/input mismatch');
+  const finance = await token('finance');
+  await seed('high', 'draft', 100000);
+  await post('high','submit',{requestId:'high-bad-policy',expectedVersion:1,policy:{kind:'manager-only'}},employee,400);
+  const highSubmitted = await post('high', 'submit', {requestId:'high-submit',expectedVersion:1});
+  assert.equal(highSubmitted.value.route.kind, 'manager-and-finance');
+  await post('high','finance-approve',{requestId:'high-early',expectedVersion:2},finance,409);
+  const highManaged=await post('high','approve',{requestId:'high-manager',expectedVersion:2},manager);
+  assert.equal(highManaged.value.kind,'manager-approved');assert.equal(highManaged.value.financeApprover,'finance');
+  await post('high','finance-approve',{requestId:'high-self',expectedVersion:3},employee,403);
+  await post('high','finance-approve',{requestId:'high-manager-finance',expectedVersion:3},manager,403);
+  const financeCounts={receipts:await count('receipts'),outbox:await count('outbox')};
+  const financeApproved=await post('high','finance-approve',{requestId:'high-finance',expectedVersion:3},finance);
+  assert.equal(financeApproved.value.kind,'approved');assert.equal(financeApproved.value.approvedBy,'finance');assert.equal(financeApproved.value.approval.managerApprovedBy,'manager');
+  await mf.dispose();mf=new platform.Miniflare(converted);db=await mf.getD1Database('DB','expenses');inbox=await mf.getD1Database('INBOX','notifications');
+  const financeReplay=await post('high','finance-approve',{requestId:'high-finance',expectedVersion:3},finance);
+  assert.equal(financeReplay.kind,'replayed');assert.equal((await row('high')).version,4);
+  assert.equal(await count('receipts'),financeCounts.receipts+1);assert.equal(await count('outbox'),financeCounts.outbox+1);
+  await post('e1','finance-approve',{requestId:'high-finance',expectedVersion:3},finance,409);
+  checks.push('high-value manager then finance approval, unauthorized/early rejection and receipt recovery after restart');
+  await seed('finance-race','draft',100000);
+  await post('finance-race','submit',{requestId:'fr-submit',expectedVersion:1});
+  await post('finance-race','approve',{requestId:'fr-manager',expectedVersion:2},manager);
+  const raceBase=await count('receipts');
+  const financeRace=await Promise.all([
+    mf.dispatchFetch('http://localhost/expenses/finance-race/finance-approve',{method:'POST',headers:{Authorization:`Bearer ${finance}`},body:JSON.stringify({requestId:'fr-finance',expectedVersion:3})}),
+    mf.dispatchFetch('http://localhost/expenses/finance-race/return',{method:'POST',headers:{Authorization:`Bearer ${manager}`},body:JSON.stringify({requestId:'fr-return',expectedVersion:3,reason:'Fix receipt'})}),
+  ]);
+  assert.deepEqual(financeRace.map(r=>r.status).sort(),[200,409]);await Promise.all(financeRace.map(r=>r.text()));
+  assert.equal((await row('finance-race')).version,4);assert.equal(await count('receipts'),raceBase+1);
+  checks.push('finance approval versus manager return CAS has one winner');
+
   await seed('e2','submitted');
   await post('e2','return',{requestId:'empty-reason',expectedVersion:1},manager,422);
   assert.equal((await row('e2')).version,1);

@@ -19,7 +19,7 @@ try {
   const files = ['src/expense-budget.test.tsx', 'src/expenses/domain.ts', 'src/examples/expense.ts', ...['domain.ts','repository.ts','application.tsx','sqlite.ts','memory.ts','plain.ts','contracts.ts'].map(name => `src/experiments/expense-budget/${name}`)];
   for (const file of files) {
     const target = join(consumer, file); mkdirSync(dirname(target), { recursive: true });
-    const source = readFileSync(join(root, file), 'utf8').replace(/from '(?:\.\.?\/)+framework\/(index|authoring)\.js'/g, (_all, entry) => `from '${entry === 'index' ? 'koyuki' : 'koyuki/experimental'}'`);
+    const source = readFileSync(join(root, file), 'utf8').replace(/from '(?:\.\.?\/)+framework\/(index|authoring)\.js'/g, (_all, entry) => `from '${entry === 'index' ? 'koyuki' : 'koyuki'}'`);
     assert(!source.includes('/framework/'), `Private import in ${file}`);
     writeFileSync(target, source);
   }
@@ -30,7 +30,7 @@ try {
     if (version === '6.0.3') run(['install','--save-dev',`typescript@${version}`,'--ignore-scripts','--no-audit','--no-fund'], consumer);
     run(['exec','--','tsc','-p','tsconfig.json'], consumer);
     writeFileSync(join(consumer, 'consumer.ts'), `import { submission, correction, editing } from './declarations/experiments/expense-budget/application.js';
-import { createApplicationTemplate, h, Operation } from 'koyuki/experimental';
+import { createApplicationTemplate, h, Operation } from 'koyuki';
 import type { Result, Execution, ReplayInputError } from 'koyuki';
 import type { ExpenseState } from './declarations/expenses/domain.js';
 import type { DomainError } from './declarations/experiments/expense-budget/domain.js';

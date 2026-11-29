@@ -1,7 +1,7 @@
 // Test-only entry point: never included in the example's production Worker.
 import * as v from 'valibot';
 import worker from './worker.js';
-import { ActorSchema, RequestSchema, submitExpense } from './domain.js';
+import { ActorSchema, RequestSchema, submitExpense, managerOnlyPolicy } from './domain.js';
 import { createExpenseApp, submission } from './application.js';
 import { D1Expenses } from './repository.js';
 import { loseCommitResponse } from './faults.js';
@@ -22,7 +22,7 @@ export default {
     const loaded = await repository.load(input, actor);
     if (!loaded.ok) throw new Error('ProbeLoadFailed');
     // Domain calculation can be called without building an Application.
-    const pure = submitExpense.run(loaded.value);
+    const pure = submitExpense.run({ loaded: loaded.value, policy: managerOnlyPolicy });
     if (!pure.ok) throw new Error('ProbeDomainFailed');
     const app = createExpenseApp(repository, actor);
     let finished = false, liveRule = false;

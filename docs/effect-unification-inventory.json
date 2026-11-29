@@ -48,11 +48,11 @@
     },
     {
       "path": "src/framework/authoring.ts",
-      "sha256": "0256d197ead4ad348da5c19724b438cd7a60b8317adff5242cf1aa736bf48429",
+      "sha256": "a80c73ad8a63c97e58b2afbfba990ad060312c66e80cf4432ddf3b24a7a7fdf6",
       "beforeLines": 456,
-      "afterLines": 428,
-      "added": 87,
-      "removed": 115,
+      "afterLines": 460,
+      "added": 129,
+      "removed": 125,
       "kind": "modified"
     },
     {
@@ -174,10 +174,10 @@
     },
     {
       "path": "src/framework/index.ts",
-      "sha256": "e443f3def9b605225f9a2b6f228f1f94b53062114e5bd9e7d00cc83a726ab491",
+      "sha256": "9bc75a4aaad597fe2e70982ca5533e0b0486ebd6cbd37457bdd69be1c7caf5cf",
       "beforeLines": 39,
-      "afterLines": 40,
-      "added": 3,
+      "afterLines": 43,
+      "added": 6,
       "removed": 2,
       "kind": "modified"
     },
@@ -189,6 +189,24 @@
       "added": 12,
       "removed": 7,
       "kind": "modified"
+    },
+    {
+      "path": "src/framework/jsx-dev-runtime.ts",
+      "sha256": "9fe0b06fa5a16ddf8dc017a947ed008ae412013687af84d12b3799fb717312c7",
+      "beforeLines": 0,
+      "afterLines": 8,
+      "added": 8,
+      "removed": 0,
+      "kind": "added"
+    },
+    {
+      "path": "src/framework/jsx-runtime.ts",
+      "sha256": "9470193c7915b622872fe23956417273759e98b786f8c6e8dc292a02323e7390",
+      "beforeLines": 0,
+      "afterLines": 13,
+      "added": 13,
+      "removed": 0,
+      "kind": "added"
     },
     {
       "path": "src/framework/model.ts",
@@ -399,8 +417,8 @@
     }
   ],
   "totals": {
-    "added": 807,
-    "removed": 630
+    "added": 873,
+    "removed": 640
   },
   "deletedPaths": [
     "adapters/effect/src/index.ts",

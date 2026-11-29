@@ -2,7 +2,7 @@ import { createBookingApplication, BookingBusiness, ActorContext } from './compo
 import { createBookingService } from './functions.js';
 import { memoryRepository } from './definitions.js';
 import { cancel, bookingId, actorId, type Booking } from './domain.js';
-import { h, createApplication } from 'koyuki/experimental';
+import { h, createApplication } from 'koyuki';
 function check(condition: unknown, message: string): void { if (!condition) throw new Error(message); }
 function equal(actual: unknown, expected: unknown, message: string) { check(JSON.stringify(actual) === JSON.stringify(expected), `${message}: ${JSON.stringify(actual)}`); }
 type Factory = typeof createBookingApplication;

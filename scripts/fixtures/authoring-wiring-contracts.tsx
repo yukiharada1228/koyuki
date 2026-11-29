@@ -1,6 +1,6 @@
 /** @jsx h */
 import { ok, err, type Result } from 'koyuki';
-import { h, Fragment, createApplication, defineResource, defineOperation, defineEvent, emit, Operation, On, defineView, projection, defineQuery, Query, refreshQuery } from 'koyuki/experimental';
+import { h, Fragment, createApplication, defineResource, defineOperation, defineEvent, emit, Operation, On, defineView, projection, defineQuery, Query, refreshQuery } from 'koyuki';
 const current = defineResource('current', () => async (input: { id: string }): Promise<Result<number, 'Missing'>> => input.id ? ok(1) : err('Missing'));
 const actor = defineResource('actor', () => () => ok('host'));
 const changed = defineEvent<number>('changed');
@@ -157,7 +157,7 @@ if (false) {
 }
 
 // Request scopes preserve the operation's existing input/output contract.
-import { createApplicationTemplate, Guard } from 'koyuki/experimental';
+import { createApplicationTemplate, Guard } from 'koyuki';
 export const scopedBookingTemplate = createApplicationTemplate(
   <Guard useCheck={() => () => ok(undefined)}><Operation operation={typedBooking} /></Guard>
 );

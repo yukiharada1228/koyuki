@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { ok, err, type Result, type Receipt, type Execution } from 'koyuki';
-import type { EventEnvelope } from 'koyuki/experimental';
+import type { EventEnvelope } from 'koyuki';
 import { ExpenseSchema, type Expense, type Request, type Actor, type Change, type Loaded } from './domain.js';
 import type { ExpenseRepository, StorageError } from './application.js';
 const rowSchema = v.object({ version: v.number(), value: v.string() });

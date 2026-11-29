@@ -59,6 +59,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:expenses:workers
+      - run: npm run test:expenses:upgrade
 
   expense-budget:
     name: Installed expense budget and policy change

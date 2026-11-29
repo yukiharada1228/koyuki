@@ -38,3 +38,6 @@ export type { RetryDecision, RetryAttempt, RetryFailure } from './retry.js';
 
 export { schemaParser } from './schema.js';
 export type { SchemaValidationError } from './schema.js';
+
+// One public entry for pure business functions and JSX/Hook composition.
+export * from './authoring.js';

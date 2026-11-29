@@ -1,7 +1,6 @@
-/** @jsx h */
 import { bookingId, actorId } from './domain.js';
 import { ok, err, type Result, type Execution } from 'koyuki';
-import { h, createContext, useContext, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki/experimental';
+import { createContext, useContext, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki';
 import { Actor, authenticatedActor } from './app.js';
 import { cancelBooking, type Input, type Booking } from './domain.js';
 import { collect } from 'koyuki';

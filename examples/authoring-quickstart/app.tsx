@@ -1,6 +1,4 @@
-/** @jsx h */
-import { ok, err, type Result } from 'koyuki';
-import { h, createContext, useContext, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki/experimental';
+import { ok, err, type Result, createContext, useContext, useResources, defineResource, defineOperation, Operation, createApplicationTemplate } from 'koyuki';
 import { cancelBooking, type Booking, type Input, type ActorId } from './domain.js';
 export interface BookingRepository {
   load(input: Input): Promise<Result<Booking, 'Missing'>>;
@@ -16,10 +14,13 @@ export const authenticatedActor = defineResource('authenticated-actor', () => {
   const actor = useContext(Actor);
   return () => ok(actor);
 });
-export const cancellation = defineOperation('booking.cancel.v1', {
-  needs: { booking: currentBooking, actor: authenticatedActor },
+export const cancellation = defineOperation('booking.cancel.v1', () => {
+  const repository = useContext(Bookings);
+  return {
+  load: useResources({ booking: currentBooking, actor: authenticatedActor }),
   execute: cancelBooking,
-  useSave: () => { const repository = useContext(Bookings); return (booking: Booking) => repository.save(booking); },
+  save: (booking: Booking) => repository.save(booking),
+  };
 });
 export function BookingOperations() { return <Operation operation={cancellation} />; }
 export function createBookingApp(repository: BookingRepository) {

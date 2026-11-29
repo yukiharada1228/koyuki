@@ -1,6 +1,6 @@
 /** @jsx h */
 import { workflow, ok, err, type Result, type Receipt, type Execution } from '../../framework/index.js';
-import { h, createContext, useContext, defineOperation, Operation, Fragment, defineResource, defineEvent, emit, defineQuery, Query, type EventEnvelope } from './runtime.js';
+import { h, createContext, useContext, useResources, defineOperation, Operation, Fragment, defineResource, defineEvent, emit, defineQuery, Query, type EventEnvelope } from './runtime.js';
 import { useActor, ActorContext } from './expense.js';
 import { digestToken as digest } from '../../registration/secrets.js';
 import type { Actor } from '../../expenses/domain.js';
@@ -37,27 +37,29 @@ const confirmationCurrent = defineResource('confirmation-registration', {
   needs: { input: confirmationInput },
   useLoad: () => { const repository = useContext(RegistrationContext); return ({ input }: { input: ConfirmInput }) => repository.read(input.id); },
 });
-export const registrationRequest = defineOperation('registration.request.v1', {
-  needs: { current: registrationCurrent, input: registrationInput }, execute: requestRegistration,
-  emits: [emit(registrationChanged, (change: Change) => ({ id: change.next.id }))],
-  useSave: () => { const { repository, actor } = useRegistrationServices();
-    return (change: Change, input: RegistrationRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ operation: 'request', input, actor }, change, events);
-  },
-  useReplay: () => { const { repository, actor } = useRegistrationServices(); return {
-    lookup: (input: RegistrationRequest) => repository.receipt({ operation: 'request', input, actor }),
-    resolveAfter: (error: { kind: string }) => error.kind === 'Conflict' || error.kind === 'StorageUnavailable' || error.kind === 'AlreadyRegistered',
-  }; },
+export const registrationRequest = defineOperation('registration.request.v1', () => {
+  const { repository, actor } = useRegistrationServices();
+  return {
+    load: useResources({ current: registrationCurrent, input: registrationInput }), execute: requestRegistration,
+    emits: [emit(registrationChanged, (change: Change) => ({ id: change.next.id }))],
+    save: (change: Change, input: RegistrationRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ operation: 'request', input, actor }, change, events),
+    replay: {
+      lookup: (input: RegistrationRequest) => repository.receipt({ operation: 'request', input, actor }),
+      resolveAfter: (error: { kind: string }) => error.kind === 'Conflict' || error.kind === 'StorageUnavailable' || error.kind === 'AlreadyRegistered',
+    },
+  };
 });
-export const registrationConfirmation = defineOperation('registration.confirm.v1', {
-  needs: { current: confirmationCurrent, input: confirmationInput }, execute: confirmRegistration,
-  emits: [emit(registrationChanged, (change: Change) => ({ id: change.next.id }))],
-  useSave: () => { const { repository, actor } = useRegistrationServices();
-    return (change: Change, input: ConfirmationRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ operation: 'confirm', input, actor }, change, events);
-  },
-  useReplay: () => { const { repository, actor } = useRegistrationServices(); return {
-    lookup: (input: ConfirmationRequest) => repository.receipt({ operation: 'confirm', input, actor }),
-    resolveAfter: (error: { kind: string }) => error.kind === 'Conflict' || error.kind === 'StorageUnavailable' || error.kind === 'InvalidConfirmation',
-  }; },
+export const registrationConfirmation = defineOperation('registration.confirm.v1', () => {
+  const { repository, actor } = useRegistrationServices();
+  return {
+    load: useResources({ current: confirmationCurrent, input: confirmationInput }), execute: confirmRegistration,
+    emits: [emit(registrationChanged, (change: Change) => ({ id: change.next.id }))],
+    save: (change: Change, input: ConfirmationRequest, events: readonly EventEnvelope[]) => repository.saveRequest({ operation: 'confirm', input, actor }, change, events),
+    replay: {
+      lookup: (input: ConfirmationRequest) => repository.receipt({ operation: 'confirm', input, actor }),
+      resolveAfter: (error: { kind: string }) => error.kind === 'Conflict' || error.kind === 'StorageUnavailable' || error.kind === 'InvalidConfirmation',
+    },
+  };
 });
 export type RegistrationView = Readonly<{ id: string; email: string } & ({ kind: 'awaiting'; version: 1 } | { kind: 'confirmed'; version: 2; confirmedAt: number })>;
 export function registrationView(value: Registration | null): RegistrationView | null {

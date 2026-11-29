@@ -62,3 +62,7 @@ node scripts/check-lecture-conformance.mjs --report /tmp/koyuki-caption-baseline
 保存済み84話題へ新しい評価方針を重ね、参照パス、時刻、元status、字幕hashとの対応を検査する。未知の話題や重複した再評価は拒否する。型検査、講演記録検査、全runtimeテスト、TypeScript 6/7配布物、既存業務の仕様変更を順に実行する。
 
 `captionBaselineRequirementsAssessedAsImplemented`は、この要件解釈と証拠に基づく評価であり、検査プログラムが字幕の意味を自動証明したというフィールドではない。`originalAudioVerified`と`productionReadinessProven`はfalseのままとする。
+
+## alpha.7後のReact向け組み立ての改善
+
+[カスタムHook・自動JSX](react-authoring-ergonomics.md)で、Resource取得・保存・再送の構成を普通のHookへまとめる。純粋なWorkflow、型付きの明示的接続、保存境界を維持する。これは講演の追加機能数や分類を変更する作業ではなく、Koyuki独自の開発体験の改善である。未公開の作業ツリーの変更と、公開alpha.7の能力は区別する。

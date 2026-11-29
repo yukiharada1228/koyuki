@@ -1,6 +1,5 @@
-/** @jsx h */
 import { ok, err, collect } from 'koyuki';
-import { h, Guard, ExecutionDenied, createContext, useContext, createApplicationTemplate } from 'koyuki/experimental';
+import { Guard, ExecutionDenied, createContext, useContext, createApplicationTemplate } from 'koyuki';
 import { Actor, Bookings, BookingOperations, cancellation, memoryBookings } from './app.js';
 import { bookingId, actorId } from './domain.js';
 const Permission = createContext<boolean>();

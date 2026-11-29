@@ -1,6 +1,6 @@
 import { businessOutbox } from '../../adapters/sqlite-business-events.js';
 import type { EventEnvelope } from '../../framework/authoring.js';
-// Example adapter only. Node and SQLite are not dependencies of koyuki/experimental.
+// Example adapter only. Node and SQLite are not dependencies of koyuki.
 import { DatabaseSync } from 'node:sqlite';
 import { ok, err, type Result, type Receipt, type Execution } from '../../framework/index.js';
 import type { Actor } from '../../expenses/domain.js';

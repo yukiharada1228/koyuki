@@ -1,5 +1,5 @@
 /** @jsx h */
-import { h, Fragment, createApplication } from 'koyuki/experimental';
+import { h, Fragment, createApplication } from 'koyuki';
 import { ReplayExpenses, type ReplayExpenseRepository } from './expense-replay.js';
 import { ReplayLeaves, type ReplayLeaveRepository } from './leave-replay.js';
 import { Registrations, type RegistrationPort } from './registration.js';

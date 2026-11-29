@@ -1,6 +1,6 @@
 /** @jsx h */
 import { ok, err, workflow, type Result } from 'koyuki';
-import { h, createContext, useContext, defineOperation, Operation, createApplication } from 'koyuki/experimental';
+import { h, createContext, useContext, defineOperation, Operation, createApplication } from 'koyuki';
 type Booking = { kind: 'booked'; id: string; owner: string; startsAt: number } | { kind: 'cancelled'; id: string; owner: string; startsAt: number };
 type Input = { id: string };
 const Actor = createContext<string>();
