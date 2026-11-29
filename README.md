@@ -2,13 +2,13 @@
 
 独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
 
-## 次版alpha.9の候補（未公開）
+## 公開済みalpha.9：部品化とドキュメント
 
-JSXの部品化と操作登録の型を改善し、Reference・段階的Learn教材・ブラウザ回帰検査を追加しました。[候補の変更・検証範囲](docs/releases/0.1.0-alpha.9.md)を参照してください。npmのalphaタグは引き続きalpha.8です。
+JSXの部品化と操作登録の型を改善し、Reference・段階的Learn教材・ブラウザ回帰検査を追加しました。[変更・検証範囲](docs/releases/0.1.0-alpha.9.md)を参照してください。npmのalphaタグはalpha.9です。latestはalpha.0を維持しています。
 
 ## 公開済みalpha.8：カスタムHooksと自動JSX
 
-`koyuki@0.1.0-alpha.8`をnpmの`alpha`タグで公開しました。`latest`はalpha.0のままです。
+`koyuki@0.1.0-alpha.8`は以前の公開版です。`latest`はalpha.0のままです。
 
 業務関数・Hooks・JSXのAPIを`koyuki`へ統一し、`koyuki/experimental`を削除しました。`useResources`で取得グラフをカスタムHookへまとめ、保存・再送を同じHookで組み立てられます。`jsxImportSource: "koyuki"`による自動JSX変換にも対応します。[変更一覧](docs/releases/0.1.0-alpha.8.md)、[移行手順](docs/migration-alpha.8.md)、[設計・保証範囲](docs/react-authoring-ergonomics.md)を参照してください。
 
@@ -17,16 +17,16 @@ JSXの部品化と操作登録の型を改善し、Reference・段階的Learn教
 公開版を別プロジェクトで試す手順：
 
 ```sh
-# alpha.8に対応する現在のリポジトリで
+# alpha.9に対応する現在のリポジトリで
 npm ci
-npm run prepare:authoring:quickstart:registry -- ../my-bookings-alpha8
-cd ../my-bookings-alpha8
+npm run prepare:authoring:quickstart:registry -- ../my-bookings-alpha9
+cd ../my-bookings-alpha9
 npm install
 npm run check
 npm start
 ```
 
-この手順はnpmからalpha.8を取得し、公開importだけで使います。ローカル変更を試す場合は`prepare:authoring:quickstart`で開発tarballを使ってください。[最初の業務操作を作る](examples/authoring-quickstart/README.md)から、Operation → JSXの実行スコープ → Guard → trace → 再送へ進めます。
+この手順はnpmからalpha.9を取得し、公開importだけで使います。ローカル変更を試す場合は`prepare:authoring:quickstart`で開発tarballを使ってください。[最初の業務操作を作る](examples/authoring-quickstart/README.md)から、Operation → JSXの実行スコープ → Guard → trace → 再送へ進めます。
 
 [Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)は、`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、ローカルworkerdとD1 bindingで検証できます。このコマンドは作業ツリーをpackします。
 
