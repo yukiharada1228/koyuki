@@ -173,7 +173,7 @@ npm test
 npm run build
 ```
 
-既存のタグ管理・SQLite/Honoデモは [README.txt](README.txt)、
+利用者向けガイドは `npm run docs:dev` で起動できます。既存のデモは [RUN-APP.txt](RUN-APP.txt)、
 APIの検討記録は [PUBLIC-API.txt](PUBLIC-API.txt) を参照してください。
 将来機能は [Issues](https://github.com/yukiharada1228/koyuki/issues) で管理しています。
 

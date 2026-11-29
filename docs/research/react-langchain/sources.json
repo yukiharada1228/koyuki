@@ -1,0 +1,239 @@
+{
+  "date": "2026-11-29",
+  "react": {
+    "repository": "https://github.com/react/react",
+    "commit": "edae846a9a17442c00429f2b15375afbfa0376c9",
+    "files": [
+      {
+        "path": "packages/react/index.js",
+        "sha256": "b7e82a723fb43d5431dc21b9a6dd4ab5a6e08e6c65a9092aec54148e20a6ad8f",
+        "lines": 77,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/package.json",
+        "sha256": "0b711bd5539414890ce5619620a59b1e876b28a2f2f4492065bbec8e4a4909e6",
+        "lines": 52,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactClient.js",
+        "sha256": "d7f70f7754e7f90f42107c0e6ed7af24cb3c559ed1e15de897aafc3b464a913f",
+        "lines": 137,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/jsx/ReactJSXElement.js",
+        "sha256": "624cf31dd532cd31000b3b45bebca5623cc45e4b79e0107900268b04aae54841",
+        "lines": 911,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactHooks.js",
+        "sha256": "6d8abadb26957531ceb57fa1f1e5961bda96ccda1454b04aae88dd5449daa0c2",
+        "lines": 241,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactContext.js",
+        "sha256": "1fb76df0d07194dd319e7a80e31dcdf07c200bb9c08ea0640e5ab19c755bc448",
+        "lines": 46,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactCacheImpl.js",
+        "sha256": "dc11297e1f645415a3388717f1877ec1debd34f04055b9beca7f30ec6d0435d9",
+        "lines": 175,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactSharedInternalsClient.js",
+        "sha256": "46557f5e682bbc2abb2bf8f016f36c84efacd51697203d1225b6305dfb583073",
+        "lines": 82,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react/src/ReactChildren.js",
+        "sha256": "130795b47fe3b1ffe5e207cfc0059568f4a95c6f8bdd02bcda853f78230a6c8b",
+        "lines": 471,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "packages/react-reconciler/src/ReactFiberNewContext.js",
+        "sha256": "b8b7f3acfa3d125c7fd32edaafe1f0e8efc310d69cd1677aa6e2d84315b2801f",
+        "lines": 627,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review",
+        "storedAt": "artifacts/zero-base-research/ReactFiberNewContext.js"
+      },
+      {
+        "path": "packages/react-reconciler/src/ReactFiberHooks.js",
+        "sha256": "7b6243a7d95ccebbcdc15e45eb2e0f715c1489ffa9ed50acf075b8db2e22a9f7",
+        "lines": 5298,
+        "scope": "Retrieved for architecture context; not deeply reviewed. Do not count as full source reading.",
+        "storedAt": "artifacts/zero-base-research/ReactFiberHooks.js"
+      },
+      {
+        "path": "packages/react-server/src/ReactFizzHooks.js",
+        "sha256": "2d75033033d01008c07496c4c7d3c5a9c419153b4e0e8bfac6ad3d1d3623acb4",
+        "lines": 947,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review",
+        "storedAt": "artifacts/zero-base-research/ReactFizzHooks.js"
+      }
+    ]
+  },
+  "langchainjs": {
+    "repository": "https://github.com/langchain-ai/langchainjs",
+    "commit": "f8879c4b43152a82ca5282306b19df1b84b3dd65",
+    "files": [
+      {
+        "path": "package.json",
+        "sha256": "ec40c56b8c8669f0601eb20a8b7ddccd61f33ee819ccf1525b33ec2083ad8d5e",
+        "lines": 138,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/package.json",
+        "sha256": "1d4b5711cd943cdad26fe5afab2828df113139b87552de5fa49d8d5c46811150",
+        "lines": 989,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/base.ts",
+        "sha256": "164dccb3e53f64bd1f0beb08fee9a31d3a22359f365d9ca57c1814ec2c131a98",
+        "lines": 3578,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/types.ts",
+        "sha256": "58b3e8186d09261a4538bf89f51e8db42fff3ff19c8e88278e5e0ddbb840e0b2",
+        "lines": 109,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/config.ts",
+        "sha256": "da68ca7a9981ac931527f01a8a12d0b58987dd72dfc7f5359e8bd9288f2ff0a4",
+        "lines": 303,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/graph.ts",
+        "sha256": "f770c306e82884c9fe3bed28a16c40f6bc674b834cc6a6e46f5246a5fe7c22c6",
+        "lines": 328,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/branch.ts",
+        "sha256": "ed8f0d88f7d7d0d174f4249cf72d9f0d0faaa75c1b68e6c6542ae1285910480a",
+        "lines": 265,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/passthrough.ts",
+        "sha256": "d71a26f779e52f96766e7e462754e847f789ab5f5229730e94a364d99c763708",
+        "lines": 151,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/singletons/async_local_storage/index.ts",
+        "sha256": "2ba1ec739223deb67997e4ec6a5f773f049ee6bcece4f27040106fd161bcfa6b",
+        "lines": 100,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/singletons/async_local_storage/globals.ts",
+        "sha256": "3bb2704b668757e70a2f5f48954c3f3832293a513cf24bd737e80aa786897fc9",
+        "lines": 24,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/utils/signal.ts",
+        "sha256": "36a75730dd8a384fca2caee2042330e3411492f71409fe869a9048efbda4550b",
+        "lines": 56,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/callbacks/manager.ts",
+        "sha256": "34c4bb6a51e8915f22d900cc66f0c81fdbed901bd10191761be069d4e710fd3f",
+        "lines": 1571,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/load/serializable.ts",
+        "sha256": "2f422908b4d447bcff8d143849f80dc14b4a65ee31fd972909ff30ad617ad612",
+        "lines": 270,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "internal/standard-tests/src/base.ts",
+        "sha256": "a8f828efed169f5ee30a834456068b0917b0ffb6a427a92b8680b55cb78fd167",
+        "lines": 100,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/tests/signal.test.ts",
+        "sha256": "fa07f25499c19a07bf02dc952f4b1d3511e3be49093e73efbd1f21f726ce5a98",
+        "lines": 226,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/tests/config.test.ts",
+        "sha256": "9601127d93cfe4001052a7d557d5fbefd03a1313992fe5e70837db24002ea131",
+        "lines": 272,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/tests/runnable_graph.test.ts",
+        "sha256": "e630741c1e7d2e8b3aa1c0a2d7b1126079f0d8bfab572b3807de237787eece9d",
+        "lines": 138,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/tests/runnable_retry.test.ts",
+        "sha256": "1ba650bdb03184972e16d8bb7e7abcb69aa94b5ef327197143137ea9b3794012",
+        "lines": 124,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      },
+      {
+        "path": "libs/langchain-core/src/runnables/tests/runnable_interface.test.ts",
+        "sha256": "561ec1778064bbfeef359f418dc480b4e210944d0ff0dab87162e1f774af3f9e",
+        "lines": 271,
+        "scope": "targeted contract/source reading; not a whole-repository line-by-line review"
+      }
+    ]
+  },
+  "rea": {
+    "repository": "https://github.com/morluto/rea",
+    "skillCommit": "4dafa3a58e0b7d023798bc669142be0b3f259b43",
+    "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+    "skillSha256": "d6029da85d3bd4aeefa5f9d77d06ea8c1e3f01929a95c578bc28a35062504bed",
+    "cli": "rea-agents@6.10.1",
+    "cliNode": "26.13.1",
+    "reactEvidenceReused": true,
+    "reactInitialEnvironmentRecorded": null,
+    "langchainSelectedSources": [
+      "base.js",
+      "config.js",
+      "branch.js",
+      "graph.js",
+      "passthrough.js"
+    ],
+    "scopeWarning": "Static shipped artifact evidence and partial semantic graphs, not source/bundle equivalence or runtime proof."
+  },
+  "versions": {
+    "reactPackage": "19.3.1",
+    "langchainCorePackage": "1.5.1",
+    "effect": "4.1.7",
+    "typescript": [
+      "7.0.2",
+      "6.0.3"
+    ],
+    "workersTypes": "5.20261128.1",
+    "runtimeNode": "v26.12.0"
+  },
+  "provenance": {
+    "sourceSnapshotsAndLargeEvidence": "ignored artifacts; not added to distribution",
+    "sourceMatchesNpmCommit": "not assumed; package and source observations are recorded separately",
+    "koyukiPackage": "current local dist tarball, not the registry alpha.8 artifact",
+    "workingTreeBefore": "artifacts/zero-base-research/working-files-before.json"
+  }
+}

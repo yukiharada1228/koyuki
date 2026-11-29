@@ -1,3 +1,7 @@
+通常Hookによる経費・休暇の簡素化と比較試験は[authoring試作](expense-authoring-pilot.md)を参照。以下の公開済みalpha.8の記録と区別する。
+
+今回の整理・条件付きJSX・操作一覧の共有については[React経験の改善記録](react-experience-reorganization.md)と[利用者向けサイト](../website/README.md)を参照。以下のalpha.8公開時の記録と区別する。
+
 # React経験者向けの業務の組み立て方を整理する
 
 追記：以下はalpha.7後の実装時の記録。この実装はalpha.8として公開済み。[公開記録](releases/0.1.0-alpha.8.md)。

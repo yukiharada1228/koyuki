@@ -1,0 +1,82 @@
+[
+  {
+    "from": "APPLICATION-RESULTS.txt",
+    "to": "docs/history/reports/APPLICATION-RESULTS.txt",
+    "sha256": "edbb6ccb7d57edaca27b1aa268f24eefb17953fda3c00f63e3ca109862a945d2"
+  },
+  {
+    "from": "APPROVAL-RESULTS.txt",
+    "to": "docs/history/reports/APPROVAL-RESULTS.txt",
+    "sha256": "ba4a7067dc793e70dce22b871bf041ddf3b6383be158a36844ae18503e538193"
+  },
+  {
+    "from": "BRANCH-RESULTS.txt",
+    "to": "docs/history/reports/BRANCH-RESULTS.txt",
+    "sha256": "7e10efb865ef31583352c1e0d44ef02a1058c43eee9a874c1858997947a81717"
+  },
+  {
+    "from": "COMMAND-RESULTS.txt",
+    "to": "docs/history/reports/COMMAND-RESULTS.txt",
+    "sha256": "11550561892a3729bec60d87e236459336f3e940308c34ae5cff78b5de4f43bb"
+  },
+  {
+    "from": "COMPARISON-RESULTS.txt",
+    "to": "docs/history/reports/COMPARISON-RESULTS.txt",
+    "sha256": "95303137ecd0890da08680459afcefb5b3730872ccbf03dbfc906a5e69673fc3"
+  },
+  {
+    "from": "EXPENSES-RESULTS.txt",
+    "to": "docs/history/reports/EXPENSES-RESULTS.txt",
+    "sha256": "b148580838f319240c077c00a96678b5190207e58975bdd1b0521d4a3a96a0c4"
+  },
+  {
+    "from": "EXPENSES-SQLITE-RESULTS.txt",
+    "to": "docs/history/reports/EXPENSES-SQLITE-RESULTS.txt",
+    "sha256": "a1324f98f2d4ed709c715f0d5b5bc5d965f9989430157cc9eaab8fd59c44149b"
+  },
+  {
+    "from": "FINDINGS.txt",
+    "to": "docs/history/reports/FINDINGS.txt",
+    "sha256": "54fb2995ddf06b7dfa1a011a2df1f7ed03ea8cc9162abdd7b74ca8bed3ab5ca7"
+  },
+  {
+    "from": "JSX-VIEW-RESULTS.txt",
+    "to": "docs/history/reports/JSX-VIEW-RESULTS.txt",
+    "sha256": "23a21524053c8ba7e4e60d7e4482bd571729ea0861d80268e28417386d037401"
+  },
+  {
+    "from": "LIFECYCLE-RESULTS.txt",
+    "to": "docs/history/reports/LIFECYCLE-RESULTS.txt",
+    "sha256": "68be98fe71f725a9b4fd38aa2d275e166628c10e4808d1e24a563f2c5acff273"
+  },
+  {
+    "from": "MODEL-EVENT-RESULTS.txt",
+    "to": "docs/history/reports/MODEL-EVENT-RESULTS.txt",
+    "sha256": "70699895c7cc88ba6f155c620a9f97ca37a13110028091c40986933c88ebf236"
+  },
+  {
+    "from": "PROGRAM-RESULTS.txt",
+    "to": "docs/history/reports/PROGRAM-RESULTS.txt",
+    "sha256": "122edd6531129c6ca7080bd14603a4b88e5ae19828dd90dc42379b3028a86531"
+  },
+  {
+    "from": "SHIPPING-RESULTS.txt",
+    "to": "docs/history/reports/SHIPPING-RESULTS.txt",
+    "sha256": "9c13ec684a704efc13c25f0a54bd116672d05693fece06c68c9bbc37d216ac91"
+  },
+  {
+    "from": "TAG-RESULTS.txt",
+    "to": "docs/history/reports/TAG-RESULTS.txt",
+    "sha256": "28a9edc90bce3ffc896c25d49e88b37599df17f2f5f4398ee06ff854906bad89"
+  },
+  {
+    "from": "V2-RESULTS.txt",
+    "to": "docs/history/reports/V2-RESULTS.txt",
+    "sha256": "3211c225ed21576e80cfb81520f9b530590f850ad4119815be19dbcd2813a0fb"
+  },
+  {
+    "from": "WEB-RESULTS.txt",
+    "to": "docs/history/reports/WEB-RESULTS.txt",
+    "sha256": "ffb53c0cc83c60e654282de97add9a28ccde57aefd09ee12936224f33a62b3af"
+  }
+]
