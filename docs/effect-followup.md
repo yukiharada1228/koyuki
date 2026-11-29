@@ -1,5 +1,7 @@
 # Effect統合後の型境界と実行境界の整理
 
+以下は2026-11-28のローカル作業記録。以後のpushと全8 job成功は[2026-11-29のGitHub CI記録](releases/ci-validation-2026-11-29.md)を参照。
+
 2026-11-28。Effectを唯一の実行基盤とする構成を維持し、Workers専用型・公開宣言・実行境界の重複を順に整理した。npm公開・push・本番deployはしない。
 
 ## 1. Koyuki利用側のWorkers専用型を修正

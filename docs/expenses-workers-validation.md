@@ -42,7 +42,7 @@
 - `npm test`：1389件成功、失敗・skipなし。
 - `npm run test:expenses:workers`：上記の実行検査（出力は13群に集約）、実Wrangler CLIでのmigration/seed/dev/HTTP、TS6/7の公開型・宣言生成・宣言consumer検査が成功。
 - `git diff --check`：成功。
-- GitHub CI：設定追加のみ。クラウドD1、実ブラウザ、外部通知サービスへの配送：未実施。
+- GitHub CI：`d489f6b`で全8 job成功。[対象SHAとrun/job URL](releases/ci-validation-2026-11-29.md)。クラウドD1、実ブラウザ、外部通知サービスへの配送：未実施。
 
 前回のログは`artifacts/expenses-workers-validation/`、今回の最終ログは`artifacts/expenses-alpha-validation/`、consumerプロジェクトへのパスは`artifacts/expenses-workers-package-latest.txt`に保存する。過去のEffect移行検証結果は上書きしない。
 
@@ -58,7 +58,7 @@
 - HTTP応答の破棄とD1呼出し完了後の応答消失を別に検査する。後者はテスト専用fixtureであり、クラウドDBの通信障害やリージョン障害を実際に起こしたものではない。
 - 通知はat least once。並行drainで同じeventを複数回受信するケースを観測した。exactly once、順序、lease、dead letter、認証基盤、receipt保持運用は別途必要。
 - 通知は実際の別Worker＋D1へサービスbindingで送る。停止・応答消失はテスト用中継で注入する。scheduled handlerをMiniflareのgetWorker().scheduledで直接実行するが、壁時計のcron待機やクラウド上のcron運用は試していない。実メール等は送らない。
-- npm公開・push・デプロイ、バージョン変更は行わない。GitHub CIはjobを追加しただけで、リモート実行結果はない。
+- npm公開・デプロイ、バージョン変更は行っていない。後続作業でGitHubへpushし、UbuntuのCIを確認した。初回のartifacts不在の失敗と修正結果はCI記録を参照。
 
 参考：[D1の原子性](https://developers.cloudflare.com/d1/worker-api/d1-database/)、[SQL対応](https://developers.cloudflare.com/d1/sql-api/sql-statements/)、[Workers型生成](https://developers.cloudflare.com/workers/languages/typescript/)、[Hono JWT](https://hono.dev/docs/helpers/jwt)。
 
