@@ -25,6 +25,6 @@
 
 共通シナリオは`website/tests/scenarios.mjs`。今回Ego Liteで24検査成功。ログと新しい画像は`artifacts/issues-9-13/browser-1795946869013/`。検査対象は検索結果/なし/Esc、同一ページとキーボードからの検索遷移・見出しフォーカス・フォーカス輪郭、Tabからのskip link、テーマのreload保持、実clipboard書込の完了表示、前後移動、メニュー、TOC、4ページのmobile横幅、404の表示とHTTPステータス。
 
-CIはデスクトップEgo Liteを利用できないためPlaywright Chromium adapterで同じシナリオを実行する。`docs-browser`ジョブでブラウザをインストールし、`npm run test:docs:browser`を実行する。これはVM/bundle検査ではなくChromium実行。現時点ではpushしていないためGitHub上の新ジョブは未実行。ローカルのEgo Lite成功とCI成功を混同しない。CI画像・結果はartifactとして保存する。
+CIはデスクトップEgo Liteを利用できないためPlaywright Chromium adapterで同じシナリオを実行する。`docs-browser`ジョブでブラウザをインストールし、`npm run test:docs:browser`を実行する。これはVM/bundle検査ではなくChromium実行。初回のローカル対応時点では未pushで新ジョブは未実行だった。後続の[PR #14](https://github.com/yukiharada1228/koyuki/pull/14)で新ジョブの結果を確認する。ローカルのEgo Lite成功とCI成功を混同しない。CI画像・結果はartifactとして保存する。
 
 aria-liveを使う失敗表示、実clipboard完了、選択されたページは検査するが、スクリーンリーダーによる読み上げの人間評価や全WCAG適合は未検証。ライセンス・帰属はwebsite/README.mdとページfooterに保持する。
