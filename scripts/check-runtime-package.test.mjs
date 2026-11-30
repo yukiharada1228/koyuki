@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 for (const script of ['check-runtime-package.mjs', 'test-react-server-package.mjs']) test(script + ' preserves its failing isolated consumer',()=>{
   const root=resolve(import.meta.dirname,'..');
+  mkdirSync(join(root,'artifacts'),{recursive:true});
   const fixture=mkdtempSync(join(root,'artifacts/package-retention-'));
   mkdirSync(join(fixture,'scripts/shared'),{recursive:true});
   copyFileSync(join(root,'scripts/shared/repository-command.mjs'),join(fixture,'scripts/shared/repository-command.mjs'));

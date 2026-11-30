@@ -39,6 +39,7 @@ test('single-quoted SVG IDs are accepted', () => {
 
 test('broken SVG preflight preserves the previous generated site', () => {
   const root=resolve(import.meta.dirname,'../..');
+  mkdirSync(join(root,'artifacts'),{recursive:true});
   const fixture=mkdtempSync(join(root,'artifacts/document-link-config-'));
   cpSync(join(root,'website'),join(fixture,'website'),{recursive:true});
   mkdirSync(join(fixture,'examples'),{recursive:true});

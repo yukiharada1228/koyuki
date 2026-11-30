@@ -14,6 +14,7 @@ test('playground exports the implemented preview surface with exact SDK declarat
   assert.equal(code('/node_modules/koyuki/index.d.ts'),"export { workflow } from './workflow.js';\nexport { ok, err } from './result.js';\n");
 });
 test('exported playground preserves strict inference and runtime without a published SDK',()=>{
+  mkdirSync(join(root,'artifacts'),{recursive:true});
   const project=mkdtempSync(join(root,'artifacts/playground-type-test-'));
   for(const [path,value]of Object.entries(files)){
     const target=resolve(project,'.'+path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,typeof value==='string'?value:value.code);

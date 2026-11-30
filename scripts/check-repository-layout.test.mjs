@@ -17,6 +17,7 @@ for(const [name,index,nested,expected] of [
   ['forbidden-dependency',"export * from './nested/rule.js';","import 'unapproved-package';",'Unexpected runtime dependency'],
   ['escape',"export * from '../../../outside.js';",'export {};','Runtime escapes package'],
 ]) test('package inventory includes nested sources: '+name,()=>{
+  mkdirSync(join(root,'artifacts'),{recursive:true});
   const fixture=mkdtempSync(join(root,'artifacts/package-layout-'));
   for(const directory of ['scripts','packages/koyuki/src/nested','tests'])mkdirSync(join(fixture,directory),{recursive:true});
   copyFileSync(join(root,'scripts/check-repository-layout.mjs'),join(fixture,'scripts/check-repository-layout.mjs'));
