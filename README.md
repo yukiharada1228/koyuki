@@ -1,246 +1,113 @@
 # Koyuki
 
-独立したTypeScriptの業務関数を、ReactらしいContext・Hooks・JSXで組み立てる業務フレームワーク。状態・検証・遷移は業務側で定義し、型付きの接続・失敗停止・実行記録・イベント配送をEffectへ任せます。
+本物のReactで業務サービスを組み立てる、TypeScriptの業務フレームワークです。
+Reactがコンポーネント・Context・Hooks・再レンダーを担当し、Koyukiが画面の代わりに業務操作の受付を登録・更新・解除します。検証・状態遷移・取得・保存・再送は、独立した業務関数とEffectの実行基盤へ接続します。
 
-## 公開済みalpha.9：部品化とドキュメント
+**この開発版は未公開です。** HooksとJSXはReactから利用し、Koyukiがサーバー上の操作を公開します。
 
-JSXの部品化と操作登録の型を改善し、Reference・段階的Learn教材・ブラウザ回帰検査を追加しました。[変更・検証範囲](docs/releases/0.1.0-alpha.9.md)を参照してください。npmのalphaタグはalpha.9です。latestはalpha.0を維持しています。
+## 最初のサービスを動かす
 
-## 公開済みalpha.8：カスタムHooksと自動JSX
+保存しない最小例から始める場合は、[Quick Start](website/content/learn/index.md)で掲載コードそのものを実行できます。以下はSQLiteへの保存・再送まで含む予約サービスです。
 
-`koyuki@0.1.0-alpha.8`は以前の公開版です。`latest`はalpha.0のままです。
-
-業務関数・Hooks・JSXのAPIを`koyuki`へ統一し、`koyuki/experimental`を削除しました。`useResources`で取得グラフをカスタムHookへまとめ、保存・再送を同じHookで組み立てられます。`jsxImportSource: "koyuki"`による自動JSX変換にも対応します。[変更一覧](docs/releases/0.1.0-alpha.8.md)、[移行手順](docs/migration-alpha.8.md)、[設計・保証範囲](docs/react-authoring-ergonomics.md)を参照してください。
-
-部署別のprops／Providerを使う[二段階の経費承認](docs/expense-dual-approval-study.md)も追加しています。10万円以上の上長→経理承認、申請時のルート保存、再送と競合を検証する例です。**経費サンプルの既存DBへの自動移行は提供していません。**
-
-公開版を別プロジェクトで試す手順：
+Node.js 26以上で、リポジトリのルートから実行します。
 
 ```sh
-# alpha.9に対応する現在のリポジトリで
 npm ci
-npm run prepare:authoring:quickstart:registry -- ../my-bookings-alpha9
-cd ../my-bookings-alpha9
+npm run prepare:react:bookings -- ../my-react-bookings
+cd ../my-react-bookings
 npm install
 npm run check
-npm start
-```
-
-この手順はnpmからalpha.9を取得し、公開importだけで使います。ローカル変更を試す場合は`prepare:authoring:quickstart`で開発tarballを使ってください。[最初の業務操作を作る](examples/authoring-quickstart/README.md)から、Operation → JSXの実行スコープ → Guard → trace → 再送へ進めます。
-
-[Hono＋Workers＋D1の経費精算](examples/expenses-workers/README.md)は、`npm run test:expenses:workers`で公開importだけの別プロジェクトを作り、ローカルworkerdとD1 bindingで検証できます。このコマンドは作業ツリーをpackします。
-
-## alpha.7以前からの変更
-
-alpha.7でEffect 4.1.7を唯一の実行基盤にしました。`effectEngine()`や実行器選択は不要です。[構成と初回移行](docs/effect-unification.md)、[Workers専用型と公開API](docs/effect-followup.md)、[alpha.7の公開記録](docs/releases/0.1.0-alpha.7.md)。旧alpha.7のサンプルは`3a49b64`時点のコードを参照してください。
-
-## 旧公開版alpha.6のQuick Start
-
-**[最初の業務操作を作る](examples/authoring-quickstart/README.md)** を推奨の入口とします。普通の業務関数から始め、Operation → JSXの実行スコープ → Guard → trace → 再送へ進みます。
-
-```sh
-# リポジトリのv0.1.0-alpha.6チェックアウトで
-npm ci
-npm run prepare:authoring:quickstart:registry -- ../my-bookings
-cd ../my-bookings
-npm install
-npm run check
-npm start
-```
-
-既存ディレクトリは上書きしません。`koyuki@0.1.0-alpha.6`をnpmから取得して使用します。**alpha.5以前には`koyuki/experimental`は含まれません。** ローカルの未公開変更を試す場合は`prepare:authoring:quickstart`で開発版tarballを作れます。公開内容は[alpha.6のリリースノート](docs/releases/0.1.0-alpha.6.md)を参照してください。
-
-業務ツリーは`createApplicationTemplate`、操作者は実行ごとの`scope`とProviderで構成します。構成時に業務I/Oは始まらず、`execute` / `executeDetailed`で実行します。React自体は不要で、再描画・useState・useEffectは提供しません。APIは実験段階です。
-
-| 試したいこと | ガイド |
-| --- | --- |
-| 普通の関数から段階的に理解する | [学習ガイド](docs/learning-path.md) |
-| 実行ごとのActor・配下の認可 | [実行スコープとGuard](docs/execution-scopes.md) |
-| Resource・イベント・Query・viewをつなぐ | [宣言的な接続](docs/declarative-connections.md) |
-| 複数段階の経費承認・予算・再送 | [予算付き経費精算と比較](docs/expense-budget-study.md) |
-| ID・接続の型安全性と安定名 | [保証の範囲](docs/identifier-safety.md) |
-| 部品・propsで別業務へ再利用する | [予約業務の合成](examples/booking-composition/README.md) |
-
-複数の業務で実行契約を統一したい場合に向きます。単純なCRUDでは普通の関数だけで十分な場合があります。業務仕様・認証・DBの原子性を自動で決定するものではありません。通常TypeScriptより常にコードが少なくなる保証や、大規模チームでの生産性の実証もありません。
-
-開発版コアはWeb標準APIとEffectの実行基盤を利用します。Effectはproduction dependencyです。公開型のために`@standard-schema/spec`へ依存し、検証ライブラリは利用者が選択します。[スキーマ連携と依存方針](docs/library-adoption.md)を参照してください。[ランタイムの契約](docs/runtime.md)と[互換性の検証範囲](examples/portability/README.md)を参照してください。Quick StartはNode.js 22以上、SQLiteの統合例はNode.js 26で検証します。サンプルのSQLiteアダプターにはNode固有APIを使用します。
-
-## 公開alpha.5と既存の入口
-
-```sh
-npm install koyuki@0.1.0-alpha.5
-```
-
-公開版を使う場合は[公開版チュートリアル](docs/getting-started.md)へ進んでください。JSXなしの開発版には[businessによる入口](docs/development-start.md)もあります。これらは代替・既存APIの説明であり、上記の開発版Quick Startの手順ではありません。
-
-[三業務を組み立てる試用](examples/authoring/README.md)、[APIの説明と比較](docs/authoring-declaration-api.md)、[チーム開発での評価範囲](docs/team-development-study.md)も参照できます。
-
-### 最初の状態遷移（既存API）
-
-```ts
-import { ok, err, step, transition, type Result } from 'koyuki';
-
-const approve = transition({
-  validate: step('validate', (amount: number): Result<number, 'InvalidAmount'> =>
-    amount > 0 ? ok(amount) : err('InvalidAmount')),
-  require: [] as const,
-  evolve: step('approve', (amount: number) =>
-    ok({ kind: 'approved' as const, amount })),
-});
-
-approve.run(100); // { ok: true, value: { kind: 'approved', amount: 100 } }
-approve.run(-1);  // { ok: false, error: 'InvalidAmount' }
-```
-
-`validate` が成功した値を `require`、`evolve` に渡します。
-失敗すると後続の処理を実行せず、型付きのエラーを返します。
-この例は接続の最小例です。実際の業務では直和型で状態を表し、権限や不変条件を検証します。
-
-## 取得・保存・アプリケーションの実行
-
-経費承認の宣言は次の形です。下記の関数とrepositoryは利用者が実装します。
-[実行できる経費精算サンプル](examples/expenses/README.md)に全コードがあります。
-
-```ts
-import { defineTarget, step } from 'koyuki';
-
-const approved = {
-  validate: step('authorize-approval', validateApproval),
-  require: [] as const,
-  evolve: step('approve', approve),
-};
-
-const approval = defineTarget({
-  operation: 'expense.approve.v1',
-  load: input => repository.load(input, authenticatedActor),
-  save: change => repository.save(change),
-}).on(approved);
-
-await approval.run({ id: 'expense-1', expectedVersion: 2 });
-```
-
-| 利用者が書くもの | Koyukiが実行するもの |
-| --- | --- |
-| 状態の型・検証・純粋な遷移関数 | 型の合う処理を接続し、Resultの失敗を伝播 |
-| データの取得・保存アダプター | load → validate → require → evolve → save |
-| 操作と成功時の業務データ更新 | `defineApplication` による ready / running / failed / crashed の管理 |
-| 内部状態から返したい情報 | `view` の再計算、購読通知 |
-
-HTTPはHonoなどに任せられます。ReactやJSXは必須ではありません。
-認証済みの利用者の注入、権限ルール、DBトランザクション、更新競合の防止は利用者が設計します。
-自動トランザクション・永続的なリトライ・監査ログは現時点では提供しません。
-
-## 経費精算サンプルを試す
-
-```sh
-git clone https://github.com/yukiharada1228/koyuki.git
-cd koyuki/examples/expenses
-npm ci
-npm run check
 npm test
 npm start
 ```
 
-サンプルはソース内部の相対importではなく、npmの `koyuki` を使用します。
-申請 → 上長承認 → 経理承認と、別申請の却下を確認できます。
+生成先は上書きしません。開発版のtarballを独立プロジェクトへインストールし、Reactの二重ロードを避けます。初回の取消、再送、SQLiteの保存とreceipt、outboxを確認できます。
 
-## 在庫引当で実行境界を検証する
+画面から試す場合は、生成したプロジェクトで`npm run demo`を実行し、http://127.0.0.1:4178 を開きます。予約の作成・検索・キャンセルと、実行ログ・再送を確認できるReactアプリです。
 
-[在庫引当サンプル](examples/inventory/README.md)では、引当・確定・キャンセルを
-SQLiteで保存競合・成功済み要求の再送・rollbackを検証します。
-開発版alpha.2の新しい再送境界を使うため、まずルートでビルドしてください。
+[予約取消のQuick Start](examples/react-server-bookings/README.md)には、認証adapterを注入するHTTPサーバーと、並行要求・rollback・commit後の応答喪失・再起動・通知失敗の検証もあります。
 
-```sh
-npm ci
-npm run build
-cd examples/inventory
-npm ci
-npm run check
-npm test
-npm start
+[経費の申請・承認・取り下げ](examples/react-server-expenses/README.md)では、純粋な業務関数を同じReact部品・カスタムHookで組み立てます。ValibotでIDを検証し、メモリ/ローカルD1のadapterで再送・競合・通知を試す教材です。本番運用の保証とは区別しています。
+
+`npm run test:workers`で公開importのWorkers専用型とローカルworkerdを検証します。Node互換を両方無効にする設定が必要です。[Workersの設定・検証範囲と制約](website/content/reference/workers.md)で、Node互換v2を残す場合の制約も説明しています。
+
+## Reactが業務操作を構成する
+
+```tsx
+import { workflow, ok, err } from 'koyuki/core';
+import { createServerRoot, defineServerOperation } from 'koyuki/react-server';
+
+// ReactやDBなしでも呼べる、純粋な業務ルール。
+const submit = workflow('validate-amount', (input: { amount: number; actor: string }) =>
+  Number.isSafeInteger(input.amount) && input.amount > 0
+    ? ok(input)
+    : err('InvalidAmount' as const),
+).then('submit', input => ok({ ...input, kind: 'submitted' as const }));
+type Input = Omit<Parameters<typeof submit.run>[0], 'actor'>;
+const submission = defineServerOperation<Input, ReturnType<typeof submit.run>>('expense.submit.v1');
+
+function ExpenseService({ actor }: { actor: string }) {
+  return <submission.Component onExecute={input => submit.run({ ...input, actor })} />;
+}
+
+export async function submitForActor(actor: string, amount: number) {
+  const app = createServerRoot();
+  try {
+    await app.renderAsync(<ExpenseService actor={actor} />);
+    return await app.execute(submission, { amount });
+  } finally {
+    await app.unmountAsync();
+  }
+}
+
+console.log(await submitForActor('employee-1', 1200));
 ```
 
-初回検証で手書きになった再送処理は、開発版の `withReplay` へ取り込みました。
-`replayOperation` は過去の再送応答でViewを巻き戻さないための接続です。
-[契約と使い方](docs/replay.md)、[適用結果と残る課題](REPLAY-RESULTS.md)を参照してください。
-これらのAPIはalpha.2で追加しています。基本の経費サンプルは比較用にalpha.1を固定しています。
+正の整数なら申請済みの値、負数ならInvalidAmountを返します。操作名は一度だけ宣言し、JSXとexecuteで同じオブジェクトを共有します。これは入力済みの業務データを計算する例で、認証・保存・再送は行いません。actorは実際のアプリケーションでは認証境界で取得し、利用者の入力をそのまま信用しません。
 
-## フレームワークを開発する
+Context・カスタムHookへ広げる書き方は[Reactの教材](website/content/learn/react.md)、保存・再送を伴う構成は[経費の実装](examples/react-server-expenses/README.md)で確認できます。
 
-リポジトリのルートで実行します。全テストには `node:sqlite` が必要です。
-Node.js 26.12.0で検証しています。
+`setState`の更新、keyによる同一性、Context、Effectのsetup/cleanup、StrictMode、SuspenseはReact本体へ委譲します。React stateはプロセス内の状態であり、業務の永続状態や並行更新の整合性はRepositoryとDBが所有します。executeのawaitはハンドラーのReact state更新のcommit完了までは待ちません。
 
-```sh
-npm ci
-npm run check
-npm test
-npm run build
-```
+JSXは`jsx: "react-jsx"`、`jsxImportSource: "react"`です。renderは操作を登録し、executeが現在commit済みのハンドラーを呼びます。レンダー中に承認・保存を実行しません。通常のHTML SSRやReact Server Componentsとは異なる、画面のないライブrootです。
 
-利用者向けガイドは `npm run docs:dev` で起動できます。既存のデモは [RUN-APP.txt](RUN-APP.txt)、
-APIの検討記録は [PUBLIC-API.txt](PUBLIC-API.txt) を参照してください。
-将来機能は [Issues](https://github.com/yukiharada1228/koyuki/issues) で管理しています。
+executeは上のように宣言オブジェクトを受け取ります。外部名を扱う低水準のexecuteByNameはunknown入力・結果の検証が必要な別の入口で、通常の業務コードでは使いません。HTTPからは、許可した宣言を選んで検証済み入力を渡す[予約サーバー](examples/react-server-bookings/http.ts)の構成を参考にできます。
 
-## License
+[実行モデルと寿命](docs/react-server-renderer.md)
 
-[MIT](LICENSE) © 2026 yukiharada1228
+## 業務の核と実行
 
-開発版の業務例：[差し戻し・修正・再申請](docs/expense-correction.md)。
-`npm run demo:expenses:correction` で、既存runtimeを使った複数周回と再送時のView維持を確認できます。
+状態のUnion、純粋な検証・遷移関数、Result、WorkflowはReactから独立しています。`koyuki`の`workflow`・`defineAction`・`process`・`withReplay`等をReactのハンドラーから使えます。Effectが失敗停止と実行記録を担当し、DB adapterがCAS・状態とreceiptとoutboxの原子保存を担当します。
 
-[休暇申請サンプル](examples/leave/README.md)は、公開済みalpha.2だけで作った別業務の例です。
-申請時の残日数の仮確保・承認・取り下げ、SQLiteの競合と再送を検証しています。
-
-alpha.3では[再送を含む実行記録](docs/replay-trace.md)を追加しています。
-
-alpha.3では[defineUseCaseによる接続の集約](docs/use-case.md)も利用できます。既存APIは引き続き使用できます。
-
-
-## alpha.5：複数操作の接続を一度宣言する
-
-`defineUseCaseGroup`で共通の保存・要求情報・再送境界を定義し、
-操作ごとのloadと純粋なtransitionを`.on`で接続できる。
-`operations(commands, reduce)`／`replayOperations(commands, reduce)`は、
-通常／再送の操作名を再列挙せずApplicationへ登録する。
-予期しない操作例外は業務失敗と区別した`crashed`状態で扱い、自動再試行しない。
-
-[全体例と責任範囲](docs/use-case-group.md)、[講演との対応と達成条件](docs/framework-goal.md)。
-既存APIは引き続き利用できる。Applicationの変更は[alpha.5移行ガイド](docs/migration-alpha.5.md)を参照。
-
-
-[休暇申請のHTTP API](examples/leave-http/README.md)では、alpha.5の新APIをHonoへ接続しています。
-認証→入力検証→業務操作→SQLite保存・再送→HTTP応答を、実TCPとサーバー再起動まで検証します。
-`npm run test:leave:http:package`で、配布パッケージだけを使う独立consumerとして再現できます。
-[開発体験の評価](examples/leave-http/FINDINGS.md)も記録しています。
-
-
-## 開発中：通常の関数をそのまま遷移へ
+インポートは責務で分けます。
 
 ```ts
-const approved = defineTransition({
-  validate: validateApproval,
-  evolve: approve,
-});
+import { ok, err, workflow } from 'koyuki/core'; // Domain
+import { defineAction, process, withReplay } from 'koyuki'; // Application
+import { createServerRoot } from 'koyuki/react-server'; // Reactによる構成
 ```
 
-空のrequireや各関数のstep包装を必須にせず、必要な前提条件だけを追加する。
-withInputは計算結果と元の入力を保持し、業務内のResultの受け渡しも共通化する。
-[設計・例・型推論の範囲](docs/declarative-transitions.md)。
-**この追加APIは未公開。npmのalpha.5には含まれない。**
+`koyuki/core`と`koyuki`はReactランタイムを読み込みません。Reactの操作APIは`koyuki/react-server`から利用します。サンプルでは`ports.ts`が保存・再送の契約を定め、`cancellation.ts`がユースケースを構築し、`repository.ts`がSQLiteで実装します。`app.tsx`はProvider・Hooksと操作の登録を担当します。ユースケースはReact rootなしでも実行できます。
 
-[業務宣言からApplicationまで](docs/application-development.md)に、状態・検証・遷移から
-dispatch・保存・View更新までの手順と、利用者に残るadapterの責務をまとめています。
+`.through()`は同期Workflowの合成、`.effect()`はPromise<Result>を返す関数や詳細実行を持つ宣言の接続です。同期Workflowを直接つなぐ場合はthroughを使います。関数の副作用の有無まで型で保証するAPIではありません。
 
-[開発版の継続検査](docs/ci.md)、[3講演の要件別判定](docs/lecture-acceptance.md)と[詳細な対応・未確認事項](docs/lecture-coverage.md)を公開しています。
-開発版には[例外・Promise境界](docs/result-boundaries.md)と、
-[メール・人の確認を挟む永続イベントの実例](docs/registration-events.md)を追加しています。
-実例は別OSプロセス・rollback・再配送・workerの競合まで検証し、全内容の完全実現とは区別しています。
-[途中のI/Oを接続するprocess](docs/process.md)は開発版で直接runでき、最終の業務遷移がない処理にも利用できます。
-[可変長の明細検証](docs/collection-validation.md)では、collectEachで位置付きのエラー収集と後続の停止を宣言します。
-[固定tupleのcombine](docs/combine.md)は、評価済みの検証結果を位置どおりにまとめ、最初の失敗を変更せず返します。
+ReactのEffectが再実行されても、業務操作を重複実行しないよう操作の開始はハンドラーへ置きます。永続再送や通知の重複排除はReact stateで代用しません。
 
-[GraphQLの統合例](examples/leave-http/GRAPHQL.md)では、RESTと同じ業務宣言・保存先を使い、
-クエリ・mutation・型付き失敗・再送とトランザクション境界を検証しています。
+## 開発と検証
 
-[Prismaの統合例](examples/prisma-stock/README.md)では、外側のtransaction contextへ業務宣言を束縛し、
-失敗Resultのrollback、複数在庫と履歴の原子保存、commit失敗時の後処理を検証しています。
+```sh
+npm run check
+npm test
+npm run test:react:server
+npm run test:react:bookings
+npm run test:react:quick-start
+npm run check:package
+npm run docs:check
+npm run test:docs:examples
+```
+
+本体は[packages/koyuki](packages/koyuki/README.md)、試験と検証用fixtureは`tests/`、独立アプリは`examples/`、利用者向けサイトは[website](website/README.md)です。`npm run docs:dev`で教材とReferenceを開けます。[開発手順](CONTRIBUTING.md)
+
+react-reconcilerは不安定なAPIのため、対応版を固定して検証します。DOM固有のAPI、永続的なReact state、自動DB移行、外部通知のexactly-onceは提供しません。
+
+MIT License。ドキュメントの構成・学習導線はreact.devを参考にしています。React公式との提携を意味しません。

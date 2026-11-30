@@ -1,0 +1,26 @@
+[
+  {
+    "file": "/images/preview-gradient-light.png",
+    "upstream": "https://github.com/reactjs/react.dev/blob/15653c0f9b95d6c4845e614e5bcc94c7ee2128f6/public/images/meta-gradient.png",
+    "sha256": "19576844b19b7d7c550b4e85bd1ac90e03e664041939b39051fc925c499a53f5",
+    "bytes": 2530,
+    "dimensions": [
+      90,
+      160
+    ],
+    "license": "CC-BY-4.0 (react.dev repository content)",
+    "modified": false
+  },
+  {
+    "file": "/images/preview-gradient-dark.png",
+    "upstream": "https://github.com/reactjs/react.dev/blob/15653c0f9b95d6c4845e614e5bcc94c7ee2128f6/public/images/meta-gradient-dark.png",
+    "sha256": "cb156e89c95317463bc768758cc474a09151856bade4821bcc23b3cccdecdea0",
+    "bytes": 2477,
+    "dimensions": [
+      90,
+      160
+    ],
+    "license": "CC-BY-4.0 (react.dev repository content)",
+    "modified": false
+  }
+]

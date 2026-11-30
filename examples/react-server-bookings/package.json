@@ -1,0 +1,28 @@
+{
+  "name": "koyuki-react-server-bookings",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "tsx --test bookings.test.tsx demo.test.ts",
+    "start": "tsx main.tsx",
+    "demo": "tsx demo-server.tsx"
+  },
+  "dependencies": {
+    "koyuki": "file:./koyuki-development.tgz",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

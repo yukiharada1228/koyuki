@@ -1,21 +1,25 @@
-# Schema・構成図・テスト
+# 検証・Schema・テスト
 
-## schemaParser
+入力の形、宣言した接続、業務の振る舞いは、それぞれ異なる検査です。何を確認したいかによって道具を選びます。
 
-`schemaParser(schema)`はStandard Schema対応の入力検証をResultへ接続します。戻り値とSchemaValidationErrorは下記宣言を参照。外部入力からブランド型へ変換する入口に使えます。IDの意味や業務の認可をSDKが決めるものではありません。
+## APIを選ぶ
 
-## describeFlow・flowMermaid
+| 目的 | API・説明 | 検査の範囲 |
+| --- | --- | --- |
+| unknownの外部入力を検証する | [schemaParser](/reference/tooling/schemaParser) | Standard Schemaの出力型・issues。認証や業務権限は別の境界 |
+| 宣言した接続を見る | [describeFlow・flowMermaid](/reference/tooling/describeFlow) | 構成図。業務ルールの実行や正しさの証明ではない |
+| 状態とイベント列を参照モデルと比較する | [モデルによる試験](/reference/tooling/model-testing) | 定義した有限モデル、探索上限、seed付き試行と反例 |
 
-`describeFlow(target, trace?)`は宣言済みの処理からFlowGraphを作り、`flowMermaid`はそのMermaid表現を返します。FlowNode・FlowEdgeは構成と選択の情報です。任意のTypeScript関数の内部を解析して完全な業務図を推測しません。traceなしの構造と、実際に選ばれた経路を分けます。
+## Schema
 
-## koyuki/testing
+利用アプリが選んだschemaを[schemaParser](/reference/tooling/schemaParser)へ渡します。結果は同期schemaでもPromiseなので、取得境界でawaitします。形の検証と、操作者の認証・業務状態の認可を分けます。
 
-`exploreModel(definition)`は独立に与えた有限モデルのinitial・key・events・step・check・invariantとlimitsで探索します。戻りはpassed/limited/counterexample/defectです。limitedは全件検証成功ではありません。`check`には実装と期待値を比較する独立の判定を与えます。業務実装自身から期待値を作って正しさを証明しないでください。
+## 構成図
 
-`sampleModel`・`sampleModelAsync`はseed等を固定した列生成による試用です。SequenceModel/AsyncSequenceModel/SequenceSamplingは生成・実行の入力型です。有限探索もサンプリングも任意業務の形式証明ではありません。このサブパスはテスト用途で、通常の業務bundleへ入れる必要はありません。
+[describeFlowとflowMermaid](/reference/tooling/describeFlow)は宣言から図を作り、業務I/Oを呼びません。任意の関数内部の意味は推測せず、同名traceの対応が曖昧な場合も一つの経路と断定しません。
 
-## 完成例と正確な宣言
+## モデルによる試験
 
-`npm run test:model-template`・`npm run test:declarations`・`npm run test:schema:package`が対応する例と拒否ケースを検証します。以下は生成宣言の参照用抜粋です。
+[exploreModelとsampleModel](/reference/tooling/model-testing)へ、テスト作成者が参照モデルを渡します。探索上限に達したlimitedと、サンプリングのsampledを、すべての業務仕様に対する成功と読み替えません。
 
-<!-- api:signatures -->
+型検査、純粋関数の単体試験、Reactの部品試験、実DBの保存/再送試験は役割が異なります。[経費教材](/learn/expense-workflow)と[保存・再送](/learn/persistence)も確認してください。

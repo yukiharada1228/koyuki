@@ -1,13 +1,9 @@
-# 全公開exportの対応表
+# 公開API一覧
 
-package.jsonのexportsと生成されたdistの宣言をたどった表です。名前の追加・削除・型の変更でCIを失敗させ、説明先を確認します。型やJSX compiler用入口も意図的に含めます。各リンク先に責務・失敗・制約と正確な宣言の抜粋があります。抜粋は単体で実行するコードではありません。
+現在のpackage.jsonと生成された型宣言から取得します。全APIが実行の対象または説明先へ接続されていることを検査します。
 
-## 作業ツリーと公開alpha.8
+## 公開入口
 
-このサイトは未公開の作業ツリーを説明します。基本的なWorkflow・Hooks・JSX・再送は公開alpha.8にもあります。条件付きchildrenの拡張、異なる型のOperationを直接mapで登録できる改善などは未公開です。公開版では通常のentryコンポーネントadapterを使う経費教材を参照してください。型宣言が同じでも内部の全動作の一致を証明するものではありません。
-
-<!-- api:versions -->
-
-## 公開入口と説明先
+`koyuki/core`はWorkflowとResult、`koyuki`は取得・保存を含む業務実行、`koyuki/react-server`はReact rootと操作の登録、`koyuki/testing`は試験支援です。JSXの変換先は`react`です。
 
 <!-- api:catalog -->

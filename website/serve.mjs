@@ -29,12 +29,33 @@ createServer((request, response) => {
       ".html": "text/html; charset=utf-8",
       ".js": "text/javascript; charset=utf-8",
       ".css": "text/css; charset=utf-8",
+      ".svg": "image/svg+xml",
+      ".png": "image/png",
+      ".woff2": "font/woff2",
+      ".md": "text/plain; charset=utf-8",
+      ".ts": "text/plain; charset=utf-8",
+      ".tsx": "text/plain; charset=utf-8",
+      ".sql": "text/plain; charset=utf-8",
+      ".json": "application/json; charset=utf-8",
     }[extname(file)] || "application/octet-stream";
+  let body;
+  try {
+    body = readFileSync(file);
+  } catch (error) {
+    // A docs build preserves the previous tree before emitting the next one.
+    if (error.code !== "ENOENT") throw error;
+    response.writeHead(503, {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Retry-After": "1",
+    });
+    response.end("Documentation is being rebuilt. Please retry shortly.");
+    return;
+  }
   response.writeHead(found ? 200 : 404, {
     "Content-Type": type,
     "X-Content-Type-Options": "nosniff",
   });
-  response.end(readFileSync(file));
+  response.end(body);
 }).listen(port, "127.0.0.1", () =>
   console.log(`Koyuki docs: http://127.0.0.1:${port}`),
 );

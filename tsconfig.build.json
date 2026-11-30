@@ -3,20 +3,21 @@
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
-    "rootDir": "src/framework",
+    "rootDir": "packages/koyuki/src",
     "outDir": "dist",
     "types": [],
     "lib": [
       "ES2022",
       "DOM"
     ],
-    "stripInternal": true
+    "stripInternal": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "include": [
-    "src/framework/index.ts",
-    "src/framework/testing.ts",
-    "src/framework/authoring.ts",
-    "src/framework/jsx-runtime.ts",
-    "src/framework/jsx-dev-runtime.ts"
+    "packages/koyuki/src/index.ts",
+    "packages/koyuki/src/testing.ts",
+    "packages/koyuki/src/react-server.ts",
+    "packages/koyuki/src/core.ts"
   ]
 }

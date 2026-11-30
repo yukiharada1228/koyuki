@@ -18,16 +18,16 @@
     "file": "learn/domain.md"
   },
   {
-    "path": "/learn/components",
-    "title": "JSXと業務の部品化",
+    "path": "/learn/react",
+    "title": "部品・Context・Hooks",
     "section": "Learn",
-    "file": "learn/components.md"
+    "file": "learn/react.md"
   },
   {
-    "path": "/learn/context",
-    "title": "ContextとカスタムHooks",
+    "path": "/learn/expense-workflow",
+    "title": "申請・承認・取り下げ",
     "section": "Learn",
-    "file": "learn/context.md"
+    "file": "learn/expense-workflow.md"
   },
   {
     "path": "/learn/persistence",
@@ -36,117 +36,229 @@
     "file": "learn/persistence.md"
   },
   {
-    "path": "/learn/expenses/state",
-    "title": "1. 状態と純粋関数",
-    "section": "Learn",
-    "file": "learn/expenses-state.md"
-  },
-  {
-    "path": "/learn/expenses/workflow",
-    "title": "2. 業務ルールを合成する",
-    "section": "Learn",
-    "file": "learn/expenses-workflow.md"
-  },
-  {
-    "path": "/learn/expenses/operation",
-    "title": "3. 取得・計算・保存を組み立てる",
-    "section": "Learn",
-    "file": "learn/expenses-operation.md"
-  },
-  {
-    "path": "/learn/expenses/scope",
-    "title": "4. JSX・Context・Hooksの範囲",
-    "section": "Learn",
-    "file": "learn/expenses-scope.md"
-  },
-  {
-    "path": "/learn/expenses/save",
-    "title": "5. CASで競合を防ぐ",
-    "section": "Learn",
-    "file": "learn/expenses-save.md"
-  },
-  {
-    "path": "/learn/expenses/delivery",
-    "title": "6. receipt・outboxで障害へ備える",
-    "section": "Learn",
-    "file": "learn/expenses-delivery.md"
-  },
-  {
-    "path": "/learn/expenses/withdraw",
-    "title": "7. 取り下げを追加する",
-    "section": "Learn",
-    "file": "learn/expenses-withdraw.md"
-  },
-  {
     "path": "/reference",
     "title": "API Reference",
     "section": "Reference",
     "file": "reference/index.md"
   },
   {
+    "path": "/reference/react-server",
+    "title": "Reactの構成と操作",
+    "section": "Reference",
+    "file": "reference/react-server.md",
+    "navigationGroup": "runtime"
+  },
+  {
+    "path": "/reference/react-server/createServerRoot",
+    "title": "createServerRoot",
+    "section": "Reference",
+    "file": "reference/create-server-root.md",
+    "navigationGroup": "runtime",
+    "parentPath": "/reference/react-server"
+  },
+  {
+    "path": "/reference/react-server/defineServerOperation",
+    "title": "defineServerOperation",
+    "section": "Reference",
+    "file": "reference/define-server-operation.md",
+    "navigationGroup": "runtime",
+    "parentPath": "/reference/react-server"
+  },
+  {
+    "path": "/reference/react-server/ServerOperation",
+    "title": "ServerOperation",
+    "section": "Reference",
+    "file": "reference/server-operation.md",
+    "navigationGroup": "runtime",
+    "parentPath": "/reference/react-server"
+  },
+  {
     "path": "/reference/workflow",
-    "title": "workflow / Result",
+    "title": "Workflow",
     "section": "Reference",
-    "file": "reference/workflow.md"
+    "file": "reference/workflow.md",
+    "navigationGroup": "core"
   },
   {
-    "path": "/reference/composition",
-    "title": "Context / Hooks / JSX",
+    "path": "/reference/result",
+    "title": "Result・ok・err",
     "section": "Reference",
-    "file": "reference/composition.md"
+    "file": "reference/result.md",
+    "navigationGroup": "core"
   },
   {
-    "path": "/reference/operation",
-    "title": "Resource / Operation / Application",
+    "path": "/reference/result/fromThrowable",
+    "title": "fromThrowable",
     "section": "Reference",
-    "file": "reference/operation.md"
+    "file": "reference/from-throwable.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/result"
+  },
+  {
+    "path": "/reference/result/fromPromise",
+    "title": "fromPromise",
+    "section": "Reference",
+    "file": "reference/from-promise.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/result"
+  },
+  {
+    "path": "/reference/validation",
+    "title": "検証と明細の集約",
+    "section": "Reference",
+    "file": "reference/validation.md",
+    "navigationGroup": "core"
   },
   {
     "path": "/reference/pipelines",
-    "title": "Action・Process・業務モデル",
+    "title": "業務処理の実行",
     "section": "Reference",
-    "file": "reference/pipelines.md"
+    "file": "reference/pipelines.md",
+    "navigationGroup": "core"
   },
   {
-    "path": "/reference/state",
-    "title": "Program・Applicationの状態管理",
+    "path": "/reference/pipelines/bindMutation",
+    "title": "bindMutation",
     "section": "Reference",
-    "file": "reference/state.md"
+    "file": "reference/bind-mutation.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/pipelines"
   },
   {
-    "path": "/reference/views",
-    "title": "Query・View",
+    "path": "/reference/pipelines/defineAction",
+    "title": "defineAction",
     "section": "Reference",
-    "file": "reference/views.md"
+    "file": "reference/define-action.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/pipelines"
+  },
+  {
+    "path": "/reference/pipelines/process",
+    "title": "process",
+    "section": "Reference",
+    "file": "reference/process.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/pipelines"
+  },
+  {
+    "path": "/reference/pipelines/declarations",
+    "title": "共通の業務宣言",
+    "section": "Reference",
+    "file": "reference/business-declarations.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/pipelines"
+  },
+  {
+    "path": "/reference/pipelines/collectEffects",
+    "title": "collectEffects",
+    "section": "Reference",
+    "file": "reference/collect-effects.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/pipelines"
   },
   {
     "path": "/reference/contracts",
-    "title": "失敗・保存・再送・中断の契約",
+    "title": "保存・再送・失敗の契約",
     "section": "Reference",
-    "file": "reference/contracts.md"
+    "file": "reference/contracts.md",
+    "navigationGroup": "core"
+  },
+  {
+    "path": "/reference/contracts/withReplay",
+    "title": "withReplay",
+    "section": "Reference",
+    "file": "reference/with-replay.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/contracts"
+  },
+  {
+    "path": "/reference/contracts/transactions",
+    "title": "Transaction境界",
+    "section": "Reference",
+    "file": "reference/transactions.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/contracts"
+  },
+  {
+    "path": "/reference/contracts/auditRecord",
+    "title": "auditRecord",
+    "section": "Reference",
+    "file": "reference/audit-record.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/contracts"
+  },
+  {
+    "path": "/reference/contracts/retryEffect",
+    "title": "retryEffect",
+    "section": "Reference",
+    "file": "reference/retry-effect.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/contracts"
+  },
+  {
+    "path": "/reference/contracts/observation",
+    "title": "traceとcapture",
+    "section": "Reference",
+    "file": "reference/observation.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/contracts"
   },
   {
     "path": "/reference/tooling",
-    "title": "Schema・構成図・テスト",
+    "title": "検証・Schema・テスト",
     "section": "Reference",
-    "file": "reference/tooling.md"
+    "file": "reference/tooling.md",
+    "navigationGroup": "core"
+  },
+  {
+    "path": "/reference/tooling/schemaParser",
+    "title": "schemaParser",
+    "section": "Reference",
+    "file": "reference/schema-parser.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/tooling"
+  },
+  {
+    "path": "/reference/tooling/describeFlow",
+    "title": "describeFlow・flowMermaid",
+    "section": "Reference",
+    "file": "reference/describe-flow.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/tooling"
+  },
+  {
+    "path": "/reference/tooling/model-testing",
+    "title": "モデルによる試験",
+    "section": "Reference",
+    "file": "reference/model-testing.md",
+    "navigationGroup": "core",
+    "parentPath": "/reference/tooling"
+  },
+  {
+    "path": "/reference/workers",
+    "title": "Workersでの実行",
+    "section": "Reference",
+    "file": "reference/workers.md",
+    "navigationGroup": "runtime"
+  },
+  {
+    "path": "/reference/migration",
+    "title": "開発版への移行と制約",
+    "section": "Reference",
+    "file": "reference/migration.md",
+    "navigationGroup": "guides"
   },
   {
     "path": "/reference/catalog",
-    "title": "全公開exportの対応表",
+    "title": "公開API一覧",
     "section": "Reference",
-    "file": "reference/catalog.md"
+    "file": "reference/catalog.md",
+    "navigationGroup": "guides"
   },
   {
     "path": "/examples",
-    "title": "経費の申請・承認・取り下げ",
+    "title": "予約サービス",
     "section": "Examples",
     "file": "examples/index.md"
-  },
-  {
-    "path": "/migration",
-    "title": "移行と保証の範囲",
-    "section": "Reference",
-    "file": "migration.md"
   }
 ]

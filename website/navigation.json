@@ -1,0 +1,5 @@
+[
+  { "section": "Reference", "id": "core", "title": "業務の核" },
+  { "section": "Reference", "id": "runtime", "title": "Reactと実行環境" },
+  { "section": "Reference", "id": "guides", "title": "参照と移行" }
+]

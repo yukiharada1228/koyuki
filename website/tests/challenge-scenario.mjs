@@ -1,0 +1,52 @@
+import {visibleClick} from './visible-click.mjs';
+export async function challengeScenario(page, { baseURL, viewport, screenshot }) {
+  const checks=[],check=(value,label)=>{if(!value)throw Error(label);checks.push(label);};
+  const hint='.challenge-buttons button:nth-child(1)',solution='.challenge-buttons button:nth-child(2)';
+  await viewport(1536,1000);await page.goto(baseURL+'/learn#amount-limit-challenge');await page.reload();await page.waitForSelector(solution);
+  await page.waitForSelector('.cm-content');
+  await page.focus('.cm-content');await page.press('.cm-content','ControlOrMeta+End');await page.press('.cm-content','Enter');await page.keyboard.type('// learner note');
+  const original=await page.evaluate(()=>document.querySelector('.cm-content').textContent);
+  check(original.includes('// learner note'),'challenge starts with a real learner edit in the editor');
+  check(await page.evaluate(()=>[...document.querySelectorAll('.challenge-help button[aria-controls]')].every(button=>button.getAttribute('aria-expanded')==='false'&&document.getElementById(button.getAttribute('aria-controls')).hidden)),'challenge hint and solution start closed');
+  await page.focus(hint);await page.press(hint,'Enter');
+  check(await page.evaluate(()=>document.querySelector('.challenge-buttons button').getAttribute('aria-expanded')==='true'&&document.activeElement===document.querySelector('.challenge-buttons button')),'challenge hint opens with Enter and retains focus');
+  await visibleClick(page, solution);
+  check(await page.evaluate(()=>{const buttons=document.querySelectorAll('.challenge-buttons button');return buttons[0].getAttribute('aria-expanded')==='false'&&buttons[1].getAttribute('aria-expanded')==='true';}),'showing the solution hides the hint');
+  check(await page.evaluate(before=>document.querySelector('.cm-content').textContent===before,original),'viewing the solution preserves learner edits');
+  await visibleClick(page, '.challenge-help > div[id$="-solution"] > button:first-of-type');
+  check(await page.evaluate(()=>document.querySelector('.cm-content').textContent.includes('expense.amount > 10000')&&document.querySelector('.sandbox-tabs button').getAttribute('aria-selected')==='true'),'explicit solution action updates the domain editor');
+  for(const theme of ['light','dark'])for(const width of [1536,390]){
+    await viewport(width,1000);if(await page.evaluate(()=>document.documentElement.dataset.theme)!==theme)await page.click('.theme');
+    await page.evaluate(()=>document.querySelector('.challenge-help').scrollIntoView({block:'center',behavior:'instant'}));
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'challenge solution fits '+width+'px / '+theme);
+    await screenshot('challenge-'+theme+'-'+width);
+  }
+  await page.click('.playground-actions button:text-is("Reset")');
+  check(await page.evaluate(()=>!document.querySelector('.cm-content').textContent.includes('expense.amount > 10000')),'Reset restores the original exercise source');
+  await page.click('.challenge-next');
+  check(await page.evaluate(()=>document.activeElement?.id==='integer-amount-challenge'&&document.querySelector('[data-challenge-id="amount-limit-challenge"]').hidden),'Next Challenge opens and focuses the second task');
+  check(await page.evaluate(()=>document.querySelector('.cm-content').textContent.includes('Number.isFinite')&&[...document.querySelectorAll('.challenge-buttons button')].every(button=>button.getAttribute('aria-expanded')==='false')),'task switch resets editor and hint state to the second task');
+  check(await page.evaluate(()=>document.querySelector('[aria-label="次の課題"]').disabled&&!document.querySelector('.challenge-next')),'last task disables next navigation');
+  await visibleClick(page, solution);await visibleClick(page, '.challenge-help > div[id$="-solution"] > button:first-of-type');
+  check(await page.evaluate(()=>document.querySelector('.challenge-help').textContent.includes('小数は丸めず')),'second task explains integer validation rather than the amount limit');
+  check(await page.evaluate(()=>document.querySelector('.cm-content').textContent.includes('Number.isSafeInteger')),'second solution repairs integer validation');
+  await page.click('.challenge-help button:not([aria-controls]):text-is("解答を閉じる")');
+  check(await page.evaluate(()=>document.activeElement===document.querySelector('.challenge-buttons button:nth-child(2)')&&document.activeElement.getAttribute('aria-expanded')==='false'),'closing the solution returns focus to its toggle');
+  await page.click('.playground-actions button:text-is("Reset")');
+  check(await page.evaluate(()=>document.querySelector('.cm-content').textContent.includes('Number.isFinite')),'Reset uses the active task initial source');
+  await visibleClick(page,'[aria-label="前の課題"]');
+  check(await page.evaluate(()=>document.activeElement?.id==='amount-limit-challenge'&&!document.querySelector('.cm-content').textContent.includes('// learner note')),'returning to a task starts from its initial code');
+  await page.click('.search');await page.fill('input[aria-label="検索語"]','申請金額を1万円以下にする');await page.click('.search-results a[href="/learn#amount-limit-challenge"]');
+  await page.waitForFunction(()=>document.activeElement?.id==='amount-limit-challenge');check(true,'challenge heading is searchable and receives passage focus');
+  await page.click('.search');await page.fill('input[aria-label="検索語"]','小数の申請を状態遷移の前に止める');await page.click('.search-results a[href="/learn#integer-amount-challenge"]');
+  await page.waitForFunction(()=>document.activeElement?.id==='integer-amount-challenge'&&!document.querySelector('[data-challenge-id="integer-amount-challenge"]').hidden);
+  check(true,'search reveals and focuses an inactive task');
+  await page.evaluate(()=>history.back());
+  await page.waitForFunction(()=>document.activeElement?.id==='amount-limit-challenge'&&!document.querySelector('[data-challenge-id="amount-limit-challenge"]').hidden);
+  check(true,'Back restores the previously selected passage');
+  await page.goto(baseURL+'/learn#integer-amount-challenge');await page.waitForSelector('.cm-content');
+  check(await page.evaluate(()=>document.querySelector('.cm-content').textContent.includes('Number.isFinite')&&!document.querySelector('[data-challenge-id="integer-amount-challenge"]').hidden),'direct fragment load selects the second task');
+  await page.goto(baseURL+'/learn/domain');await page.waitForSelector('main h1');await page.goto(baseURL+'/learn');await page.waitForSelector(solution);
+  check(await page.evaluate(()=>[...document.querySelectorAll('.challenge-help button[aria-controls]')].every(button=>button.getAttribute('aria-expanded')==='false')),'leaving the page resets the challenge help');
+  return checks;
+}

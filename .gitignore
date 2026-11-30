@@ -11,3 +11,6 @@ dist/
 *.tgz
 
 website/.pages.json
+
+website/.playground.json
+website/.challenge.json

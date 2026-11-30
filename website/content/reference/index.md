@@ -1,23 +1,21 @@
 # API Reference
 
-推奨入口はkoyukiです。React・Node型・Effect型を業務関数に要求しません。
+Koyukiの構成とライフサイクルは実Reactのみです。Context・useState・useEffectはreactから利用します。
 
-## 業務の核
+## Reactと業務の接続
 
-[workflow・ok・err](/reference/workflow)で純粋な業務ルールを合成します。
+[Reactの構成と操作](/reference/react-server)で全体像を確認し、[createServerRoot](/reference/react-server/createServerRoot)・[defineServerOperation](/reference/react-server/defineServerOperation)・[ServerOperation](/reference/react-server/ServerOperation)で引数・戻り値・エラーを調べられます。
 
-## 組み立て
+## 独立した業務関数
 
-[Context・Hooks・JSX](/reference/composition)で依存と業務部品を構成します。
+[Workflow](/reference/workflow)で業務関数を合成し、[Result](/reference/result)で失敗を値として扱います。[検証と明細の集約](/reference/validation)で複数の検証をまとめ、[Action・Process・業務宣言](/reference/pipelines)で取得・計算・保存を接続します。
 
-## 実行
+## 保存・検証・公開API
 
-[Resource・Operation・Application](/reference/operation)で取得・計算・保存を宣言します。
+[保存と実行の契約](/reference/contracts)、[Schemaとテスト](/reference/tooling)、[公開API一覧](/reference/catalog)へ進んでください。
 
-## 全公開APIを調べる
+[永続再送の境界](/reference/contracts#永続再送)を確認してから、保存・再送を組み立ててください。
 
-[全export対応表](/reference/catalog)から値・型・全サブパスを確認できます。[Action・Process・業務モデル](/reference/pipelines)、[Program・Application](/reference/state)、[Query・View](/reference/views)、[Schema・構成図・テスト](/reference/tooling)も説明しています。非推奨という扱いにはしていません。
+旧版から変更する場合は[開発版への移行と制約](/reference/migration)を確認してください。
 
-## 失敗と保証
-
-[保存・通知失敗、CAS、再送、中断、Scope、観測](/reference/contracts)に保証とホスト側の責務をまとめています。公開alpha.8と作業ツリーの違いは[対応表](/reference/catalog)と[移行](/migration)を参照してください。
+[Workersでの実行](/reference/workers)では、検証した互換設定・公開importの型検査・ローカルworkerdの結果と制約を説明します。

@@ -1,1 +1,0 @@
-{"extends":"./tsconfig.workers-control.json","include":["worker-result.ts"]}

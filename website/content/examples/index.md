@@ -1,28 +1,32 @@
-# 経費の申請・承認・取り下げ
+# 予約サービス
 
-## 申請と承認
+ReactのProviderとHooksで、SQLiteへ保存する予約取消サービスを構成します。
 
-公開alpha.8で申請・上長承認・経理承認を実装できます。申請時に承認ルートを保存するので、その後の設定変更で既存申請の経理承認を飛ばしません。
-
-## 取り下げ
-
-本人だけがsubmittedまたはmanager-approvedからwithdrawnへ進めます。直前の情報をpreviousとして保持し、取り下げ後の承認・差し戻しを拒否します。取り下げは利用者側の業務追加であり、alpha.8 SDK自体へのAPI追加ではありません。
-
-## 実行して確かめる
+## 手元で実行する
 
 ```sh
-npm run test:expenses:workers
-npm run test:expenses:withdrawal:package
+npm run prepare:react:bookings -- ../my-react-bookings
+cd ../my-react-bookings
+npm install
+npm run check
+npm test
+npm start
 ```
 
-二つ目は現在のリポジトリにある試用スクリプトです。公開alpha.8だけを別プロジェクトへインストールし、業務変更パッチを適用して実D1で試します。npmパッケージに業務サンプルを同梱しているという意味ではありません。
+## 業務とReactの分担
 
-## 競合・再送・通知
+model.tsに業務の状態型と入力検証、domain.tsに純粋な業務ルールと状態遷移、app.tsxに実Reactの構成、repository.tsにCAS・receipt・outboxを置きます。HTTPでは認証adapterを注入し、unknown入力を検証してから要求ごとのrootへ渡します。
 
-取り下げと承認の競合ではCASにより一方だけが確定します。同じrequestIdの再送は保存済み結果を返します。通知はoutbox経由で再配送し、受信側の記録で重複効果を防ぎます。
+`BookingService`はrepository・認証済みactor・notifyをpropsで受け取ります。自分で所有するrootへ他の業務部品と並べられ、内部Contextをimportする必要はありません。通知しない場合も、何もしない関数を明示します。
 
-<a href="/records/expense-withdrawal-study.md" download>試用・制約の記録をダウンロード</a>
+[Reactのサービス構成のソース](/sources/bookings-app.tsx)と[SQLite adapter](/sources/bookings-repository.ts)を読めます。
 
-## 手を動かして学ぶ
+## IDを取り違えない
 
-[経費を7段階で実装する](/learn/expenses/state)。掲載コードは同じ実行可能ソースから取り込み、`npm run test:docs:examples`でTS6/7と実行を検証します。永続化の完成形は公開alpha.8の取り下げconsumerで検証します。
+[業務モデルと入力検証](/sources/bookings-model.ts)では`BookingId`と`ActorId`を区別します。`parseActorId`・`parseCancelInput`の成功値を使うことで、無検証の型アサーションを要求しません。操作者IDを予約IDとして渡す誤りを型検査で拒否します。検証にはサンプル側のValibotを使い、Koyuki独自のID APIを増やしません。
+
+この型は本人確認を保証しません。認証adapterと所有者の認可は別に必要です。状態・エラーはUnionで表し、安定した操作名・receiptキーは保持します。正常な永続データの名前は変えず、不正な保存データは破損として拒否します。
+
+## 検証すること
+
+無権限の拒否、保存前失敗のrollback、commit後の応答喪失、永続再送、再起動、通知失敗、並行要求、HTTPの終了とrootの終了を検証します。Reactの更新とDBのcommitを同じものとして扱いません。
