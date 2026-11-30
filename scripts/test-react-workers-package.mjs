@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
+mkdirSync(join(root, 'artifacts'), {recursive:true});
 const directory = mkdtempSync(join(root, 'artifacts/react-workers-package-'));
 writeFileSync(join(root, 'artifacts/react-workers-package-current.txt'), directory + '\n');
 function run(command, args, label, cwd = directory) {
