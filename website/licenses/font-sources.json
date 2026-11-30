@@ -9,9 +9,11 @@
   {
     "file": "website/licenses/figtree-OFL.txt",
     "url": "https://raw.githubusercontent.com/google/fonts/a60a77e14f28abd4ef243a1b5dfc48df0cec5205/ofl/figtree/OFL.txt",
-    "sha256": "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268",
-    "bytes": 4388,
-    "license": "SIL OFL 1.1"
+    "sha256": "bb272dfcd8801eb31fb98fe51828f76f0e41ac82f89256101df8021aa3d30ce2",
+    "bytes": 4387,
+    "license": "SIL OFL 1.1",
+    "upstreamSha256": "140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268",
+    "note": "License text unchanged; trailing whitespace removed. Original retained in local audit."
   },
   {
     "name": "Source-Code-Pro-Regular.woff2",

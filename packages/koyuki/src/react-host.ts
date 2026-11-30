@@ -109,4 +109,3 @@ export const renderer = Reconciler({
   getSuspendedCommitReason: () => null,
   bindToConsole: (_method: string, args: unknown[]) => () => console.error(...args),
 });
-

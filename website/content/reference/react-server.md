@@ -35,4 +35,3 @@
 renderやReact Effectの再実行を、承認や保存を実行するきっかけにしません。明示したハンドラーから既存のEffect実行を呼び、Repository・CAS・receipt・outboxの契約を維持します。この入口だけで再送や保存の原子性は保証されません。[保存と実行の契約](/reference/contracts)を参照してください。
 
 構成とライフサイクルはReact、業務の実行制御はEffect、永続化はRepositoryが所有します。
-

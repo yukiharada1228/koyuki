@@ -103,4 +103,3 @@ export function withReplay<I, O, E, RE>(command: {
     structureBranch('replay.cached', emptyStructure, structureSequence(structureOf(command),
       structureBranch('replay.command-failed', structureBranch('replay.resolve-after', structureStep('replay.lookup:after-error', 'effect'), emptyStructure), emptyStructure)))));
 }
-
