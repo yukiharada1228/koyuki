@@ -76,12 +76,12 @@ export function defineAction<I, C, LE, O, ME>(config: {
   const buildMutation = mutation.toEffect?.bind(mutation);
   const toEffect = (input: I, observe: StageObserver | undefined, state: EvaluationState): Effect.Effect<O, LE | ME> => {
     const loaded = typeof load !== 'function' && load.toEffect
-      ? load.toEffect(input, observe?.live ? observe : undefined, state)
+      ? load.toEffect(input, observe?.live || observe?.nested ? observe : undefined, state)
       : Effect.promise(async () => {
         if (typeof load === 'function') return load(input);
         const report = await invokeDetailed(load.runDetailed, input, observe); state.trace.push(...report.trace); return report.result;
       }).pipe(Effect.flatMap(result => rememberResult(state, result)));
-    return Effect.flatMap(observeProgram(loadName, input, loaded, observe, state) , value => buildMutation ? buildMutation(value, observe?.live ? observe : undefined, state) : Effect.promise(() => invokeDetailed(runMutation, value, observe)).pipe(
+    return Effect.flatMap(observeProgram(loadName, input, loaded, observe, state) , value => buildMutation ? buildMutation(value, observe?.live || observe?.nested ? observe : undefined, state) : Effect.promise(() => invokeDetailed(runMutation, value, observe)).pipe(
       Effect.flatMap(report => { state.trace.push(...report.trace); state.plan = report.plan; return rememberResult(state, report.result); })));
   };
   async function execute(input: I, observe?: StageObserver): Promise<ActionReport<O, LE | ME>> {

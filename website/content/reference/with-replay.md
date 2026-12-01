@@ -37,6 +37,22 @@ run(input)は結果のResultだけ、runDetailed(input)はresult・trace・attem
 
 再照会で最終結果がreplayedへ変わっても、attemptには元の失敗した実行を残します。最終結果だけで「保存を試していない」と判断せず、業務結果と実行経緯を分けて扱います。
 
+### 内部ルールの選択値（未公開alpha.11候補）
+
+公開alpha.10にはこのcapture引数はありません。候補版では`runDetailed(input, capture)`で、実際に評価した段階の`observations`と`observationErrors`を取得できます。
+
+```ts
+const report = await replay.runDetailed(input, {
+  includeNested: true,
+  input: (_value, step) => step,
+  result: result => result.ok ? 'ok' : 'error',
+});
+```
+
+`includeNested: true`は対応するKoyukiのAction・Process内へcaptureを伝播します。任意の関数内部を解析するものではありません。指定しなければ従来の不透明な境界を保ちます。
+
+receiptが見つかった再送では`attempt`はnullで、snapshot・照会だけを観測します。未実行の内部ルールの選択値を作りません。保存後の応答不明から回復した場合は、失敗したattemptと最終結果を分けて保持します。選択関数は同期で値を返してください。選択失敗は`observationErrors`へ記録し、コミット結果を変えません。`includeNested`の読み取りで例外が発生した場合も、`capture.configuration`の入力観測エラーとして記録し、内部伝播を無効にして業務実行を続けます。
+
 ### Repositoryが決める識別と原子性
 
 withReplayはrequestIdの項目名・保存先・内容のfingerprintを自動推測しません。Repositoryは安定したrequestIdをキーに、操作・操作者・入力の対応を検証します。同じIDで内容が違う場合は、別要求として実行せず不一致を返します。

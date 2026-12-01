@@ -12,13 +12,20 @@ export interface Trace { readonly step: string; readonly status: 'ok' | 'error' 
 export interface Evaluation<O, E> { result: Result<O, E>; trace: readonly Trace[] }
 export interface StepObservation<I, R> { readonly step: string; readonly input: I; readonly result: R }
 export interface WorkflowCapture<I, R> {
+  /** Opt in to selections inside nested Koyuki actions/processes. Opaque functions remain boundaries. */
+  readonly includeNested?: true;
   readonly input: (value: unknown, step: string) => I;
   readonly result: (value: Result<unknown, unknown>, step: string) => R;
 }
 /** Internal stage hook. The returned receiver retains that stage's selected input. */
 export type StageStatus = 'ok' | 'error' | 'defect' | 'aborted';
 export type StageReceiver = ((result: Result<unknown, unknown>) => void) & { readonly defect?: () => void; readonly aborted?: () => void };
-export type StageObserver = ((step: string, input: unknown) => StageReceiver) & { readonly live?: true; readonly scope?: (name: string) => (status: StageStatus) => void };
+export type StageObserver = ((step: string, input: unknown) => StageReceiver) & {
+  readonly live?: true;
+  /** @internal */
+  readonly nested?: true;
+  readonly scope?: (name: string) => (status: StageStatus) => void;
+};
 export class Workflow<I, O, E> {
   readonly name: string;
   readonly steps: readonly string[];

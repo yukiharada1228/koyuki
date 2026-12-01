@@ -3,15 +3,53 @@
 本物のReactで業務サービスを組み立てる、TypeScriptの業務フレームワークです。
 Reactがコンポーネント・Context・Hooks・再レンダーを担当し、Koyukiが画面の代わりに業務操作の受付を登録・更新・解除します。検証・状態遷移・取得・保存・再送は、独立した業務関数とEffectの実行基盤へ接続します。
 
-**この開発版は未公開です。** HooksとJSXはReactから利用し、Koyukiがサーバー上の操作を公開します。
+**npmでは0.1.0-alpha.10を公開済みです。** このcheckoutのcapture改善は未公開のalpha.11候補です。公開済みalpha.10のREADMEは変更できないため、この導入案内は次の公開版へ含めます。HooksとJSXはReactから利用します。
 
 ## 最初のサービスを動かす
 
-保存しない最小例から始める場合は、[Quick Start](website/content/learn/index.md)で掲載コードそのものを実行できます。以下はSQLiteへの保存・再送まで含む予約サービスです。
-
-Node.js 26以上で、リポジトリのルートから実行します。
+Node.js 26以上で、新しいディレクトリから始めます。Reactはpeer dependencyとして明示的にインストールします。
 
 ```sh
+mkdir my-koyuki
+cd my-koyuki
+npm init -y
+npm pkg set type=module
+npm install koyuki@0.1.0-alpha.10 react@19.3.1
+npm install -D typescript@7.0.2 tsx@4.23.15 @types/react@19.3.0
+```
+
+次の設定を`tsconfig.json`に保存し、下の「Reactが業務操作を構成する」のコードを`app.tsx`へ保存します。
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "jsx": "react-jsx",
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["app.tsx"]
+}
+```
+
+```sh
+npx tsc --noEmit
+npx tsx app.tsx
+```
+
+この例は公開alpha.10で実行できます。保存・再送は、後述の予約サービスで学べます。
+
+### SDKを変更する開発者向け
+
+以下はソースをcheckoutして、未公開の候補パッケージを試す手順です。
+
+Node.js 26以上で、リポジトリをcheckoutして実行します。
+
+```sh
+git clone https://github.com/yukiharada1228/koyuki.git
+cd koyuki
 npm ci
 npm run prepare:react:bookings -- ../my-react-bookings
 cd ../my-react-bookings
@@ -25,11 +63,11 @@ npm start
 
 画面から試す場合は、生成したプロジェクトで`npm run demo`を実行し、http://127.0.0.1:4178 を開きます。予約の作成・検索・キャンセルと、実行ログ・再送を確認できるReactアプリです。
 
-[予約取消のQuick Start](examples/react-server-bookings/README.md)には、認証adapterを注入するHTTPサーバーと、並行要求・rollback・commit後の応答喪失・再起動・通知失敗の検証もあります。
+[予約取消のQuick Start](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/examples/react-server-bookings/README.md)には、認証adapterを注入するHTTPサーバーと、並行要求・rollback・commit後の応答喪失・再起動・通知失敗の検証もあります。
 
-[経費の申請・承認・取り下げ](examples/react-server-expenses/README.md)では、純粋な業務関数を同じReact部品・カスタムHookで組み立てます。ValibotでIDを検証し、メモリ/ローカルD1のadapterで再送・競合・通知を試す教材です。本番運用の保証とは区別しています。
+[経費の申請・承認・取り下げ](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/examples/react-server-expenses/README.md)では、純粋な業務関数を同じReact部品・カスタムHookで組み立てます。ValibotでIDを検証し、メモリ/ローカルD1のadapterで再送・競合・通知を試す教材です。本番運用の保証とは区別しています。
 
-`npm run test:workers`で公開importのWorkers専用型とローカルworkerdを検証します。Node互換を両方無効にする設定が必要です。[Workersの設定・検証範囲と制約](website/content/reference/workers.md)で、Node互換v2を残す場合の制約も説明しています。
+`npm run test:workers`で公開importのWorkers専用型とローカルworkerdを検証します。Node互換を両方無効にする設定が必要です。[Workersの設定・検証範囲と制約](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/website/content/reference/workers.md)で、Node互換v2を残す場合の制約も説明しています。
 
 ## Reactが業務操作を構成する
 
@@ -65,15 +103,15 @@ console.log(await submitForActor('employee-1', 1200));
 
 正の整数なら申請済みの値、負数ならInvalidAmountを返します。操作名は一度だけ宣言し、JSXとexecuteで同じオブジェクトを共有します。これは入力済みの業務データを計算する例で、認証・保存・再送は行いません。actorは実際のアプリケーションでは認証境界で取得し、利用者の入力をそのまま信用しません。
 
-Context・カスタムHookへ広げる書き方は[Reactの教材](website/content/learn/react.md)、保存・再送を伴う構成は[経費の実装](examples/react-server-expenses/README.md)で確認できます。
+Context・カスタムHookへ広げる書き方は[Reactの教材](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/website/content/learn/react.md)、保存・再送を伴う構成は[経費の実装](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/examples/react-server-expenses/README.md)で確認できます。
 
 `setState`の更新、keyによる同一性、Context、Effectのsetup/cleanup、StrictMode、SuspenseはReact本体へ委譲します。React stateはプロセス内の状態であり、業務の永続状態や並行更新の整合性はRepositoryとDBが所有します。executeのawaitはハンドラーのReact state更新のcommit完了までは待ちません。
 
 JSXは`jsx: "react-jsx"`、`jsxImportSource: "react"`です。renderは操作を登録し、executeが現在commit済みのハンドラーを呼びます。レンダー中に承認・保存を実行しません。通常のHTML SSRやReact Server Componentsとは異なる、画面のないライブrootです。
 
-executeは上のように宣言オブジェクトを受け取ります。外部名を扱う低水準のexecuteByNameはunknown入力・結果の検証が必要な別の入口で、通常の業務コードでは使いません。HTTPからは、許可した宣言を選んで検証済み入力を渡す[予約サーバー](examples/react-server-bookings/http.ts)の構成を参考にできます。
+executeは上のように宣言オブジェクトを受け取ります。外部名を扱う低水準のexecuteByNameはunknown入力・結果の検証が必要な別の入口で、通常の業務コードでは使いません。HTTPからは、許可した宣言を選んで検証済み入力を渡す[予約サーバー](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/examples/react-server-bookings/http.ts)の構成を参考にできます。
 
-[実行モデルと寿命](docs/react-server-renderer.md)
+[実行モデルと寿命](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/docs/react-server-renderer.md)
 
 ## 業務の核と実行
 
@@ -106,7 +144,7 @@ npm run docs:check
 npm run test:docs:examples
 ```
 
-本体は[packages/koyuki](packages/koyuki/README.md)、試験と検証用fixtureは`tests/`、独立アプリは`examples/`、利用者向けサイトは[website](website/README.md)です。`npm run docs:dev`で教材とReferenceを開けます。[開発手順](CONTRIBUTING.md)
+本体は[packages/koyuki](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/packages/koyuki/README.md)、試験と検証用fixtureは`tests/`、独立アプリは`examples/`、利用者向けサイトは[website](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/website/README.md)です。`npm run docs:dev`で教材とReferenceを開けます。[開発手順](https://github.com/yukiharada1228/koyuki/blob/832f7ae2c910296694fd87ddf33fb00f7d617ca7/CONTRIBUTING.md)
 
 react-reconcilerは不安定なAPIのため、対応版を固定して検証します。DOM固有のAPI、永続的なReact state、自動DB移行、外部通知のexactly-onceは提供しません。
 

@@ -24,6 +24,7 @@ jobs:
       - run: npm run check:package
       - run: npm run test:react:server
       - run: npm run test:react:bookings
+      - run: node scripts/test-booking-alpha11-study.mjs
       - run: npm run test:workers
       - run: npm run docs:check
       - run: npm run test:docs:examples
@@ -53,4 +54,15 @@ jobs:
             artifacts/react-workers-package-*/failure.json
             artifacts/react-workers-package-*/*-d1*.json
             artifacts/react-workers-package-*/*.log
+          if-no-files-found: ignore
+      - name: Preserve alpha.11 booking evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: booking-alpha11
+          path: |
+            artifacts/booking-alpha11-consumer-*/*.log
+            artifacts/booking-alpha11-consumer-*/summary.json
+            artifacts/booking-alpha11-consumer-*/consumer/evidence/validation-*/*.log
+            artifacts/booking-alpha11-consumer-*/consumer/evidence/validation-*/result.json
           if-no-files-found: ignore

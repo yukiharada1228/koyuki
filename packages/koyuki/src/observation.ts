@@ -33,6 +33,8 @@ export function createObservation<I, R>(capture: WorkflowCapture<I, R>) {
       catch { errors.push(Object.freeze({ step, phase: 'result', kind: 'CaptureFailed' })); }
     };
   };
+  try { if (capture.includeNested) Object.assign(observe, { nested: true }); }
+  catch { errors.push(Object.freeze({ step: 'capture.configuration', phase: 'input', kind: 'CaptureFailed' })); }
   return { observe, report: (): ObservationReport<I, R> => ({ observations: Object.freeze(observations), observationErrors: Object.freeze(errors) }) };
 }
 export async function observeEffect<I, O, E>(step: string, input: I, perform: () => Result<O, E> | Promise<Result<O, E>>, observe: StageObserver): Promise<Result<O, E>> {

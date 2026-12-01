@@ -1,0 +1,15 @@
+import {readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join,resolve} from 'node:path';
+const root=resolve(import.meta.dirname,'..');
+process.chdir(root);
+const external=process.argv[2]&&resolve(process.argv[2]);
+if(!external)throw Error('Usage: node scripts/verify-alpha11-evidence.mjs /path/to/frozen-alpha10-consumer');
+import assert from 'node:assert/strict';
+const baseline=JSON.parse(readFileSync('artifacts/alpha11-capture/baseline.json'));
+const hashes=directory=>Object.fromEntries(readdirSync(directory).filter(f=>statSync(join(directory,f)).isFile()).map(f=>[f,createHash('sha256').update(readFileSync(join(directory,f))).digest('hex')]));
+assert.deepEqual(hashes('scripts/fixtures/booking-alpha10-study'),baseline.alpha10Fixture);
+assert.deepEqual(hashes(external),baseline.external);
+const count=p=>{const text=readFileSync(p,'utf8');return {lines:text.trimEnd().split('\n').length,bytes:Buffer.byteLength(text)}};
+const result={alpha10TopLevelFilesUnchanged:true,recursiveDatabaseHashing:false,client:{before:count('scripts/fixtures/booking-alpha10-study/use-case.ts'),after:count('scripts/fixtures/booking-alpha11-study/use-case.ts')},sdk:Object.fromEntries(['action','instrumentation','observation','process','replay','workflow'].map(name=>[name,{before:count('artifacts/alpha11-capture/'+name+'.ts.before'),after:count('packages/koyuki/src/'+name+'.ts')}]))};
+writeFileSync('artifacts/alpha11-capture/comparison.json',JSON.stringify(result,null,2)+'\n');console.log(result);

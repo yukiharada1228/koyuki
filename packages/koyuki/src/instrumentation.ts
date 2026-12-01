@@ -18,7 +18,7 @@ export function bindDetailed<I, R>(owner: { readonly runDetailed: (input: I) => 
   return inheritDetailed(original.bind(owner), original);
 }
 export async function invokeDetailed<I, R>(fn: (input: I) => Promise<R>, input: I, observe?: StageObserver): Promise<R> {
-  // Selected-value capture retains its existing opaque IO boundary contract.
-  if (observe?.live && isObserved(fn)) return fn.withObservation(input, observe);
+  // Legacy capture stays opaque; nested capture is an explicit per-request opt-in.
+  if ((observe?.live || observe?.nested) && isObserved(fn)) return fn.withObservation(input, observe);
   return fn(input);
 }

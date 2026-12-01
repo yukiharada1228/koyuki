@@ -77,7 +77,7 @@ class Process<I, O, E> {
       Fx.flatMap(this.toEffect(input, observe, state), context => Fx.suspend(() => {
         const program = Fx.suspend(() => {
           if (typeof project === 'string') checkFieldContext(context, project);
-          const source = typeof effect !== 'function' && effect.toEffect ? effect.toEffect(context, observe?.live ? observe : undefined, state)
+          const source = typeof effect !== 'function' && effect.toEffect ? effect.toEffect(context, observe?.live || observe?.nested ? observe : undefined, state)
             : Fx.promise(async () => {
               if (typeof effect === 'function') return effect(context);
               const report = await invokeDetailed(effect.runDetailed, context, observe); state.trace.push(...report.trace); return report.result;
@@ -97,7 +97,7 @@ class Process<I, O, E> {
     const build = this.toEffect.bind(this), commit = bindDetailed(mutation), compiledCommit = mutation.toEffect?.bind(mutation);
     const toEffect = (input: I, observe: StageObserver | undefined, state: EvaluationState): Fx.Effect<S, E | F> =>
       Fx.flatMap(build(input, observe, state), value => observeProgram('commit', value,
-        compiledCommit ? compiledCommit(value, observe?.live ? observe : undefined, state) : Fx.promise(() => invokeDetailed(commit, value, observe)).pipe(
+        compiledCommit ? compiledCommit(value, observe?.live || observe?.nested ? observe : undefined, state) : Fx.promise(() => invokeDetailed(commit, value, observe)).pipe(
           Fx.flatMap(report => { state.trace.push(...report.trace); state.plan = report.plan; return rememberResult(state, report.result); })), observe, state, false));
     const runDetailed = detailed(async (input: I, observe): Promise<ActionReport<S, E | F>> => {
       return evaluateAsync(toEffect, input, observe);

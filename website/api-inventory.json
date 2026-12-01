@@ -842,7 +842,7 @@
     "module": "replay",
     "route": "/reference/contracts/withReplay",
     "declarations": [
-      "declare function withReplay<I, O, E, RE>(command: {\n    readonly run: (input: I) => Promise<Result<Execution<O>, E>>;\n    readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;\n}, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>): {\n    run: (input: I) => Promise<Result<Execution<O>, E | RE | ReplayInputError>>;\n    runDetailed: (input: I) => Promise<ReplayReport<O, E, RE>>;\n};"
+      "declare function withReplay<I, O, E, RE>(command: {\n    readonly run: (input: I) => Promise<Result<Execution<O>, E>>;\n    readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;\n}, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>): {\n    run: (input: I) => Promise<Result<Execution<O>, E | RE | ReplayInputError>>;\n    runDetailed: {\n        <A, B>(input: I, capture: WorkflowCapture<A, B>): Promise<ReplayReport<O, E, RE> & ObservationReport<A, B>>;\n        (input: I): Promise<ReplayReport<O, E, RE>>;\n    };\n};"
     ]
   },
   {
@@ -871,7 +871,7 @@
     "module": "workflow",
     "route": "/reference/workflow",
     "declarations": [
-      "interface WorkflowCapture<I, R> {\n    readonly input: (value: unknown, step: string) => I;\n    readonly result: (value: Result<unknown, unknown>, step: string) => R;\n}"
+      "interface WorkflowCapture<I, R> {\n    /** Opt in to selections inside nested Koyuki actions/processes. Opaque functions remain boundaries. */\n    readonly includeNested?: true;\n    readonly input: (value: unknown, step: string) => I;\n    readonly result: (value: Result<unknown, unknown>, step: string) => R;\n}"
     ]
   }
 ]

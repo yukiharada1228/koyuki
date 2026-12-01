@@ -3,7 +3,8 @@ import * as Effect from 'effect/Effect';
 import { runPromise, fromDomainResult, domainResult, retainResult, type EffectExecutable, type EvaluationState } from './effect-runtime.js';
 import { inheritDetailed, invokeDetailed, registerDetailed } from './instrumentation.js';
 import { observeEffect } from './observation.js';
-import type { StageObserver } from './workflow.js';
+import type { StageObserver, WorkflowCapture } from './workflow.js';
+import { createObservation, type ObservationReport } from './observation.js';
 import { registerStructure, structureOf, structureSequence, structureStep, structureBranch, emptyStructure } from './structure.js';
 import { snapshotData } from './snapshot.js';
 import { err, ok, type Result } from './result.js';
@@ -46,7 +47,10 @@ export function withReplay<I, O, E, RE>(command: {
   readonly runDetailed?: (input: NoInfer<I>) => Promise<ActionReport<Execution<NoInfer<O>>, NoInfer<E>>>;
 }, boundary: ReplayBoundary<NoInfer<I>, NoInfer<O>, NoInfer<E>, RE>): {
   run: (input: I) => Promise<Result<Execution<O>, E | RE | ReplayInputError>>;
-  runDetailed: (input: I) => Promise<ReplayReport<O, E, RE>>;
+  runDetailed: {
+    <A, B>(input: I, capture: WorkflowCapture<A, B>): Promise<ReplayReport<O, E, RE> & ObservationReport<A, B>>;
+    (input: I): Promise<ReplayReport<O, E, RE>>;
+  };
 };
 export function withReplay<I, O, E, RE>(command: {
   readonly run: (input: I) => Promise<Result<Execution<O>, E>>;
@@ -96,9 +100,16 @@ export function withReplay<I, O, E, RE>(command: {
     });
   });
   const execute = (input: I, detailed: boolean, observe?: StageObserver) => runPromise(toReportEffect(input, detailed, observe));
+  function detailed<A, B>(input: I, capture: WorkflowCapture<A, B>): Promise<ReplayReport<O, E, RE> & ObservationReport<A, B>>;
+  function detailed(input: I): Promise<ReplayReport<O, E, RE>>;
+  async function detailed<A, B>(input: I, capture?: WorkflowCapture<A, B>) {
+    if (!capture) return execute(input, true);
+    const recorder = createObservation(capture);
+    return { ...await execute(input, true, recorder.observe), ...recorder.report() };
+  }
   return registerStructure({
     run: async (input: I): Promise<Result<Execution<O>, E | RE | ReplayInputError>> => (await execute(input, false)).result,
-    runDetailed: registerDetailed((input: I): Promise<ReplayReport<O, E, RE>> => execute(input, true), (input: I, observe) => execute(input, true, observe)),
+    runDetailed: registerDetailed(detailed, (input: I, observe) => execute(input, true, observe)),
   }, structureSequence(structureStep('replay.snapshot'), structureStep('replay.lookup:before', 'effect'),
     structureBranch('replay.cached', emptyStructure, structureSequence(structureOf(command),
       structureBranch('replay.command-failed', structureBranch('replay.resolve-after', structureStep('replay.lookup:after-error', 'effect'), emptyStructure), emptyStructure)))));
