@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {mkdirSync,mkdtempSync} from 'node:fs';import {join} from 'node:path';
+import {mkdirSync,mkdtempSync,readFileSync} from 'node:fs';import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {SqliteBookings} from './repository.js';import {MockPayments} from './mock-payments.js';
 import {startRefundService,refundRequested,refundOnCancellation} from './refund.js';
 import {creation,change,cancellation} from './app.js';
@@ -76,4 +77,18 @@ test('pure event mapping rejects non-cancellations and uses stable declarations'
  assert.throws(()=>refundForCancellation({...created,type:bookingEvents.cancelled.type}),/ExpectedCancelledBooking/);
  const cancelled={...created,type:bookingEvents.cancelled.type,booking:{...created.booking,kind:'cancelled'}} satisfies Notification;
  assert.deepEqual(refundOnCancellation.input(cancelled),{idempotencyKey:refundRequested.name+':event',bookingId:created.booking.id,owner:actor()});
+});
+
+
+test('a killed process restarts from durable receipts and provider state without a second refund',()=>{
+ mkdirSync('evidence',{recursive:true});const directory=mkdtempSync('evidence/refund-process-');
+ const source=import.meta.url.endsWith('.tsx');const child=fileURLToPath(new URL(source?'./refund-restart.tsx':'./refund-restart.js',import.meta.url));
+ const prefix=source?['--import','tsx']:[];
+ const crashed=spawnSync(process.execPath,[...prefix,child,'crash',directory],{encoding:'utf8',timeout:15000});
+ assert.equal(crashed.signal,'SIGKILL',crashed.stderr);assert.equal(crashed.error,undefined);
+ const recovered=spawnSync(process.execPath,[...prefix,child,'recover',directory],{encoding:'utf8',timeout:15000});
+ assert.equal(recovered.status,0,recovered.stdout+recovered.stderr);
+ const result:unknown=JSON.parse(readFileSync(join(directory,'after-restart.json'),'utf8'));
+ assert(result&&typeof result==='object'&&'refunds'in result&&'newRefunds'in result&&'newSaves'in result&&'pending'in result);
+ assert.equal(result.refunds,1);assert.equal(result.newRefunds,0);assert.equal(result.newSaves,0);assert.equal(result.pending,0);
 });

@@ -43,12 +43,13 @@ npm run demo:refund
 
 ## 検証と限界
 
-[refund.test.tsx](../scripts/fixtures/booking-alpha11-study/refund.test.tsx)の7件を既存21件へ追加しています。TS6/7、宣言生成、生成宣言consumer、開発/本番で各28件とデモを実行します。
+[refund.test.tsx](../scripts/fixtures/booking-alpha11-study/refund.test.tsx)の8件を既存21件へ追加しています。TS6/7、宣言生成、生成宣言consumer、開発/本番で各29件とデモを実行します。
 
 - 作成・変更では返金せず、保存済みキャンセルだけが全額返金を一度要求する。
 - 業務拒否・保存失敗・receipt書込み失敗で返金しない。
 - 返金失敗でもキャンセルの成功を保持し、再送でpendingを回復する。
 - 返金commit後の応答喪失を注入し、両DB再接続後に二重返金せず回復する。
+- 返金commit後に子プロセスをSIGKILLし、別プロセスで予約receipt・決済DB・pendingを回復しても新しい保存・返金が発生しない。
 - ack・後続通知失敗、重複した同時配送でも返金効果は一件に保つ。
 - 同じキーでの入力変更、同じ支払への別キー返金を拒否する。
 - 純粋なイベント変換と型付き宣言の接続を確認する。

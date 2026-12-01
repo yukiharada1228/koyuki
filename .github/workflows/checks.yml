@@ -66,4 +66,6 @@ jobs:
             artifacts/booking-alpha11-consumer-*/summary.json
             artifacts/booking-alpha11-consumer-*/consumer/evidence/validation-*/*.log
             artifacts/booking-alpha11-consumer-*/consumer/evidence/validation-*/result.json
+            artifacts/booking-alpha11-consumer-*/consumer/evidence/refund-process-*/before-crash.json
+            artifacts/booking-alpha11-consumer-*/consumer/evidence/refund-process-*/after-restart.json
           if-no-files-found: ignore
