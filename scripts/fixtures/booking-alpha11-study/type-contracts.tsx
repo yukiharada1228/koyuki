@@ -2,11 +2,16 @@ import {createServerRoot,defineServerOperation} from 'koyuki/react-server';
 import {workflow,ok,type Result} from 'koyuki/core';
 import {creation,change,cancellation,BookingService} from './app.js';
 import type {ActorId,BookingId,CreateInput,ChangeInput,CancelInput} from './model.js';
+import {refundRequested} from './refund.js';
 import type {Repository} from './ports.js';
 export function checkTypes(root:ReturnType<typeof createServerRoot>,input:CreateInput,edit:ChangeInput,cancel:CancelInput,actor:ActorId,id:BookingId,repository:Repository){
  if(false){
   // @ts-expect-error actor and booking IDs are different roles
   const bad:BookingId=actor;void bad;
+  // @ts-expect-error refund requests retain the booking ID brand
+  root.execute(refundRequested,{idempotencyKey:'key',bookingId:actor,owner:actor});
+  // @ts-expect-error refund operation input is not a notification
+  root.execute(refundRequested,{type:'booking.cancelled'});
   // @ts-expect-error roles are a closed business union
   <BookingService repository={repository} actor={actor} actorRole="superuser" notify={async()=>{}} clock={Date.now} cancellationHours={24}/>;
   // @ts-expect-error actor cannot enter booking-ID input

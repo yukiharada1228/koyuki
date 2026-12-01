@@ -1,13 +1,13 @@
 import {DatabaseSync} from 'node:sqlite';
 import {ok,err,type Result,type Execution,type Receipt} from 'koyuki';
 import {parseBooking,type Booking,type BookingId,type Command,type ActorId} from './model.js';
-import type {Repository,StorageError,Notification} from './ports.js';
+import {bookingEvents,type Repository,type StorageError,type Notification} from './ports.js';
 const fingerprint=(input:Command)=>JSON.stringify(input.operation==='cancel'?[input.operation,input.id,input.expectedVersion]:[input.operation,input.id,input.expectedVersion,input.title,input.room,input.startsAt]);
 function stored(raw:unknown):Booking {const r=parseBooking(raw);if(!r.ok)throw Error('CorruptStoredBooking');return r.value;}
-function eventType(input:Command):Notification['type'] {return input.operation==='create'?'booking.created':input.operation==='change'?'booking.changed':'booking.cancelled';}
+function eventType(input:Command):Notification['type'] {return input.operation==='create'?bookingEvents.created.type:input.operation==='change'?bookingEvents.changed.type:bookingEvents.cancelled.type;}
 function parseNotification(raw:unknown):Notification {
  if(!raw||typeof raw!=='object'||!('id'in raw)||typeof raw.id!=='string'||!('type'in raw)||!('booking'in raw))throw Error('CorruptStoredNotification');
- if(raw.type!=='booking.created'&&raw.type!=='booking.changed'&&raw.type!=='booking.cancelled')throw Error('CorruptStoredNotification');
+ if(raw.type!==bookingEvents.created.type&&raw.type!==bookingEvents.changed.type&&raw.type!==bookingEvents.cancelled.type)throw Error('CorruptStoredNotification');
  return {id:raw.id,type:raw.type,booking:stored(raw.booking)};
 }
 /** Application adapter: SQLite, not React or Effect, provides atomicity and CAS. */

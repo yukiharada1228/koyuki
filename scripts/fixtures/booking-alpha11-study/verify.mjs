@@ -34,10 +34,11 @@ export function connect(root:ReturnType<typeof createServerRoot>,input:CreateInp
  fs.writeFileSync(path.join(declarationDir,'tsconfig.json'),JSON.stringify({compilerOptions:{noEmit:true,strict:true,target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',jsx:'react-jsx',types:['node']},files:['client.tsx']}));
  run(tag+'-declaration-client',process.execPath,['node_modules/'+compiler+'/bin/tsc','-p',path.join(declarationDir,'tsconfig.json')]);
  for(const mode of ['development','production']){
-  run(tag+'-'+mode+'-tests',process.execPath,['--test',path.join(out,'domain.test.js'),path.join(out,'contracts.test.js'),path.join(out,'capture-boundary.test.js')],{...process.env,NODE_ENV:mode});
+  run(tag+'-'+mode+'-tests',process.execPath,['--test',path.join(out,'domain.test.js'),path.join(out,'contracts.test.js'),path.join(out,'capture-boundary.test.js'),path.join(out,'refund.test.js')],{...process.env,NODE_ENV:mode});
   run(tag+'-'+mode+'-demo',process.execPath,[path.join(out,'main.js')],{...process.env,NODE_ENV:mode});
+  run(tag+'-'+mode+'-refund-demo',process.execPath,[path.join(out,'refund-demo.js')],{...process.env,NODE_ENV:mode});
  }
- results.push({version,declarations:true,declarationClient:true,modes:['development','production'],testsPerMode:21});
+ results.push({version,declarations:true,declarationClient:true,modes:['development','production'],testsPerMode:28});
 }
 const lock=JSON.parse(fs.readFileSync('package-lock.json'));const pkg=lock.packages['node_modules/koyuki'];assert.equal(pkg.version,process.env.KOYUKI_EXPECTED_VERSION??'0.1.0-alpha.11');assert(pkg.resolved.startsWith('file:'));
 const exports=JSON.parse(fs.readFileSync('node_modules/koyuki/package.json')).exports;

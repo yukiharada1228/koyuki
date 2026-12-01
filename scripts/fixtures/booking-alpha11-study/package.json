@@ -8,10 +8,11 @@
   "scripts": {
     "check": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
     "check:ts6": "node node_modules/ts6/bin/tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test domain.test.ts contracts.test.tsx capture-boundary.test.ts",
+    "test": "tsx --test domain.test.ts contracts.test.tsx capture-boundary.test.ts refund.test.tsx",
     "start": "tsx main.tsx",
     "serve": "tsx serve.tsx",
-    "verify": "node verify.mjs"
+    "verify": "node verify.mjs",
+    "demo:refund": "tsx refund-demo.tsx"
   },
   "dependencies": {
     "koyuki": "0.1.0-alpha.11",

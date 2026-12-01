@@ -30,3 +30,9 @@ model.tsに業務の状態型と入力検証、domain.tsに純粋な業務ルー
 ## 検証すること
 
 無権限の拒否、保存前失敗のrollback、commit後の応答喪失、永続再送、再起動、通知失敗、並行要求、HTTPの終了とrootの終了を検証します。Reactの更新とDBのcommitを同じものとして扱いません。
+
+## キャンセル後の返金へ広げる
+
+[返金の実装例と検証](https://github.com/yukiharada1228/koyuki/blob/main/docs/booking-refund.md)では、保存済みキャンセルのoutboxから型付きの返金操作へ接続します。返金が失敗してもキャンセルの成功を保持し、同じ要求の再送で回復します。別SQLiteの模擬決済を使い、実際の送金は行いません。
+
+このcheckoutで`node scripts/test-booking-alpha11-study.mjs`を実行すると、三操作と返金のconsumerを作って検証します。表示されたconsumerで`npm run demo:refund`を実行できます。上の`prepare:react:bookings`で作る最小取消例とは別です。接続には公開alpha.12のAPIを使い、追加SDK APIを要求しません。
