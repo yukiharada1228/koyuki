@@ -1,6 +1,6 @@
 # Quick Start
 
-Reactの関数コンポーネントとHooksで、画面のない業務サービスを構成します。この開発版は未公開です。
+Reactの関数コンポーネントとHooksで、画面のない業務サービスを構成します。公開alpha.12で試せます。
 
 
 <aside class="learn-card">

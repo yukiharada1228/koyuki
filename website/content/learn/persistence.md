@@ -12,6 +12,8 @@ React stateはrootのメモリ状態です。業務の永続状態・認証・�
 
 要求のIDと内容を照合し、同じ要求には保存済みの応答を返します。同じIDで内容が異なる場合は拒否します。withReplayはlookupと実行を接続しますが、原子性はDBのtransactionとCASで実装します。
 
+初回保存の成功は`{ kind: "committed", value }`、保存済みreceiptからの回復は`{ kind: "replayed", value }`です。業務値が同じでも、結果全体は同一ではありません。再送の検査では、業務値に加えて`kind`と保存回数を確認します。`runDetailed`で実行前にreceiptが見つかった場合は`attempt: null`となり、業務ルールを再実行したtraceは生成しません。
+
 [D1 adapter](/sources/expense-d1-repository.ts)はreceiptのINSERTを一回だけ行います。SQL triggerがversionの一致を確認して状態を更新し、outboxも保存します。receiptやoutboxの制約が失敗すると、途中の状態更新もSQLite/D1が巻き戻します。Effectを採用しただけで、このDB契約が自動的に成立するわけではありません。
 
 次は検証にも使うSQLの元ソースです。新規教材DB用であり、既存DBへ適用する移行手順ではありません。

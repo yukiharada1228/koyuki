@@ -1,6 +1,6 @@
 # Reactによる業務の組み立て
 
-**この開発版は未公開です。** React本体とreact-reconcilerで業務サービスを実行します。
+**公開alpha.12で利用できます。** React本体とreact-reconcilerで業務サービスを実行します。
 
 ## 入口とJSX設定
 

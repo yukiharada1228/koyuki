@@ -1,6 +1,6 @@
 # createServerRoot
 
-**この開発版は未公開です。** 操作を受け付けるReact rootを作ります。`strictMode`はReactのStrictMode検証、`onError(error)`はReactとコールバック版renderの登録エラーの報告先です。rootごとに構成と状態を所有し、終了時に明示的にunmountします。プロセスのメモリ状態をDBの永続状態とは扱いません。
+**公開alpha.12で利用できます。** 操作を受け付けるReact rootを作ります。`strictMode`はReactのStrictMode検証、`onError(error)`はReactとコールバック版renderの登録エラーの報告先です。rootごとに構成と状態を所有し、終了時に明示的にunmountします。プロセスのメモリ状態をDBの永続状態とは扱いません。
 
 ## 引数と戻り値
 
