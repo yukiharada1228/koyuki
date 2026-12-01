@@ -62,3 +62,7 @@
 ## 記録の保持と限界
 
 [整理前の全文](../artifacts/react-dev-fidelity/authoring-study-organization/README.md)はbyteを変えずに保存しました。本文中の過去の版・行番号・件数も当時の記録です。この整理は再試用・新しい契約検査・SDKコード削減ではありません。artifactはGit対象外のローカル証拠で、clone・npm・利用者向けサイトには含まれません。
+
+## 公開alpha.10を使う予約業務の追加評価
+
+[予約業務の評価](booking-alpha10-study.md)では、公開npm版だけを使う独立プロジェクトで作成・変更・キャンセル、SQLite/CAS/receipt/outbox、Context/Hook/propsを実装しました。これは保守者AIの追加利用であり、上記の別AI初回試用や人間の評価とは区別します。公開版の導入説明とcapture・再送の境界を、alpha.11の改善候補として記録しています。

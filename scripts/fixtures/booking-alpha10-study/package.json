@@ -1,0 +1,28 @@
+{
+  "name": "koyuki-booking-alpha10-study",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "check:ts6": "node node_modules/ts6/bin/tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test domain.test.ts contracts.test.tsx capture-boundary.test.ts",
+    "start": "tsx main.tsx",
+    "serve": "tsx serve.tsx",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "koyuki": "0.1.0-alpha.10",
+    "react": "19.3.1",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.0",
+    "@types/react": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "ts6": "npm:typescript@6.0.3"
+  }
+}
