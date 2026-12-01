@@ -37,9 +37,9 @@ run(input)は結果のResultだけ、runDetailed(input)はresult・trace・attem
 
 再照会で最終結果がreplayedへ変わっても、attemptには元の失敗した実行を残します。最終結果だけで「保存を試していない」と判断せず、業務結果と実行経緯を分けて扱います。
 
-### 内部ルールの選択値（未公開alpha.11候補）
+### 内部ルールの選択値（alpha.11以降）
 
-公開alpha.10にはこのcapture引数はありません。候補版では`runDetailed(input, capture)`で、実際に評価した段階の`observations`と`observationErrors`を取得できます。
+公開alpha.10にはこのcapture引数はありません。alpha.11以降では`runDetailed(input, capture)`で、実際に評価した段階の`observations`と`observationErrors`を取得できます。
 
 ```ts
 const report = await replay.runDetailed(input, {

@@ -5,8 +5,8 @@ const root=resolve(import.meta.dirname,'..');
 mkdirSync(join(root,'artifacts'),{recursive:true});
 const evidence=mkdtempSync(join(root,'artifacts/booking-alpha11-consumer-'));
 const consumer=join(evidence,'consumer');
-const run=(label,args,cwd)=>{
- const result=spawnSync('npm',args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});
+const run=(label,args,cwd,env=process.env)=>{
+ const result=spawnSync('npm',args,{cwd,env,encoding:'utf8',maxBuffer:16*1024*1024});
  writeFileSync(join(evidence,label+'.log'),result.stdout+result.stderr);
  if(result.status!==0)throw Error(label+' failed; see '+evidence);
  return result.stdout;
@@ -18,6 +18,6 @@ const manifest=JSON.parse(readFileSync(join(consumer,'package.json')));
 manifest.name='koyuki-booking-alpha11-study';manifest.dependencies.koyuki='file:'+join(evidence,packed[0].filename);
 writeFileSync(join(consumer,'package.json'),JSON.stringify(manifest,null,2)+'\n');
 run('install',['install','--ignore-scripts','--no-audit','--no-fund'],consumer);
-run('validation',['run','verify'],consumer);
+run('validation',['run','verify'],consumer,{...process.env,KOYUKI_EXPECTED_VERSION:packed[0].version});
 writeFileSync(join(evidence,'summary.json'),JSON.stringify({consumer,evidence,package:packed[0]},null,2)+'\n');
 console.log('Unpublished candidate passed: '+consumer);

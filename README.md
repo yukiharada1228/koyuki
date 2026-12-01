@@ -3,7 +3,7 @@
 本物のReactで業務サービスを組み立てる、TypeScriptの業務フレームワークです。
 Reactがコンポーネント・Context・Hooks・再レンダーを担当し、Koyukiが画面の代わりに業務操作の受付を登録・更新・解除します。検証・状態遷移・取得・保存・再送は、独立した業務関数とEffectの実行基盤へ接続します。
 
-**npmでは0.1.0-alpha.10を公開済みです。** このcheckoutのcapture改善は未公開のalpha.11候補です。公開済みalpha.10のREADMEは変更できないため、この導入案内は次の公開版へ含めます。HooksとJSXはReactから利用します。
+**公開版はnpmの`alpha`タグから導入できます。** 内部captureと再送の改善は0.1.0-alpha.11以降に含まれます。HooksとJSXはReactから利用します。公開版の番号は`npm view koyuki dist-tags`、checkoutの番号は`package.json`で確認できます。
 
 ## 最初のサービスを動かす
 
@@ -14,7 +14,7 @@ mkdir my-koyuki
 cd my-koyuki
 npm init -y
 npm pkg set type=module
-npm install koyuki@0.1.0-alpha.10 react@19.3.1
+npm install koyuki@alpha react@19.3.1
 npm install -D typescript@7.0.2 tsx@4.23.15 @types/react@19.3.0
 ```
 
@@ -39,7 +39,7 @@ npx tsc --noEmit
 npx tsx app.tsx
 ```
 
-この例は公開alpha.10で実行できます。保存・再送は、後述の予約サービスで学べます。
+この例は公開alpha版で実行できます。保存・再送は、後述の予約サービスで学べます。
 
 ### SDKを変更する開発者向け
 

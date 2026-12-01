@@ -39,7 +39,7 @@ export function connect(root:ReturnType<typeof createServerRoot>,input:CreateInp
  }
  results.push({version,declarations:true,declarationClient:true,modes:['development','production'],testsPerMode:16});
 }
-const lock=JSON.parse(fs.readFileSync('package-lock.json'));const pkg=lock.packages['node_modules/koyuki'];assert.equal(pkg.version,'0.1.0-alpha.11');assert(pkg.resolved.startsWith('file:'));
+const lock=JSON.parse(fs.readFileSync('package-lock.json'));const pkg=lock.packages['node_modules/koyuki'];assert.equal(pkg.version,process.env.KOYUKI_EXPECTED_VERSION??'0.1.0-alpha.11');assert(pkg.resolved.startsWith('file:'));
 const exports=JSON.parse(fs.readFileSync('node_modules/koyuki/package.json')).exports;
 fs.writeFileSync(path.join(evidence,'result.json'),JSON.stringify({evidence,package:pkg,exports,results,sourceFiles:Object.fromEntries(fs.readdirSync('.').filter(f=>/\.(tsx?|mjs|json)$/.test(f)&&fs.statSync(f).isFile()).map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')]))},null,2));
 fs.writeFileSync('evidence/latest-validation.txt',evidence+'\n');console.log(JSON.stringify({evidence,results},null,2));
