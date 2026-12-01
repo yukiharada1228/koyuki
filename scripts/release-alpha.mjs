@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+
+export const repository = 'yukiharada1228/koyuki';
+export function validateRequest(env) {
+  assert.equal(env.GITHUB_REPOSITORY, repository, 'Unexpected repository');
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch', 'Manual dispatch required');
+  assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Run the workflow from main');
+  assert.match(env.INPUT_COMMIT ?? '', /^[a-f0-9]{40}$/, 'Use a full commit SHA');
+  assert.equal(env.INPUT_COMMIT, env.GITHUB_SHA, 'Requested commit must be the workflow/main commit (provenance must match)');
+  assert.match(env.INPUT_VERSION ?? '', /^\d+\.\d+\.\d+-alpha\.\d+$/, 'Only alpha versions are allowed');
+  assert(['true', 'false'].includes(env.DRY_RUN), 'dry_run must be boolean');
+}
+export function validatePackage(pkg, version) {
+  assert.equal(pkg.name, 'koyuki');
+  assert.equal(pkg.version, version, 'Confirm the checked-out package version');
+  assert.equal(pkg.repository?.url, `git+https://github.com/${repository}.git`);
+  assert.equal(pkg.publishConfig?.tag, 'alpha');
+  assert.equal(pkg.publishConfig?.access, 'public');
+}
+export function successfulCheck(runs, sha) {
+  const run = runs.find(run => run.head_sha === sha && run.head_branch === 'main'
+    && run.event === 'push' && run.status === 'completed' && run.conclusion === 'success'
+    && run.path === '.github/workflows/checks.yml');
+  assert(run, 'The same main commit must have a successful push Checks run before release');
+  return run;
+}
+export function validatePack(pack, version) {
+  assert.equal(pack.name, 'koyuki'); assert.equal(pack.version, version);
+  assert.equal(pack.filename, `koyuki-${version}.tgz`);
+  assert.match(pack.integrity, /^sha512-[A-Za-z0-9+/]+=*$/);
+  assert(pack.files.length > 0);
+  assert(pack.files.every(file => /^dist\/[a-z0-9-]+\.(js|d\.ts)$/.test(file.path)
+    || ['LICENSE', 'README.md', 'package.json'].includes(file.path)), 'Unexpected package file');
+}
+function command(name, args) {
+  const result = spawnSync(name, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(result.status, 0, `${name} failed: ${result.stderr}`);
+  return result.stdout;
+}
+async function registry() {
+  const response = await fetch(`https://registry.npmjs.org/koyuki?release=${Date.now()}`);
+  assert(response.ok, `Registry metadata failed: ${response.status}`);
+  return response.json();
+}
+async function prepare() {
+  const env = process.env; validateRequest(env);
+  assert.equal(command('git', ['rev-parse', 'HEAD']).trim(), env.INPUT_COMMIT);
+  const pkg = JSON.parse(fs.readFileSync('package.json')); validatePackage(pkg, env.INPUT_VERSION);
+  const response = await fetch(`https://api.github.com/repos/${repository}/actions/workflows/checks.yml/runs?head_sha=${env.INPUT_COMMIT}&event=push&branch=main&status=success&per_page=100`, {
+    headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+  });
+  assert(response.ok, `Checks lookup failed: ${response.status}`);
+  const check = successfulCheck((await response.json()).workflow_runs, env.INPUT_COMMIT);
+  const before = await registry();
+  if (env.DRY_RUN === 'false') assert(!Object.hasOwn(before.versions, pkg.version), 'Version already published; never republish');
+  const release = path.join(env.RUNNER_TEMP, 'koyuki-release'); fs.mkdirSync(release, { recursive: true });
+  command('npm', ['ci']);
+  const [pack] = JSON.parse(command('npm', ['pack', '--json', '--pack-destination', release])); validatePack(pack, pkg.version);
+  const data = fs.readFileSync(path.join(release, pack.filename));
+  assert.equal(`sha512-${createHash('sha512').update(data).digest('base64')}`, pack.integrity);
+  const report = { commit: env.INPUT_COMMIT, version: pkg.version, dryRun: env.DRY_RUN === 'true', checks: check.html_url,
+    filename: pack.filename, integrity: pack.integrity, previousLatest: before['dist-tags'].latest };
+  fs.writeFileSync(path.join(release, 'release.json'), JSON.stringify(report, null, 2) + '\n');
+  fs.copyFileSync(new URL(import.meta.url), path.join(release, 'verify.mjs'));
+  console.log(JSON.stringify(report, null, 2));
+  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Alpha release preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
+}
+async function verify() {
+  const release = process.argv[3]; const report = JSON.parse(fs.readFileSync(path.join(release, 'release.json')));
+  for (let attempt = 0; attempt < 36; attempt++) {
+    const data = await registry(), version = data.versions?.[report.version];
+    if (version && data['dist-tags'].alpha === report.version) {
+      assert.equal(data['dist-tags'].latest, report.previousLatest, 'latest changed unexpectedly');
+      assert.equal(version.dist.integrity, report.integrity);
+      const response = await fetch(version.dist.tarball);
+      if (response.ok) {
+        assert.equal(`sha512-${createHash('sha512').update(Buffer.from(await response.arrayBuffer())).digest('base64')}`, report.integrity);
+        console.log(`Verified public koyuki@${report.version}, alpha tag and unchanged latest`); return;
+      }
+      assert.equal(response.status, 404, `Tarball fetch failed: ${response.status}`);
+    }
+    await new Promise(resolve => setTimeout(resolve, 10000));
+  }
+  throw Error('Publish returned, but registry verification timed out; inspect registry before any retry');
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  if (process.argv[2] === 'prepare') await prepare();
+  else if (process.argv[2] === 'verify') await verify();
+  else throw Error('Use prepare or verify /path/to/release');
+}
