@@ -7,6 +7,8 @@ export function checkTypes(root:ReturnType<typeof createServerRoot>,input:Create
  if(false){
   // @ts-expect-error actor and booking IDs are different roles
   const bad:BookingId=actor;void bad;
+  // @ts-expect-error roles are a closed business union
+  <BookingService repository={repository} actor={actor} actorRole="superuser" notify={async()=>{}} clock={Date.now} cancellationHours={24}/>;
   // @ts-expect-error actor cannot enter booking-ID input
   root.execute(creation,{...input,id:actor});
   // @ts-expect-error booking ID cannot enter actor props

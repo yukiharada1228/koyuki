@@ -184,7 +184,7 @@ export async function parityScenario(page, {baseURL, viewport, screenshot}) {
   check((await page.fetch(baseURL+'/missing-parity')).status===404,'404 HTTP status');
   for(const retired of ['/community','/blog','/versions'])check((await page.fetch(baseURL+retired)).status===404,'retired route is absent '+retired);
   await page.goto(baseURL+'/reference/react-server');await page.waitForSelector('main h1');
-  check(await page.evaluate(()=>document.querySelector('article')?.textContent?.includes('この開発版は未公開')&&document.querySelector('article')?.textContent?.includes('submitForActor')),'React reference has version notice and validated example');
+  check(await page.evaluate(()=>document.querySelector('article')?.textContent?.includes('公開alpha.12で利用できます。')&&document.querySelector('article')?.textContent?.includes('submitForActor')),'React reference identifies published alpha.12 and has the validated example');
   await page.goto(baseURL+'/reference/react-server/createServerRoot');await page.waitForSelector('main h1');
   await viewport(1920,1000);await page.click('.toc a[data-depth="3"] >> nth=0');
   await page.waitForFunction(()=>!!document.querySelector('.toc a[data-depth="3"][aria-current="location"]'));check(true,'nested toc follows method navigation');

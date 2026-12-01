@@ -8,10 +8,11 @@ mkdirSync(join(root,'artifacts'),{recursive:true});
 const evidence=mkdtempSync(join(root,'artifacts/booking-authoring-alpha12-'));
 const project=join(evidence,'project'),control=join(evidence,'maintainer-control');
 mkdirSync(project);mkdirSync(control);
-const source=join(root,'scripts/fixtures/booking-alpha11-study');
-for(const file of ['model.ts','domain.ts','ports.ts','repository.ts','use-case.ts','fixtures.ts','main.tsx','http.tsx','serve.tsx','test-support.ts','tsconfig.json'])copyFileSync(join(source,file),join(project,file));
-for(const file of ['app.tsx','domain.test.ts','contracts.test.tsx','capture-boundary.test.ts','test-support.ts','type-contracts.tsx','verify.mjs'])copyFileSync(join(source,file),join(control,file));
-const pkg=JSON.parse(readFileSync(join(source,'package.json')));
+const sourceCommit='5e5251ff8472950a16279a2ab26edd483127b2ec';
+const sourceFile=file=>{const result=spawnSync('git',['show',sourceCommit+':scripts/fixtures/booking-alpha11-study/'+file],{cwd:root,encoding:'utf8'});assert.equal(result.status,0,'Missing frozen study source: '+file);return result.stdout;};
+for(const file of ['model.ts','domain.ts','ports.ts','repository.ts','use-case.ts','fixtures.ts','main.tsx','http.tsx','serve.tsx','test-support.ts','tsconfig.json'])writeFileSync(join(project,file),sourceFile(file));
+for(const file of ['app.tsx','domain.test.ts','contracts.test.tsx','capture-boundary.test.ts','test-support.ts','type-contracts.tsx','verify.mjs'])writeFileSync(join(control,file),sourceFile(file));
+const pkg=JSON.parse(sourceFile('package.json'));
 pkg.name='koyuki-booking-alpha12-authoring-study';pkg.dependencies.koyuki='0.1.0-alpha.12';pkg.scripts={check:pkg.scripts.check,'check:ts6':pkg.scripts['check:ts6'],start:pkg.scripts.start};
 writeFileSync(join(project,'package.json'),JSON.stringify(pkg,null,2)+'\n');
 cpSync(join(root,'website/content'),join(project,'docs'),{recursive:true});
@@ -33,7 +34,7 @@ Allowed: this project, docs snapshot, installed public README and .d.ts; ordinar
 Only edit app.tsx, add participant.test.tsx if useful, and write STUDY.md plus a command log. Do not change supplied core, package/lockfile, docs, configuration or test expectations. Use no any or unchecked type assertions. Record every command and first failures, concepts requiring lookup, required type annotations and remaining handwritten wiring. Do not claim human usability evidence. Run npm run check and npm run check:ts6, and any tests you add. A separate maintainer assessment follows submission.
 `);
 const files={};function collect(dir,base=''){for(const entry of readdirSync(dir,{withFileTypes:true})){const name=join(base,entry.name),file=join(dir,entry.name);if(entry.isDirectory())collect(file,name);else files[name]=createHash('sha256').update(readFileSync(file)).digest('hex');}}collect(project);
-writeFileSync(join(evidence,'manifest.json'),JSON.stringify({preparedAt:new Date().toISOString(),version:pkg.dependencies.koyuki,project,control,files,editable:['app.tsx','participant.test.tsx','STUDY.md','commands.jsonl'],limits:'Procedural isolation; AI study, not human evidence. Existing reference app already implements cancellationHours; it is withheld, not missing functionality.'},null,2)+'\n');
+writeFileSync(join(evidence,'manifest.json'),JSON.stringify({preparedAt:new Date().toISOString(),version:pkg.dependencies.koyuki,sourceCommit,project,control,files,editable:['app.tsx','participant.test.tsx','STUDY.md','commands.jsonl'],limits:'Procedural isolation; AI study, not human evidence. Existing reference app already implements cancellationHours; it is withheld, not missing functionality.'},null,2)+'\n');
 const install=spawnSync('npm',['install','--ignore-scripts','--no-audit','--no-fund'],{cwd:project,encoding:'utf8',maxBuffer:16*1024*1024});
 writeFileSync(join(evidence,'install.log'),(install.stdout??'')+(install.stderr??''));
 assert.equal(install.status,0,'Public package installation failed; see '+evidence);

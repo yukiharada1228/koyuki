@@ -37,7 +37,7 @@ export function connect(root:ReturnType<typeof createServerRoot>,input:CreateInp
   run(tag+'-'+mode+'-tests',process.execPath,['--test',path.join(out,'domain.test.js'),path.join(out,'contracts.test.js'),path.join(out,'capture-boundary.test.js')],{...process.env,NODE_ENV:mode});
   run(tag+'-'+mode+'-demo',process.execPath,[path.join(out,'main.js')],{...process.env,NODE_ENV:mode});
  }
- results.push({version,declarations:true,declarationClient:true,modes:['development','production'],testsPerMode:16});
+ results.push({version,declarations:true,declarationClient:true,modes:['development','production'],testsPerMode:21});
 }
 const lock=JSON.parse(fs.readFileSync('package-lock.json'));const pkg=lock.packages['node_modules/koyuki'];assert.equal(pkg.version,process.env.KOYUKI_EXPECTED_VERSION??'0.1.0-alpha.11');assert(pkg.resolved.startsWith('file:'));
 const exports=JSON.parse(fs.readFileSync('node_modules/koyuki/package.json')).exports;

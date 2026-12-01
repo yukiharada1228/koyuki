@@ -91,7 +91,7 @@ test('unexpected loader exceptions reject, rather than becoming business Result'
 
 test('real HTTP parses unknown bodies, authenticates outside the body and dispatches all three operations',async()=>{
  const {createBookingServer}=await import('./http.js');const h=await setup();
- const api=createBookingServer(h.props,async request=>request.headers.authorization==='Bearer test-alice'?'alice':request.headers.authorization==='Bearer test-bob'?'bob':null);
+ const api=createBookingServer(h.props,async request=>request.headers.authorization==='Bearer test-alice'?{id:'alice',role:'member'}:request.headers.authorization==='Bearer test-bob'?{id:'bob',role:'member'}:null);
  await new Promise<void>(resolve=>api.server.listen(0,'127.0.0.1',resolve));const address=api.server.address();assert(address&&typeof address!=='string');const url='http://127.0.0.1:'+address.port+'/bookings';
  const post=(body:unknown,token='test-alice')=>fetch(url,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)});
  try{
@@ -100,4 +100,58 @@ test('real HTTP parses unknown bodies, authenticates outside the body and dispat
   assert.equal((await post(changeInput(),'test-bob')).status,403);assert.equal((await post(changeInput())).status,200);assert.equal((await post(cancelInput('one','http-cancel',2))).status,200);
   assert.equal(h.repository.read(createInput().id)?.kind,'cancelled');assert.equal(h.repository.metrics.commits,3);
  }finally{await api.close();await h.close();}
+});
+
+test('role props update the shared handler; downgrading retains receipts without double saving',async()=>{
+ const h=await setup({hours:100});try{
+  await h.root.execute(creation,createInput());const input=cancelInput();
+  assert.deepEqual((await h.root.execute(cancellation,input)).result,{ok:false,error:'TooLate'});
+  assert.equal(h.repository.metrics.saveAttempts,1);
+  await h.root.renderAsync(<BookingService {...h.props} actorRole="admin"/>);
+  const approved=await h.root.execute(cancellation,input);assert(approved.result.ok&&approved.result.value.kind==='committed');
+  assert(approved.attempt?.trace?.some(s=>s.step==='validate-booking'&&s.status==='ok'));
+  await h.root.renderAsync(<BookingService {...h.props} actorRole="member"/>);
+  const replay=await h.root.execute(cancellation,input);assert(replay.result.ok&&replay.result.value.kind==='replayed');assert.equal(replay.attempt,null);
+  assert.equal(h.repository.metrics.saveAttempts,2);assert.equal(h.delivered.length,2);
+ }finally{await h.close();}
+});
+
+test('concurrent member and admin roots retain independent permissions',async()=>{
+ const h=await setup({hours:100});try{
+  await h.root.execute(creation,createInput());const admin=await startService({...h.props,actorRole:'admin'});
+  try{
+   const [member,allowed]=await Promise.all([h.root.execute(cancellation,cancelInput('one','member')),admin.execute(cancellation,cancelInput('one','admin'))]);
+   assert.deepEqual(member.result,{ok:false,error:'TooLate'});assert(allowed.result.ok);
+   assert.equal(h.repository.metrics.commits,2);assert.equal(h.delivered.length,2);
+  }finally{await admin.unmountAsync();}
+ }finally{await h.close();}
+});
+
+test('HTTP derives roles from authentication, rejects invalid principals and ignores body escalation',async()=>{
+ const {createBookingServer}=await import('./http.js');const h=await setup({hours:100});
+ const api=createBookingServer(h.props,async request=>request.headers.authorization==='Bearer admin'?{id:'alice',role:'admin'}:request.headers.authorization==='Bearer member'?{id:'alice',role:'member'}:{id:'alice',role:'superuser'});
+ await new Promise<void>(resolve=>api.server.listen(0,'127.0.0.1',resolve));const address=api.server.address();assert(address&&typeof address!=='string');const url='http://127.0.0.1:'+address.port+'/bookings';
+ const post=(body:unknown,token:string)=>fetch(url,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)});
+ try{
+  assert.equal((await post(createInput(),'invalid')).status,401);assert.equal(h.repository.metrics.lookups,0);
+  assert.equal((await post(createInput(),'member')).status,200);
+  const denied=await post({...cancelInput(),role:'admin',actorRole:'admin'},'member');assert.equal(denied.status,409);
+  const deniedReport:unknown=await denied.json();assert(deniedReport&&typeof deniedReport==='object'&&'result'in deniedReport);assert.deepEqual(deniedReport.result,{ok:false,error:'TooLate'});
+  assert.equal(h.repository.metrics.commits,1);assert.equal(h.delivered.length,1);
+  assert.equal((await post(cancelInput(),'admin')).status,200);assert.equal(h.repository.metrics.commits,2);assert.equal(h.delivered.length,2);
+ }finally{await api.close();await h.close();}
+});
+
+test('an in-flight member call retains its original role after an admin render commits',async()=>{
+ const h=await setup({hours:100});try{
+  await h.root.execute(creation,createInput());
+  let release=()=>{},entered=()=>{};const gate=new Promise<void>(resolve=>{release=resolve;});const loading=new Promise<void>(resolve=>{entered=resolve;});
+  const repository={load:async(input:Parameters<typeof h.repository.load>[0])=>{const result=await h.repository.load(input);entered();await gate;return result;},lookup:h.repository.lookup.bind(h.repository),save:h.repository.save.bind(h.repository),deliver:h.repository.deliver.bind(h.repository)};
+  await h.root.renderAsync(<BookingService {...h.props} repository={repository} actorRole="member"/>);
+  const pending=h.root.execute(cancellation,cancelInput('one','pending-member'));
+  try{await loading;await h.root.renderAsync(<BookingService {...h.props} actorRole="admin"/>);}finally{release();}
+  const denied=await pending;assert.deepEqual(denied.result,{ok:false,error:'TooLate'});
+  const allowed=await h.root.execute(cancellation,cancelInput('one','after-admin'));assert(allowed.result.ok);
+  assert.equal(h.repository.metrics.commits,2);
+ }finally{await h.close();}
 });

@@ -1,7 +1,7 @@
 import {ok,err,workflow,type Result} from 'koyuki/core';
-import type {Booking,ActorId,Command,Policy} from './model.js';
+import type {Booking,ActorId,Command,Policy,ActorRole} from './model.js';
 export type RuleError='Forbidden'|'Missing'|'AlreadyExists'|'AlreadyCancelled'|'TooLate'|'InvalidSchedule'|'VersionExhausted'|'Conflict';
-export type Loaded=Readonly<{current:Booking|null;input:Command;actor:ActorId;policy:Policy;now:number}>;
+export type Loaded=Readonly<{current:Booking|null;input:Command;actor:ActorId;actorRole:ActorRole;policy:Policy;now:number}>;
 export function authorize(context:Loaded):Result<Loaded,RuleError> {
  const {current,input,actor}=context;
  if(input.operation==='create')return current?err('AlreadyExists'):ok(context);
@@ -12,10 +12,10 @@ export function authorize(context:Loaded):Result<Loaded,RuleError> {
  return ok(context);
 }
 export function validate(context:Loaded):Result<Loaded,RuleError> {
- const {current,input,policy,now}=context;
+ const {current,input,policy,now,actorRole}=context;
  if(input.operation==='cancel'){
   if(!current)return err('Missing');
-  if(current.startsAt-now<policy.cancellationHours*3600000)return err('TooLate');
+  if(actorRole!=='admin'&&current.startsAt-now<policy.cancellationHours*3600000)return err('TooLate');
  }else if(input.startsAt<=now||!input.title.trim()||!input.room.trim())return err('InvalidSchedule');
  if(current&&current.version>=Number.MAX_SAFE_INTEGER)return err('VersionExhausted');
  return ok(context);

@@ -1,8 +1,8 @@
 import {process,withReplay,ok,type WorkflowCapture} from 'koyuki';
 import {bookingWorkflow,type Loaded} from './domain.js';
-import {parseCommand,type ActorId,type Command,type Policy} from './model.js';
+import {parseCommand,type ActorId,type Command,type Policy,type ActorRole} from './model.js';
 import type {Repository} from './ports.js';
-export function createBookingUseCase(repository:Repository,actor:ActorId,policy:Policy,clock:()=>number){
+export function createBookingUseCase(repository:Repository,actor:ActorId,policy:Policy,clock:()=>number,actorRole:ActorRole='member'){
 
   const capture:WorkflowCapture<string,string>={
    includeNested:true,
@@ -16,7 +16,7 @@ export function createBookingUseCase(repository:Repository,actor:ActorId,policy:
   const decision=process<Loaded>().through(bookingWorkflow);
   const command=process<Command>().effect('booking.load',async(input:Command)=>{
    const loaded=await repository.load(input);
-   return loaded.ok?ok({current:loaded.value,input,actor,policy,now:clock()}):loaded;
+   return loaded.ok?ok({current:loaded.value,input,actor,actorRole,policy,now:clock()}):loaded;
   })
    .effect('booking.decide',decision,(context,booking)=>({input:context.input,booking}))
    .effect('booking.save',context=>repository.save(context.booking,context.input,actor));
