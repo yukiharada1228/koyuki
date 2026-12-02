@@ -4,6 +4,8 @@
 
 ## 公開範囲と互換性
 
+1.0.0以降に維持する具体的な意味、利用側の責任、破壊的変更の判断と試験の対応は[1.xの契約](api-contracts.md)に定めます。以下の公開ゲートと合わせて使います。
+
 公開入口はpackage.jsonのexportsにあるkoyuki、koyuki/core、koyuki/react-server、koyuki/testingの四つです。正確な名前・宣言は[API inventory](../website/api-inventory.json)と各Referenceを基準にします。distの内部ファイルやtoEffect等の非公開実装、artifact、サンプルadapterを安定APIへ含めません。既存の公開関数を、React用の新しい入口に寄せるためだけに削除しません。
 
 1.0.0以降は、公開入口・入力/成功/エラー型・失敗停止・実行回数・例外・再送・観測の契約に破壊的変更があればmajorとします。型だけの変更でも、正しく型付けされた既存コードを拒否するなら互換性の影響を説明します。今回の操作宣言のような不正な接続を拒否する修正も「実行時が同じだから互換」とは扱わず、影響・移行例を記録します。

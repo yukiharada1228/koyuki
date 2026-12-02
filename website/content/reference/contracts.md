@@ -2,6 +2,29 @@
 
 業務の成功、DBのcommit、要求の再送、外部通知の完了は異なる境界です。目的に合うAPIを選び、DBの原子性・認可・重複排除はRepositoryとadapterの契約に置きます。
 
+## 1.xの互換性方針
+
+現在はalphaです。次は1.0.0以降に維持する方針であり、alphaへの遡及保証や安定版の公開を意味しません。
+
+公開入口は`koyuki/core`・`koyuki`・`koyuki/react-server`・`koyuki/testing`です。[公開API一覧](/reference/catalog)の型・関数と、返されたオブジェクトの公開メソッドを対象にします。React中心の教材で省略したAction・Process等も、公開APIである限り互換性の対象です。
+
+| 維持する契約 | 境界と条件 |
+| --- | --- |
+| 型を保った接続 | 操作の入力・成功・エラー型と、Workflowの接続を保つ。unknownの外部入力・ブランド付き業務IDは利用側が検証・定義する |
+| Resultと失敗停止 | 同期Workflowは成功値を渡し、errで後続を止める。想定外のthrow/rejectを暗黙に業務エラーへ変えない |
+| 構成と実行の分離 | JSXで業務ハンドラーを登録し、executeで呼ぶ。renderAsyncはReactのcommitと登録検査を待つが、業務I/Oの完了待ちではない |
+| 一回の実行と保存 | 正常経路のmutationでsaveを一度呼び、失敗した前段の後は呼ばない。root.executeだけで保存や再送を追加しない |
+| 要求とrootの寿命 | 開始済みの呼出しは元のハンドラーを保持し、unmount後の新規受付を拒否。共有Actorの上書きや外側の可変データを要求ごとに分離する責任は利用側にある |
+| receiptによる再送 | foundではcommandを実行せず、missingではその呼出しで一度実行。明示した条件でのみ再照会し、commandを二回目に実行しない。DBのCASとreceipt原子性はRepositoryが保証する |
+| 結果と観測の区別 | reportの公開構造と最終結果・attemptの区別を維持。Workflowのcapture例外と、Process/ReplayのobservationErrorsは異なる契約として保つ |
+| 保存と通知の区別 | 原子的保存と配送を明示した構成では、保存失敗で配送せず、通知失敗でも保存済み成功を保持。自動配送や外部exactly-onceの保証ではない |
+
+公開入口の削除、対応入力の縮小、入力・成功・エラー型や失敗・再送の意味の破壊的変更はmajorで扱います。既存の網羅的なエラー処理を壊すUnion分岐の追加や、対応環境の最低条件の引上げも対象です。互換な追加はminor、公開型・動作を保つ修正はpatchとします。型だけの修正を無条件にpatchとは扱いません。
+
+操作・request・eventの安定名は永続化の意味を持つため、Symbolや自動採番へ置き換えません。一方、Error.messageの全文、stack trace、内部のEffect構成、診断用の表示書式は固定しません。公開のResultタグやreport・エラークラスの公開プロパティと、診断の文面を区別してください。
+
+任意の関数の純粋性、業務順序・必要データ・配送先の自動推測、任意DBの原子性は約束しません。業務ルールとadapterの責任を明示した上で、以下の境界を組み立てます。
+
 ## APIを選ぶ
 
 | 目的 | API・説明 | 接続先が保証すること |
