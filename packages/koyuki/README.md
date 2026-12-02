@@ -5,7 +5,7 @@
 | 入口 | 実装 | 責務 |
 | --- | --- | --- |
 | `koyuki` | [src/index.ts](src/index.ts) | 取得・計算・保存を含む業務実行 |
-| `koyuki/core` | [src/core.ts](src/core.ts) | DomainのResult・Workflow・検証 |
+| `koyuki/core` | [src/core.ts](src/core.ts) | DomainのResult・Workflow |
 | `koyuki/react-server` | [src/react-server.ts](src/react-server.ts) | Reactによる構成と操作の受付 |
 | `koyuki/testing` | [src/testing.ts](src/testing.ts) | モデル探索と反例の検査 |
 

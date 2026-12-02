@@ -8,6 +8,12 @@
 
 戻り値は`ServerOperationDefinition<Input, Output>`で、`name`と`Component`を持ちます。`Component`の`onExecute`は`(input: Input) => Output`です。宣言オブジェクトは固定され、同名の別宣言を代わりにexecuteへ渡しても登録済みとは扱いません。
 
+## 型を保ったまま共有する
+
+未公開の修正では、宣言のInput・Outputを代入で変更することも拒否します。たとえば数値入力の宣言を`ServerOperationDefinition<unknown, number>`へ広げたり、unknownの出力をnumberへ狭めたりできません。同じ型の別名やReturnTypeによる利用は維持します。
+
+宣言を共通の型へ無理に広げず、元の宣言をそのままexportしてください。異種の操作を扱う外部境界では、検証済み入力から個々の宣言を選びます。型アサーションで検査を外さないでください。この制約は型検査用で、永続名や実行時の操作identityをSymbolへ変更するものではありません。
+
 ## 使用例
 
 [公開importで実行する例](/reference/react-server#実行できる例)では、`Parameters<typeof submit.run>[0]`から業務関数の入力を取り出し、`Omit<…, 'actor'>`でContextから供給する操作者だけを除きます。`ReturnType<typeof submit.run>`で業務結果も再利用し、入力フィールドを再定義せずにハンドラーとexecuteを接続しています。不正な入力の拒否も型検査します。

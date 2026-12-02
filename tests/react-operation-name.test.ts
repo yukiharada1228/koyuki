@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement, Fragment } from 'react';
-import { createServerRoot, defineServerOperation, ServerOperation } from '../packages/koyuki/src/react-server.js';
+import { createServerRoot, defineServerOperation, ServerOperation, type ServerOperationDefinition } from '../packages/koyuki/src/react-server.js';
 
 test('typed operation names reject blank or padded stable identities without normalization', () => {
   for (const name of ['', ' ', '\n', ' approve', 'approve ', '\texpense.approve.v1'])
@@ -110,5 +110,25 @@ test('typed execution rejects names while the explicit name boundary remains unk
     const untyped: unknown = await root.executeByName('typed', 2);
     assert.equal(untyped, 3);
     assert.equal(calls, 2);
+  } finally { await root.unmountAsync(); }
+});
+
+
+test('operation aliases retain exact input and output contracts', async () => {
+  const number = defineServerOperation<number, number>('variance.number');
+  const unknown = defineServerOperation<number, unknown>('variance.unknown');
+  const alias: ServerOperationDefinition<number, number> = number;
+  if (false) {
+    // @ts-expect-error an alias must not let strings reach a numeric handler
+    const widened: ServerOperationDefinition<unknown, number> = number;
+    // @ts-expect-error an unknown result cannot be promised as a number
+    const narrowed: ServerOperationDefinition<number, number> = unknown;
+    void widened; void narrowed;
+  }
+  const root = createServerRoot();
+  try {
+    await root.renderAsync(createElement(number.Component, {onExecute: n => n + 1}));
+    const result: number = await root.execute(alias, 1);
+    assert.equal(result, 2);
   } finally { await root.unmountAsync(); }
 });

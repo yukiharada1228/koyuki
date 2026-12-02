@@ -14,8 +14,13 @@ export function ServerOperation<Input, Output>(props: ServerOperationProps<Input
   return createElement('koyuki-operation', props);
 }
 
+// Type-only variance witness: no runtime symbol, registry or persistent identity.
+declare const operationTypes: unique symbol;
+
 /** A reusable typed identity, shared by JSX registration and dispatch. */
 export interface ServerOperationDefinition<Input, Output> {
+  /** Prevent assignment from changing the operation input or promised output. */
+  readonly [operationTypes]?: (input: Input) => Output;
   readonly name: string;
   readonly Component: (props: { readonly onExecute: (input: Input) => Output }) => ReactElement;
 }

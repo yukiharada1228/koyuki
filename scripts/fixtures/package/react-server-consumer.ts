@@ -1,6 +1,6 @@
 
 import { createElement, Fragment, useState, useEffect, createContext, useContext } from 'react';
-import { createServerRoot, ServerOperation, defineServerOperation } from 'koyuki/react-server';
+import { createServerRoot, ServerOperation, defineServerOperation, type ServerOperationDefinition } from 'koyuki/react-server';
 import { workflow, ok } from 'koyuki';
 const Actor = createContext('anonymous');
 const business = workflow('approve', (input: number) => ok(input + 1));
@@ -47,3 +47,20 @@ try {
   if (await duplicateRoot.execute(first, undefined) !== 1) throw Error('Corrected tree did not recover');
 } finally { await duplicateRoot.unmountAsync(); }
 console.log('React server consumer passed');
+
+const numeric = defineServerOperation<number, Promise<number>>('public.variance');
+const unknownOutput = defineServerOperation<number, Promise<unknown>>('public.unknown');
+export const numericAlias: ServerOperationDefinition<number, Promise<number>> = numeric;
+if (false) {
+  // @ts-expect-error distributed declarations must preserve input invariance
+  const widened: ServerOperationDefinition<unknown, Promise<number>> = numeric;
+  // @ts-expect-error distributed declarations must preserve output invariance
+  const narrowed: ServerOperationDefinition<number, Promise<number>> = unknownOutput;
+  void widened; void narrowed;
+}
+const typedRoot = createServerRoot();
+try {
+  await typedRoot.renderAsync(createElement(numeric.Component, {onExecute: async n => n + 1}));
+  const value: number = await typedRoot.execute(numericAlias, 1);
+  if (value !== 2) throw Error('Typed alias changed execution');
+} finally { await typedRoot.unmountAsync(); }

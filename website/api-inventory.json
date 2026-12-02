@@ -497,7 +497,7 @@
     "module": "react-server",
     "route": "/reference/react-server/defineServerOperation",
     "declarations": [
-      "interface ServerOperationDefinition<Input, Output> {\n    readonly name: string;\n    readonly Component: (props: {\n        readonly onExecute: (input: Input) => Output;\n    }) => ReactElement;\n}"
+      "interface ServerOperationDefinition<Input, Output> {\n    /** Prevent assignment from changing the operation input or promised output. */\n    readonly [operationTypes]?: (input: Input) => Output;\n    readonly name: string;\n    readonly Component: (props: {\n        readonly onExecute: (input: Input) => Output;\n    }) => ReactElement;\n}"
     ]
   },
   {
