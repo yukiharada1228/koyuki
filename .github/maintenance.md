@@ -1,0 +1,83 @@
+# Repository maintenance
+
+Reference: [VideoQ](https://github.com/videoq-jp/videoq/tree/232f980140641bc7bb25b5b32b5313078777e2e9/.github),
+reviewed on 2026-12-03. We reuse its separation of PR validation, dependency
+authorization, security scanning, and publication. Deployment, Terraform, GPU,
+runtime-generation and AI repair controllers do not apply to this npm library.
+
+## Updates and checks
+
+| Mechanism | Scope |
+| --- | --- |
+| Dependabot, Monday 09:00 JST | Root npm manifest/lockfile and SHA-pinned Actions |
+| CodeQL | JavaScript/TypeScript and Actions; main, PRs, weekly and manual |
+| Dependency Review | New moderate-or-higher known vulnerabilities in PR dependency changes |
+| Checks | Existing full test/package/Workers/docs suite plus automation policy tests |
+| Repository security settings | Dependabot alerts/security updates, secret scanning/push protection, private vulnerability reports |
+
+Root npm updates have a seven-day cooldown for ordinary version updates. React,
+its renderer, and type packages are grouped for compatibility review. Security
+updates are grouped separately. Versioned study consumers are fixed acceptance
+baselines, not independently floating applications; do not automatically bump
+their Koyuki pins. `examples/react-server-bookings` uses the local package and its
+separate development tools remain manually maintained.
+
+## Auto-merge
+
+Native GitHub auto-merge is enabled only for signed, same-repository Dependabot
+PRs to main, changing **only** the root npm manifests, with stable patch/minor
+changes to existing development dependencies. All other package fields must stay
+identical. React/renderer/types, runtime/peer dependencies, majors, prereleases,
+0.x minor transitions, additions/removals, tag requirements, lockfile-only and
+Actions updates require human review. `latest` tool pins are not automatically
+converted into a version policy. Transitive lockfile updates still run the full CI.
+
+The write-capable `pull_request_target` workflow reads policy from main and PR
+data from GitHub APIs. It never installs, imports or executes PR code. Every
+commit must retain Dependabot authorship and a verified signature. Head changes
+during authorization fail closed. It enables native squash auto-merge; it does
+not directly merge, bypass required checks, or submit an approval.
+
+main requires a PR, current-branch checks (`current`, both CodeQL jobs, and
+`Dependency Review`), resolved conversations, and blocks deletion/force pushes.
+No mandatory approval count is configured for this single-maintainer repository.
+No actor bypasses these rules. Auto-merge authorization is not a security review
+of the package's upstream source.
+
+Stop one PR with the `no-automerge` label. Set repository variable
+`DEPENDABOT_AUTOMERGE_ENABLED=false` to stop new authorizations; **also cancel any
+already enabled auto-merges** in GitHub. A variable change alone emits no PR
+event. Unsetting the variable also fails closed.
+
+## Publication and recovery
+
+The existing manual npm OIDC workflow and its npm environment are unchanged.
+Dependency PRs never publish packages or receive npm credentials. Publication
+still requires an exact current-main SHA and a successful **push** Checks run
+for that SHA. GitHub-token-generated events can suppress subsequent workflows;
+if a bot merge has no push Checks run, do not weaken this release gate. Make the
+next reviewed release commit through the normal maintainer-driven PR merge and
+verify its push Checks before dispatching publication.
+
+Failed scans/checks block merge; fix or review the update rather than bypassing
+checks. A configuration-only change does not release a new npm version. GitHub's
+Dependabot service owns discovery/PR creation; there is no custom package crawler,
+polling queue or privileged AI repair worker.
+
+## Local validation
+
+```sh
+node --test .github/automation/*.test.cjs
+actionlint .github/workflows/*.yml
+npm run check
+git diff --check
+```
+
+External settings are not encoded by YAML: repository auto-merge/branch deletion,
+main protection, Dependabot security settings and the enable variable must also
+be configured through GitHub. The implementation report records their state.
+
+Official references:
+- https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions
+- https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configuring-advanced-setup-for-code-scanning
+- https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow
