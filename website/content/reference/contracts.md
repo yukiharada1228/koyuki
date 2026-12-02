@@ -4,7 +4,7 @@
 
 ## 1.xの互換性方針
 
-1.0.0-rc.1で、次の1.0.0以降に維持する方針を確定します。alphaへの遡及保証や安定版の公開を意味しません。
+1.0.0-rc.1で、次の1.0.0以降に維持する方針を確定しました。alphaへの遡及保証や安定版の公開を意味しません。
 
 公開入口は`koyuki/core`・`koyuki`・`koyuki/react-server`・`koyuki/testing`です。[公開API一覧](/reference/catalog)の型・関数と、返されたオブジェクトの公開メソッドを対象にします。React中心の教材で省略したAction・Process等も、公開APIである限り互換性の対象です。
 

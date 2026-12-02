@@ -50,3 +50,22 @@ KOYUKI_PACKAGE_SPEC=koyuki@1.0.0-rc.1 node scripts/react-server-bookings.mjs --v
 ```
 
 型と宣言client、React最低版、正常・失敗停止・保存回数、SQLite/CAS/receipt/outbox/再送、プロセス停止後の返金回復、Workers専用型・ローカルD1、掲載教材を確認します。候補SHAのCI、dry run、公開run、配布ハッシュとpublic consumerの結果はartifacts/release-rc1/へ保持します。公開前の候補検査だけで、公開配布検証済みとは扱いません。
+
+## 公開・配布物検証の結果
+
+2026-12-03 JSTに`koyuki@1.0.0-rc.1`をrcタグへ公開しました。公開元は`e7d780f2e133682b8fa80569ea136743a75ddc5a`です。契約文書は`69e56ec`で独立してコミットし、RC準備とともにmainへpushしています。
+
+- [同一SHAのChecks](https://github.com/yukiharada1228/koyuki/actions/runs/46933896997)：成功。642テスト、23件の公開ポリシー検査、86件の文書検査、配布物・Workers・ブラウザ回帰を含みます。
+- [公開dry run](https://github.com/yukiharada1228/koyuki/actions/runs/46934252836)：成功。版・SHA・channel・配布内容を確認しました。
+- [OIDC公開と配布ハッシュ検証](https://github.com/yukiharada1228/koyuki/actions/runs/46934309885)：成功。公開tarballは公開runのCI成果物とSHA-512が一致し、provenanceにも公開元SHAが記録されています。
+- タグはrc=1.0.0-rc.1、alpha=0.1.0-alpha.13、latest=0.1.0-alpha.0です。rc以外は変更していません。
+- 上記6種類の公開tarball検査はすべて成功しました。React 19.3.0/19.3.1・TS6/7・開発/本番の8構成、予約の29契約、SQLiteの再起動回復、Workers専用型・ローカルworkerd/D1、Quick Start、掲載教材と生成宣言clientを確認しています。
+- 公開RCと公開alpha.13を直接比較し、58個の実行・宣言ファイル、公開exports、依存版の一致も確認しました。
+
+最初のCIでは、Referenceへ契約リンクを追加したため既存のブラウザ検査の部分一致セレクターが二件に一致しました。対象の永続再送リンクを明示し、期待値やリンクを削除せずに修正しています。ego-browserで両リンクの見出しフォーカスを確認し、その後のCI全体も成功しました。
+
+ローカルとCIのgzip archiveには差がありましたが、解凍したtar本体・ファイル一覧・全ファイルは一致しました。公開物の照合基準には実際の公開runのCI成果物を使っています。ローカルtgzのハッシュで公開物を証明したとは扱いません。
+
+検証記録はartifacts/release-rc1/のpublic-integrity.json、public-*.log、public-runtime-comparison.json、provenance-statement.jsonへ保持しています。独立consumerはartifacts/booking-alpha11-consumer-87STmL/consumer、artifacts/react-workers-package-ESeSds、artifacts/quick-start-package-qp96jY/consumerへ保存しました。artifactはローカルの検証記録で、npm配布やcloneには含みません。この結果の追記コミットは公開元SHAとは別です。
+
+これはRCの公開と検証の完了です。安定版1.0.0の公開、latestへの昇格、本番デプロイ、人間や第三者本番利用による評価は行っていません。
