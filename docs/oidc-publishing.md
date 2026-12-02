@@ -1,51 +1,52 @@
-# npm alpha releases with GitHub OIDC
+# npm prereleases with GitHub OIDC
 
-Koyuki uses a manually started `Publish alpha` workflow. GitHub supplies a short-lived OIDC identity to npm; no npm publishing token or npm password is stored in GitHub secrets. This workflow only publishes the `alpha` tag. It never changes `latest` or bumps a version automatically.
+Koyuki uses the manually dispatched **Publish prerelease** workflow. Choose `alpha` or `rc` explicitly. The version suffix, workflow channel and package.json publishConfig.tag must agree. Stable versions, beta, latest, mismatches and noncanonical versions are rejected. The workflow never bumps a version or promotes to latest.
 
-## Configuration
+## Trust configuration
 
-The npm Trusted Publisher must match all of:
+- Package: koyuki
+- Provider: GitHub Actions, GitHub-hosted runner
+- Repository: yukiharada1228/koyuki
+- Workflow filename: publish.yml (unchanged when RC support was added)
+- Environment: npm, restricted to main
+- Allowed action: direct npm publish
 
-- Package: `koyuki`
-- Provider: GitHub Actions (GitHub-hosted runner)
-- Repository: `yukiharada1228/koyuki`
-- Workflow filename: `publish.yml` (not the full path)
-- Environment: `npm`
-- Allowed action: direct `npm publish`
+Only the publisher job receives id-token: write. Preparation has read-only repository/Actions permissions. Actions are pinned, release jobs use no package-manager cache, and no long-lived npm token is passed. Node 26 supplies the npm CLI. [npm's official trusted publishing guide](https://docs.npmjs.com/trusted-publishers/) describes supported providers and CLI prerequisites.
 
-The GitHub `npm` environment allows deployment only from the `main` branch. The publisher job alone receives `id-token: write`. The preparation job has read-only repository/Actions access, and the release jobs use no package-manager cache. Actions are pinned to commits. Node 26 supplies a compatible npm CLI; npm trusted publishing requires npm >=11.5.1 and Node >=22.14.0.
+The initial trusted publisher has already completed real alpha publication. Changing the workflow display name, channel input or artifact name does not change the configured workflow filename. Dry runs still do not exercise OIDC publication; a successful real RC publish is recorded separately.
 
-Official reference: [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+## Channel policy
 
-Initial registration or changes to npm account settings may require a one-time passkey confirmation. Subsequent direct publishes through the registered workflow do not require an interactive npm login. A new trusted publisher must complete its first successful publish within **2 days**; otherwise npm expires it. A dry run does not satisfy that requirement. Do not claim OIDC publication has been tested until a real new version is published through it.
+| Channel | Example version | Updated npm tag | Must remain unchanged |
+| --- | --- | --- | --- |
+| alpha | 0.1.0-alpha.14 | alpha | rc, latest |
+| rc | 1.0.0-rc.1 | rc | alpha, latest |
 
-## Start a release
+The explicit npm tag is taken from the validated release artifact, not inferred from SemVer ordering. See [npm dist-tag](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). Both channels share one concurrency group and do not cancel a release in progress. This workflow intentionally cannot publish stable 1.0.0 or update latest.
 
-1. Update the package version and lockfile in a normal reviewed commit. Use an alpha version, such as `0.1.0-alpha.12`. Update README/release notes to reflect what is actually published.
-2. Push to `main` and wait for **Checks** to succeed on that exact commit.
-3. Open GitHub Actions → **Publish alpha** → **Run workflow**. Keep the branch at `main`; enter its full 40-character commit SHA and exact package version.
-4. Leave `dry_run` enabled first. Preparation validates the request, successful same-SHA push Checks, package identity and archive contents. It builds and uploads an `alpha-release` artifact, and skips the publisher job.
-5. To publish, manually dispatch again for the same current-main SHA/version with `dry_run` disabled. An already-published version is rejected. Preparation builds once; the publisher consumes that run's immutable artifact and executes `npm publish ... --tag alpha --access public` using OIDC.
+## Release steps
 
-The requested SHA must equal the workflow run's SHA. This deliberately prevents running a current workflow while claiming provenance for an older package commit. If main advances between dispatches, validate the new current-main commit instead. Releases are serialized; an in-progress release is not canceled by another dispatch.
-
-CLI equivalent (replace the placeholders; this is a dry run):
+1. Update version and lockfile, set publishConfig.tag to the corresponding channel, and prepare release notes, supported environments and migration instructions.
+2. Commit and push to main. Wait for push **Checks** on that exact SHA to succeed.
+3. Dispatch publish.yml on main with full commit SHA, exact version, matching channel and dry_run=true.
+4. Preparation validates repository/branch/SHA, same-commit Checks, package identity and archive contents. It uploads prerelease-release and skips publication.
+5. Dispatch the same main SHA/version/channel with dry_run=false. Already-published versions are rejected. Preparation builds an artifact; the publisher downloads that artifact and verifies SHA/version/channel/dry-run status and archive SHA-512 before invoking npm.
+6. Verify registry metadata, the selected channel, unchanged other channel/latest, downloaded tarball integrity, provenance and isolated public-package consumers.
 
 ```sh
 gh workflow run publish.yml --ref main \
   -f commit=FULL_MAIN_COMMIT_SHA \
-  -f version=0.1.0-alpha.12 \
+  -f version=1.0.0-rc.1 \
+  -f channel=rc \
   -f dry_run=true
 ```
 
-## Verification and failures
+If main advances between dispatches, validate its new commit first. Requested SHA, checked-out SHA and workflow SHA must match; an older successful run is not a substitute. The same-commit check reads the latest 100 workflow runs without search-index filters, then validates exact SHA/main/push/completed-success/Checks locally. An absent match fails closed.
 
-The workflow verifies the published metadata and downloaded tarball's SHA-512 against the prepared artifact, checks `alpha`, and confirms that the prior `latest` value remains unchanged. npm also generates provenance for supported public GitHub OIDC publishes automatically.
+## Validation and recovery
 
-Registry/CDN propagation can delay verification. A failed verification does not prove that publishing failed: inspect the package/version before retrying. Never increment or republish just because a verification step timed out. An expired trusted publisher must be recreated; repository/workflow/environment mismatches can cause authentication failures.
+`node --test scripts/release-prerelease.test.mjs` verifies both channels, wrong SHA/branch/version/tag, unsafe archive names and files, artifact identity, content hash, unchanged other tags and the actual arguments passed to an isolated fake npm publisher. No real publish occurs in that test. Checks runs this policy suite.
 
-`node --test scripts/release-alpha.test.mjs` checks the release policy, including wrong SHA, non-main dispatch, missing/failed CI, non-alpha versions, wrong package identity and unexpected archive files. `Checks` runs this test. Dry-run success verifies preparation and the publish-job skip, but does not exercise the OIDC token exchange or actual publish authorization.
+Registry/CDN propagation may delay metadata. A failed verification does not imply publication failed. Inspect exact registry version, tags and workflow before retrying; never increment or republish just because observation timed out. Preserve the prepared artifact and report. An expired/mismatched Trusted Publisher must be diagnosed separately; do not add a long-lived token as a silent fallback.
 
-Current setup evidence is retained locally under `artifacts/oidc-setup/`. No new package version is published as part of configuring or dry-running this workflow.
-
-Checks lookup reads the latest 100 workflow runs without search-index filters, then verifies exact SHA, main branch, push event, completed success and Checks workflow locally. This avoids freshly completed runs being omitted by GitHub search filters. If no exact match is present, preparation fails closed; an older successful commit never substitutes.
+Historical alpha evidence remains under artifacts/oidc-setup/ and artifacts/release-alpha13/. RC evidence is under artifacts/release-rc1/. These local ignored artifacts contain validation records, not bearer tokens, and are not shipped in the package.

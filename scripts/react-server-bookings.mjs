@@ -12,7 +12,7 @@ try {
   const consumer = verify ? join(temp, 'consumer') : resolve(requested);
   if (existsSync(consumer)) throw Error('Refusing to overwrite an existing directory');
   run('npm', ['run', 'build']);
-  const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp]))[0];
+  const packed = JSON.parse(run('npm', ['pack', ...(process.env.KOYUKI_PACKAGE_SPEC ? [process.env.KOYUKI_PACKAGE_SPEC] : []), '--ignore-scripts', '--json', '--pack-destination', temp]))[0];
   mkdirSync(consumer);
   cpSync(join(root, 'examples/react-server-bookings'), consumer, { recursive: true, filter: path => !/(?:node_modules|package-lock\.json|\.tgz)(?:\/|$)/.test(path) });
   cpSync(join(temp, packed.filename), join(consumer, 'koyuki-development.tgz'));

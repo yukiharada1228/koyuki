@@ -12,7 +12,7 @@ const evidence = mkdtempSync(join(root, 'artifacts/quick-start-package-'));
 const consumer = verify ? join(evidence, 'consumer') : resolve(requested);
 try {
   run('npm', ['run', 'build']);
-  const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', evidence]))[0];
+  const packed = JSON.parse(run('npm', ['pack', ...(process.env.KOYUKI_PACKAGE_SPEC ? [process.env.KOYUKI_PACKAGE_SPEC] : []), '--ignore-scripts', '--json', '--pack-destination', evidence]))[0];
   mkdirSync(consumer);
   copyFileSync(join(evidence, packed.filename), join(consumer, 'koyuki-development.tgz'));
   for (const name of ['react-server-domain.ts', 'react-server.tsx', 'react-server-check.ts'])

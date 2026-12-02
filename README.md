@@ -3,7 +3,9 @@
 本物のReactで業務サービスを組み立てる、TypeScriptの業務フレームワークです。
 Reactがコンポーネント・Context・Hooks・再レンダーを担当し、Koyukiが画面の代わりに業務操作の受付を登録・更新・解除します。検証・状態遷移・取得・保存・再送は、独立した業務関数とEffectの実行基盤へ接続します。
 
-**公開版はnpmの`alpha`タグから導入できます。** 内部captureと再送の改善は0.1.0-alpha.11以降に含まれます。HooksとJSXはReactから利用します。公開版の番号は`npm view koyuki dist-tags`、checkoutの番号は`package.json`で確認できます。
+**RC候補は`koyuki@1.0.0-rc.1`、alphaは`koyuki@alpha`で区別します。** 内部captureと再送の改善は0.1.0-alpha.11以降に含まれます。HooksとJSXはReactから利用します。公開版の番号は`npm view koyuki dist-tags`、checkoutの番号は`package.json`で確認できます。
+
+1.0.0に向けた[契約・対応環境・移行案内](https://github.com/yukiharada1228/koyuki/blob/main/docs/release-1.0.0-rc.1.md)を確認してください。RCは安定版の公開やlatestへの昇格ではありません。
 
 ## 最初のサービスを動かす
 
@@ -14,7 +16,7 @@ mkdir my-koyuki
 cd my-koyuki
 npm init -y
 npm pkg set type=module
-npm install koyuki@alpha react@19.3.1
+npm install koyuki@1.0.0-rc.1 react@19.3.1
 npm install -D typescript@7.0.2 tsx@4.23.15 @types/react@19.3.0
 ```
 

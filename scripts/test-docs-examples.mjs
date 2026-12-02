@@ -8,7 +8,7 @@ function run(cmd,args,cwd=temp){const r=spawnSync(cmd,args,{cwd,encoding:'utf8'}
 let passed=false;
 try {
  run('npm',['run','build'],root);
- const packed=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination',temp],root))[0];
+ const packed=JSON.parse(run('npm',['pack',...(process.env.KOYUKI_PACKAGE_SPEC?[process.env.KOYUKI_PACKAGE_SPEC]:[]),'--ignore-scripts','--json','--pack-destination',temp],root))[0];
  writeFileSync(join(temp,'package.json'),JSON.stringify({private:true,type:'module',dependencies:{koyuki:`file:./${packed.filename}`,valibot:'1.5.0'},devDependencies:{typescript:'7.0.2',tsx:'4.23.15','@types/react':'^19.3.0'}}));
  const readmeExamples=[...readFileSync(join(root,'README.md'),'utf8').matchAll(/```tsx\r?\n([\s\S]*?)```/g)];
  if(!readmeExamples.length)throw Error('README has no executable React example');

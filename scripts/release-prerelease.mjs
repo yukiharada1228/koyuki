@@ -6,20 +6,28 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 export const repository = 'yukiharada1228/koyuki';
+export function releaseChannel(version) {
+  const part = '(?:0|[1-9]\\d*)';
+  const match = new RegExp(`^${part}\\.${part}\\.${part}-(alpha|rc)\\.${part}$`).exec(version ?? '');
+  assert(match, 'Only canonical alpha or rc versions are allowed');
+  return match[1];
+}
 export function validateRequest(env) {
   assert.equal(env.GITHUB_REPOSITORY, repository, 'Unexpected repository');
   assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch', 'Manual dispatch required');
   assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Run the workflow from main');
   assert.match(env.INPUT_COMMIT ?? '', /^[a-f0-9]{40}$/, 'Use a full commit SHA');
   assert.equal(env.INPUT_COMMIT, env.GITHUB_SHA, 'Requested commit must be the workflow/main commit (provenance must match)');
-  assert.match(env.INPUT_VERSION ?? '', /^\d+\.\d+\.\d+-alpha\.\d+$/, 'Only alpha versions are allowed');
+  assert(['alpha', 'rc'].includes(env.INPUT_CHANNEL), 'Select alpha or rc explicitly');
+  assert.equal(releaseChannel(env.INPUT_VERSION), env.INPUT_CHANNEL, 'Version and channel must match');
   assert(['true', 'false'].includes(env.DRY_RUN), 'dry_run must be boolean');
 }
-export function validatePackage(pkg, version) {
+export function validatePackage(pkg, version, channel) {
+  assert.equal(releaseChannel(version), channel);
   assert.equal(pkg.name, 'koyuki');
   assert.equal(pkg.version, version, 'Confirm the checked-out package version');
   assert.equal(pkg.repository?.url, `git+https://github.com/${repository}.git`);
-  assert.equal(pkg.publishConfig?.tag, 'alpha');
+  assert.equal(pkg.publishConfig?.tag, channel);
   assert.equal(pkg.publishConfig?.access, 'public');
 }
 export function successfulCheck(runs, sha) {
@@ -50,7 +58,7 @@ async function registry() {
 async function prepare() {
   const env = process.env; validateRequest(env);
   assert.equal(command('git', ['rev-parse', 'HEAD']).trim(), env.INPUT_COMMIT);
-  const pkg = JSON.parse(fs.readFileSync('package.json')); validatePackage(pkg, env.INPUT_VERSION);
+  const pkg = JSON.parse(fs.readFileSync('package.json')); validatePackage(pkg, env.INPUT_VERSION, env.INPUT_CHANNEL);
   // Search-index filters can omit newly completed runs. Read the latest page, then
   // enforce the exact SHA/main/push/success/workflow contract in successfulCheck.
   // If the matching run is absent from this bounded page, preparation fails closed.
@@ -66,24 +74,50 @@ async function prepare() {
   const [pack] = JSON.parse(command('npm', ['pack', '--json', '--pack-destination', release])); validatePack(pack, pkg.version);
   const data = fs.readFileSync(path.join(release, pack.filename));
   assert.equal(`sha512-${createHash('sha512').update(data).digest('base64')}`, pack.integrity);
-  const report = { commit: env.INPUT_COMMIT, version: pkg.version, dryRun: env.DRY_RUN === 'true', checks: check.html_url,
-    filename: pack.filename, integrity: pack.integrity, previousLatest: before['dist-tags'].latest };
+  const report = { commit: env.INPUT_COMMIT, version: pkg.version, channel: env.INPUT_CHANNEL, dryRun: env.DRY_RUN === 'true', checks: check.html_url,
+    filename: pack.filename, integrity: pack.integrity, previousTags: Object.fromEntries(['latest', 'alpha', 'rc'].filter(tag => Object.hasOwn(before['dist-tags'], tag)).map(tag => [tag, before['dist-tags'][tag]])) };
   fs.writeFileSync(path.join(release, 'release.json'), JSON.stringify(report, null, 2) + '\n');
   fs.copyFileSync(new URL(import.meta.url), path.join(release, 'verify.mjs'));
   console.log(JSON.stringify(report, null, 2));
-  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Alpha release preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
+  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Prerelease preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nChannel: ${report.channel}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
+}
+/** The publisher validates the downloaded artifact before invoking npm. */
+export function validatePreparedRelease(report, env) {
+  validateRequest(env);
+  assert.equal(env.DRY_RUN, 'false');
+  assert.equal(report.dryRun, false);
+  assert.equal(report.commit, env.GITHUB_SHA);
+  assert.equal(report.version, env.INPUT_VERSION);
+  assert.equal(report.channel, env.INPUT_CHANNEL);
+  assert.equal(report.filename, `koyuki-${report.version}.tgz`);
+  assert.match(report.integrity, /^sha512-[A-Za-z0-9+/]+=*$/);
+}
+export function publishedMetadataReady(data, report) {
+  assert.equal(releaseChannel(report.version), report.channel);
+  const version = data.versions?.[report.version];
+  if (!version || data['dist-tags']?.[report.channel] !== report.version) return false;
+  for (const tag of ['latest', 'alpha', 'rc']) {
+    if (tag !== report.channel) assert.equal(data['dist-tags'][tag], report.previousTags[tag], `${tag} changed unexpectedly`);
+  }
+  assert.equal(version.dist.integrity, report.integrity);
+  return true;
+}
+async function publish() {
+  const report = JSON.parse(fs.readFileSync('release.json'));
+  validatePreparedRelease(report, process.env);
+  const bytes = fs.readFileSync(report.filename);
+  assert.equal(`sha512-${createHash('sha512').update(bytes).digest('base64')}`, report.integrity);
+  console.log(command('npm', ['publish', report.filename, '--tag', report.channel, '--access', 'public', '--ignore-scripts', '--registry', 'https://registry.npmjs.org/']));
 }
 async function verify() {
   const release = process.argv[3]; const report = JSON.parse(fs.readFileSync(path.join(release, 'release.json')));
   for (let attempt = 0; attempt < 36; attempt++) {
     const data = await registry(), version = data.versions?.[report.version];
-    if (version && data['dist-tags'].alpha === report.version) {
-      assert.equal(data['dist-tags'].latest, report.previousLatest, 'latest changed unexpectedly');
-      assert.equal(version.dist.integrity, report.integrity);
+    if (publishedMetadataReady(data, report)) {
       const response = await fetch(version.dist.tarball);
       if (response.ok) {
         assert.equal(`sha512-${createHash('sha512').update(Buffer.from(await response.arrayBuffer())).digest('base64')}`, report.integrity);
-        console.log(`Verified public koyuki@${report.version}, alpha tag and unchanged latest`); return;
+        console.log(`Verified public koyuki@${report.version}, ${report.channel} tag and unchanged other channels`); return;
       }
       assert.equal(response.status, 404, `Tarball fetch failed: ${response.status}`);
     }
@@ -93,6 +127,7 @@ async function verify() {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   if (process.argv[2] === 'prepare') await prepare();
+  else if (process.argv[2] === 'publish') await publish();
   else if (process.argv[2] === 'verify') await verify();
-  else throw Error('Use prepare or verify /path/to/release');
+  else throw Error('Use prepare, publish or verify /path/to/release');
 }
