@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # Coordinate React's renderer, peers and types; these always need review.
+      react:
+        patterns: [react, react-dom, react-reconciler, '@types/react', '@types/react-dom', '@types/react-reconciler']
+      development:
+        dependency-type: development
+        exclude-patterns: [react, react-dom, react-reconciler, '@types/react', '@types/react-dom', '@types/react-reconciler']
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  # Published-version studies are intentionally fixed acceptance baselines.
+  # The booking example follows the root via file:../..; update its tools manually.
