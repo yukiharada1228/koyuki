@@ -59,6 +59,9 @@ function client(f, current = f.pr) {
       getContent: async ({ ref }) => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify(ref === 'base' ? f.before : f.after)).toString('base64') } }),
     } },
     paginate: async kind => kind === 'files' ? f.files : f.commits,
+    request: async () => ({ data: [{ type: 'code_scanning', parameters: { code_scanning_tools: [
+      { tool: 'CodeQL', security_alerts_threshold: 'medium_or_higher', alerts_threshold: 'errors' },
+    ] } }] }),
     graphql: async (query, variables) => mutations.push({ query, variables }),
   } };
 }
@@ -86,6 +89,12 @@ test('head changed while policy was checked: no merge authorization', async () =
 test('a protected branch without the required GitHub checks cannot authorize auto-merge', async () => {
   const f = fixture(), c = client(f);
   c.github.rest.repos.getBranch = async () => ({ data: { protected: true, protection: { required_status_checks: { enforcement_level: 'everyone', checks: [] } } } });
+  await reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true });
+  assert.equal(c.mutations.length, 0);
+});
+
+test('missing code-scanning rules block auto-merge even when scanner jobs are required', async () => {
+  const f = fixture(), c = client(f); c.github.request = async () => ({ data: [] });
   await reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true });
   assert.equal(c.mutations.length, 0);
 });
