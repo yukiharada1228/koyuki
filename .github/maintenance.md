@@ -38,10 +38,13 @@ commit must retain Dependabot authorship and a verified signature. Head changes
 during authorization fail closed. It enables native squash auto-merge; it does
 not directly merge, bypass required checks, or submit an approval.
 
-main requires a PR, current-branch checks (`current`, both CodeQL jobs,
-`Dependency Review`, and GitHub's `CodeQL` results check), resolved conversations,
-and blocks deletion/force pushes. Auto-merge authorization verifies the required
-check names and their GitHub App IDs, rather than just a protected-branch flag.
+main requires a PR, current-branch checks (`current`, both CodeQL jobs and
+`Dependency Review`), resolved conversations, and blocks deletion/force pushes.
+An active native code-scanning ruleset additionally requires CodeQL results and
+blocks medium-or-higher security alerts and error-level alerts. Scanner-job
+success alone is not treated as proof that the reported findings are acceptable.
+Auto-merge authorization verifies both this ruleset and the required check names
+and GitHub App IDs, rather than just a protected-branch flag.
 No mandatory approval count is configured for this single-maintainer repository.
 No actor bypasses these rules. Auto-merge authorization is not a security review
 of the package's upstream source.
@@ -76,8 +79,15 @@ git diff --check
 ```
 
 External settings are not encoded by YAML: repository auto-merge/branch deletion,
-main protection, Dependabot security settings and the enable variable must also
+main protection, the CodeQL ruleset, Dependabot security settings and the enable variable must also
 be configured through GitHub. The implementation report records their state.
+
+Initial installation: the legacy `CodeQL` check (GitHub Advanced Security App)
+stayed queued even after both uploaded analyses completed with zero findings.
+The bootstrap PR passed all four executable checks before merging. Dependency
+auto-merge stayed disabled until main's baseline analysis and the native
+code-scanning rule were established; an indefinitely queued legacy check is not
+used as a substitute for the native findings gate.
 
 Official references:
 - https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/automate-dependabot-with-actions

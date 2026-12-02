@@ -2,7 +2,7 @@ const { isDeepStrictEqual } = require('node:util');
 
 const reviewed = new Set(['react', 'react-dom', 'react-reconciler', '@types/react', '@types/react-dom', '@types/react-reconciler']);
 const approvedFiles = new Set(['package.json', 'package-lock.json']);
-const requiredChecks = [['current', 15368], ['CodeQL (javascript-typescript)', 15368], ['CodeQL (actions)', 15368], ['Dependency Review', 15368], ['CodeQL', 57789]];
+const requiredChecks = [['current', 15368], ['CodeQL (javascript-typescript)', 15368], ['CodeQL (actions)', 15368], ['Dependency Review', 15368]];
 
 // Only ordinary stable semver requirements. Unknown syntax fails closed.
 function version(spec) {
@@ -41,6 +41,7 @@ async function reconcile({ github, context, core, enabled }) {
   const files = await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number, per_page: 100 });
   const commits = await github.paginate(github.rest.pulls.listCommits, { ...repo, pull_number, per_page: 100 });
   const { data: branch } = await github.rest.repos.getBranch({ ...repo, branch: 'main' });
+  const { data: rules } = await github.request('GET /repos/{owner}/{repo}/rules/branches/{branch}', { ...repo, branch: 'main' });
   async function manifest(ref) {
     const { data } = await github.rest.repos.getContent({ ...repo, path: 'package.json', ref });
     if (data.type !== 'file' || data.encoding !== 'base64') throw new Error('Expected a file');
@@ -48,8 +49,11 @@ async function reconcile({ github, context, core, enabled }) {
   }
   const [before, after] = await Promise.all([manifest(pr.base.sha), manifest(pr.head.sha)]);
   const protection = branch.protection?.required_status_checks;
+  const scanGate = rules.some(rule => rule.type === 'code_scanning' && rule.parameters.code_scanning_tools.some(tool =>
+    tool.tool === 'CodeQL' && ['medium_or_higher', 'all'].includes(tool.security_alerts_threshold) &&
+    ['errors', 'errors_and_warnings', 'all'].includes(tool.alerts_threshold)));
   const protectedMain = branch.protected && protection?.enforcement_level === 'everyone' &&
-    requiredChecks.every(([context, app]) => protection.checks?.some(check => check.context === context && check.app_id === app));
+    requiredChecks.every(([context, app]) => protection.checks?.some(check => check.context === context && check.app_id === app)) && scanGate;
   const decision = assess({ pr, files, commits, before, after, repository: `${repo.owner}/${repo.repo}`, enabled, protectedMain });
   core.info(decision.reason);
   // Re-fetch to avoid authorizing a different head from the one just inspected.
