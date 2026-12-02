@@ -11,7 +11,7 @@ const run=(label,args,cwd,env=process.env)=>{
  if(result.status!==0)throw Error(label+' failed; see '+evidence);
  return result.stdout;
 };
-const packed=JSON.parse(run('pack',['pack','--json','--pack-destination',evidence],root));
+const packed=JSON.parse(run('pack',['pack',...(process.env.KOYUKI_PACKAGE_SPEC?[process.env.KOYUKI_PACKAGE_SPEC]:[]),'--json','--pack-destination',evidence],root));
 cpSync(join(root,'scripts/fixtures/booking-alpha11-study'),consumer,{recursive:true});
 cpSync(join(root,'scripts/fixtures/alpha11-browser.ts'),join(consumer,'browser-contract.ts'));
 const manifest=JSON.parse(readFileSync(join(consumer,'package.json')));
@@ -20,4 +20,4 @@ writeFileSync(join(consumer,'package.json'),JSON.stringify(manifest,null,2)+'\n'
 run('install',['install','--ignore-scripts','--no-audit','--no-fund'],consumer);
 run('validation',['run','verify'],consumer,{...process.env,KOYUKI_EXPECTED_VERSION:packed[0].version});
 writeFileSync(join(evidence,'summary.json'),JSON.stringify({consumer,evidence,package:packed[0]},null,2)+'\n');
-console.log('Unpublished candidate passed: '+consumer);
+console.log((process.env.KOYUKI_PACKAGE_SPEC?'Registry package':'Unpublished candidate')+' passed: '+consumer);

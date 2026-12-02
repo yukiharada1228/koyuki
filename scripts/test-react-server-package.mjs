@@ -6,7 +6,7 @@ const root = resolve(import.meta.dirname, '..');
 const temp = mkdtempSync(join(tmpdir(), 'koyuki-react-server-'));
 let passed = false;
 try {
-  const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp], root))[0];
+  const packed = JSON.parse(run('npm', ['pack', ...(process.env.KOYUKI_PACKAGE_SPEC ? [process.env.KOYUKI_PACKAGE_SPEC] : []), '--ignore-scripts', '--json', '--pack-destination', temp], root))[0];
   const archive = join(temp, packed.filename);
   writeFileSync(join(temp, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { koyuki: `file:${archive}` }, devDependencies: { '@types/react': '19.3.0', typescript: '7.0.2', ts6: 'npm:typescript@6.0.3' } }));
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], temp);

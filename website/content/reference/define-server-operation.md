@@ -10,7 +10,7 @@
 
 ## 型を保ったまま共有する
 
-未公開の修正では、宣言のInput・Outputを代入で変更することも拒否します。たとえば数値入力の宣言を`ServerOperationDefinition<unknown, number>`へ広げたり、unknownの出力をnumberへ狭めたりできません。同じ型の別名やReturnTypeによる利用は維持します。
+alpha.13の修正では、宣言のInput・Outputを代入で変更することも拒否します。たとえば数値入力の宣言を`ServerOperationDefinition<unknown, number>`へ広げたり、unknownの出力をnumberへ狭めたりできません。同じ型の別名やReturnTypeによる利用は維持します。
 
 宣言を共通の型へ無理に広げず、元の宣言をそのままexportしてください。異種の操作を扱う外部境界では、検証済み入力から個々の宣言を選びます。型アサーションで検査を外さないでください。この制約は型検査用で、永続名や実行時の操作identityをSymbolへ変更するものではありません。
 

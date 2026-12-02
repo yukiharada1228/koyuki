@@ -18,7 +18,7 @@ const compiler = join(directory, 'node_modules/typescript/bin/tsc');
 const results = { directory, typeChecks: [], runtime: [] };
 try {
   run('npm', ['run', 'build'], 'build', root);
-  const packed = JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', directory], 'pack', root))[0];
+  const packed = JSON.parse(run('npm', ['pack', ...(process.env.KOYUKI_PACKAGE_SPEC ? [process.env.KOYUKI_PACKAGE_SPEC] : []), '--ignore-scripts', '--json', '--pack-destination', directory], 'pack', root))[0];
   writeFileSync(join(directory, 'package.json'), JSON.stringify({ private: true, type: 'module',
     dependencies: { koyuki: 'file:./' + packed.filename, valibot: '1.5.0' },
     devDependencies: { wrangler: '4.169.1', '@cloudflare/workers-types': '5.20261129.1', typescript: '7.0.2',
