@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { assess, reconcile } = require('./dependabot.cjs');
+const { assess, reconcile, requiredChecks } = require('./dependabot.cjs');
 
 function fixture() {
   return {
@@ -53,7 +53,9 @@ function client(f, current = f.pr) {
     rest: { pulls: {
       get: async () => ({ data: current }), listFiles: 'files', listCommits: 'commits',
     }, repos: {
-      getBranch: async () => ({ data: { protected: f.protectedMain } }),
+      getBranch: async () => ({ data: { protected: f.protectedMain, protection: { required_status_checks: {
+        enforcement_level: 'everyone', checks: requiredChecks.map(([context, app_id]) => ({ context, app_id })),
+      } } } }),
       getContent: async ({ ref }) => ({ data: { type: 'file', encoding: 'base64', content: Buffer.from(JSON.stringify(ref === 'base' ? f.before : f.after)).toString('base64') } }),
     } },
     paginate: async kind => kind === 'files' ? f.files : f.commits,
@@ -78,5 +80,12 @@ test('head changed while policy was checked: no merge authorization', async () =
   const f = fixture(), c = client(f); let calls = 0;
   c.github.rest.pulls.get = async () => ({ data: ++calls === 1 ? f.pr : { ...f.pr, head: { ...f.pr.head, sha: 'different' } } });
   await assert.rejects(reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true }), /changed/);
+  assert.equal(c.mutations.length, 0);
+});
+
+test('a protected branch without the required GitHub checks cannot authorize auto-merge', async () => {
+  const f = fixture(), c = client(f);
+  c.github.rest.repos.getBranch = async () => ({ data: { protected: true, protection: { required_status_checks: { enforcement_level: 'everyone', checks: [] } } } });
+  await reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true });
   assert.equal(c.mutations.length, 0);
 });

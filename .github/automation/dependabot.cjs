@@ -2,6 +2,7 @@ const { isDeepStrictEqual } = require('node:util');
 
 const reviewed = new Set(['react', 'react-dom', 'react-reconciler', '@types/react', '@types/react-dom', '@types/react-reconciler']);
 const approvedFiles = new Set(['package.json', 'package-lock.json']);
+const requiredChecks = [['current', 15368], ['CodeQL (javascript-typescript)', 15368], ['CodeQL (actions)', 15368], ['Dependency Review', 15368], ['CodeQL', 57789]];
 
 // Only ordinary stable semver requirements. Unknown syntax fails closed.
 function version(spec) {
@@ -46,7 +47,10 @@ async function reconcile({ github, context, core, enabled }) {
     return JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
   }
   const [before, after] = await Promise.all([manifest(pr.base.sha), manifest(pr.head.sha)]);
-  const decision = assess({ pr, files, commits, before, after, repository: `${repo.owner}/${repo.repo}`, enabled, protectedMain: branch.protected });
+  const protection = branch.protection?.required_status_checks;
+  const protectedMain = branch.protected && protection?.enforcement_level === 'everyone' &&
+    requiredChecks.every(([context, app]) => protection.checks?.some(check => check.context === context && check.app_id === app));
+  const decision = assess({ pr, files, commits, before, after, repository: `${repo.owner}/${repo.repo}`, enabled, protectedMain });
   core.info(decision.reason);
   // Re-fetch to avoid authorizing a different head from the one just inspected.
   const { data: current } = await github.rest.pulls.get({ ...repo, pull_number });
@@ -60,4 +64,4 @@ async function reconcile({ github, context, core, enabled }) {
   // GitHub enforces required checks and current-main integration; no admin bypass.
 }
 
-module.exports = { assess, reconcile };
+module.exports = { assess, reconcile, requiredChecks };

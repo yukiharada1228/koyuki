@@ -38,8 +38,10 @@ commit must retain Dependabot authorship and a verified signature. Head changes
 during authorization fail closed. It enables native squash auto-merge; it does
 not directly merge, bypass required checks, or submit an approval.
 
-main requires a PR, current-branch checks (`current`, both CodeQL jobs, and
-`Dependency Review`), resolved conversations, and blocks deletion/force pushes.
+main requires a PR, current-branch checks (`current`, both CodeQL jobs,
+`Dependency Review`, and GitHub's `CodeQL` results check), resolved conversations,
+and blocks deletion/force pushes. Auto-merge authorization verifies the required
+check names and their GitHub App IDs, rather than just a protected-branch flag.
 No mandatory approval count is configured for this single-maintainer repository.
 No actor bypasses these rules. Auto-merge authorization is not a security review
 of the package's upstream source.
