@@ -47,3 +47,5 @@ Registry/CDN propagation can delay verification. A failed verification does not 
 `node --test scripts/release-alpha.test.mjs` checks the release policy, including wrong SHA, non-main dispatch, missing/failed CI, non-alpha versions, wrong package identity and unexpected archive files. `Checks` runs this test. Dry-run success verifies preparation and the publish-job skip, but does not exercise the OIDC token exchange or actual publish authorization.
 
 Current setup evidence is retained locally under `artifacts/oidc-setup/`. No new package version is published as part of configuring or dry-running this workflow.
+
+Checks lookup reads the latest 100 workflow runs without search-index filters, then verifies exact SHA, main branch, push event, completed success and Checks workflow locally. This avoids freshly completed runs being omitted by GitHub search filters. If no exact match is present, preparation fails closed; an older successful commit never substitutes.

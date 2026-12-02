@@ -51,7 +51,10 @@ async function prepare() {
   const env = process.env; validateRequest(env);
   assert.equal(command('git', ['rev-parse', 'HEAD']).trim(), env.INPUT_COMMIT);
   const pkg = JSON.parse(fs.readFileSync('package.json')); validatePackage(pkg, env.INPUT_VERSION);
-  const response = await fetch(`https://api.github.com/repos/${repository}/actions/workflows/checks.yml/runs?head_sha=${env.INPUT_COMMIT}&event=push&branch=main&status=success&per_page=100`, {
+  // Search-index filters can omit newly completed runs. Read the latest page, then
+  // enforce the exact SHA/main/push/success/workflow contract in successfulCheck.
+  // If the matching run is absent from this bounded page, preparation fails closed.
+  const response = await fetch(`https://api.github.com/repos/${repository}/actions/workflows/checks.yml/runs?per_page=100`, {
     headers: { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
   });
   assert(response.ok, `Checks lookup failed: ${response.status}`);

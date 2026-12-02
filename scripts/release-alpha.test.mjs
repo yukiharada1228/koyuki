@@ -28,6 +28,17 @@ test('only successful push Checks for the exact main SHA permits preparation', (
     { conclusion: 'failure' }, { conclusion: 'skipped' }, { path: '.github/workflows/unrelated.yml' }])
     assert.throws(() => successfulCheck([{ ...run, ...change }], sha));
 });
+test('unfiltered workflow lists still require every release condition', () => {
+  const unrelated = [
+    {...run, head_sha:'b'.repeat(40)},
+    {...run, event:'pull_request'},
+    {...run, head_branch:'topic'},
+    {...run, conclusion:'failure'},
+    {...run, path:'.github/workflows/publish.yml'},
+  ];
+  assert.throws(() => successfulCheck(unrelated, sha));
+  assert.equal(successfulCheck([...unrelated, run], sha), run);
+});
 const pack = { name: 'koyuki', version: env.INPUT_VERSION, filename: `koyuki-${env.INPUT_VERSION}.tgz`, integrity: 'sha512-YWJj',
   files: [{ path: 'dist/index.js' }, { path: 'dist/index.d.ts' }, { path: 'package.json' }, { path: 'LICENSE' }, { path: 'README.md' }] };
 test('release artifact rejects wrong names, versions, integrity and unshipped files', () => {
