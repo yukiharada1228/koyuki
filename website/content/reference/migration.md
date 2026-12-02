@@ -2,11 +2,11 @@
 
 基本例は公開alpha.12で検証しています。操作宣言の型修正はalpha.13に含まれます。同じ版番号のcheckoutとnpm配布物を同一視せず、導入したパッケージと変更記録を確認してください。alpha.9以前の独自React風APIとは互換ではありません。
 
-## 1.0.0-rc.1：alpha.13からの移行
+## 1.0.0：RC.1・alpha.13からの移行
 
-RCでは1.xに向けた公開契約・対応環境・変更区分を定めました。alpha.13から業務の実行コード・公開型・依存版・安定名・receipt/outboxの形式は変更していません。パッケージを`koyuki@1.0.0-rc.1`へ更新し、同じ業務関数とReact部品を使います。型アサーションやデータ移行の追加は不要です。
+1.0.0では1.xの公開契約・対応環境・変更区分を定めました。alpha.13から業務の実行コード・公開型・依存版・安定名・receipt/outboxの形式は変更していません。パッケージを`koyuki@1.0.0`へ更新し、同じ業務関数とReact部品を使います。型アサーションやデータ移行の追加は不要です。
 
-`koyuki@rc`はRC、`koyuki@alpha`はalphaを選びます。タグなしの導入はlatestのため、RCの導入には版またはrcを明示してください。1.0.0安定版の公開とは区別します。[1.xの互換性方針](/reference/contracts#1-xの互換性方針)と[Workersの対応設定](/reference/workers)も確認してください。
+`koyuki@rc`はRC、`koyuki@alpha`はalphaを選びます。タグなしの導入はlatestの1.0.0を選びます。RCを試す場合は版またはrcを明示してください。[1.xの互換性方針](/reference/contracts#1-xの互換性方針)と[Workersの対応設定](/reference/workers)も確認してください。
 
 ## alpha.13：操作宣言の代入
 

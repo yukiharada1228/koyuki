@@ -1,6 +1,6 @@
-# 1.0.0（公開準備中）
+# 1.0.0
 
-1.0.0-rc.1からの安定版昇格候補です。まだ公開していません。以下の検査が終わるまで公開済みとは扱いません。
+1.0.0-rc.1から安定版へ昇格し、npmのlatestタグへ公開しました。alpha・rcタグは保持しています。
 
 ## RCからの変更
 
@@ -10,10 +10,9 @@
 
 ## 移行
 
-RC.1からは公開後にパッケージの版だけを更新します。公開前は引き続きRC.1を使用してください。
+RC.1からはパッケージの版だけを更新します。
 
 ```sh
-# 1.0.0の公開と配布検証が完了した後
 npm install koyuki@1.0.0 react@19.3.1
 ```
 
@@ -29,8 +28,31 @@ alpha.12以前の型変更と旧入口からの移行は[移行Reference](../web
 - 公開後はlatest=1.0.0、alpha/rcタグ不変、公開tarballのハッシュ・provenanceを確認する。
 - 公開配布物だけでReact/型/生成宣言、予約・返金、Workers、Quick Start、教材を再検査する。
 
-現在、同一候補SHAのCI・dry run・安定版公開・公開配布検証は未完了です。これらの結果を確認後に本資料を更新します。
+同一候補SHAのCI、dry run、OIDC公開、公開配布検証は完了しました。結果を以下へ記録します。
 
 ## ローカル候補の確認
 
-全642テスト、公開ポリシー25テスト、型・配置16テスト、配布内容検査、ドキュメント検査に成功しました。候補tarballと公開RC.1を比較し、distの58ファイルとexports/dependencies/peerDependenciesが一致しました。証拠はartifacts/release-1.0.0/です。同一SHAのCIと公開後検証は引き続き未完了です。
+全642テスト、公開ポリシー25テスト、型・配置16テスト、配布内容検査、ドキュメント検査に成功しました。候補tarballと公開RC.1を比較し、distの58ファイルとexports/dependencies/peerDependenciesが一致しました。証拠はartifacts/release-1.0.0/です。
+
+## 公開結果
+
+- 公開ソース：`1f9248adf81c4e572adf78bf4f155a50d98ebb90`
+- [同一SHAのChecks成功](https://github.com/yukiharada1228/koyuki/actions/runs/46935664337)
+- [dry run成功](https://github.com/yukiharada1228/koyuki/actions/runs/46937267314)
+- [OIDC公開・ハッシュとタグの照合成功](https://github.com/yukiharada1228/koyuki/actions/runs/46937587288)
+- npm：latest=`1.0.0`、alpha=`0.1.0-alpha.13`、rc=`1.0.0-rc.1`。
+
+公開tarballのSHA-512は公開ジョブのartifactと一致しました。provenanceの記録は公開ソースSHAを参照しています。独立した署名検証まで行ったとの主張ではありません。registryへの反映には数分かかりましたが、再公開していません。
+
+公開 `koyuki@1.0.0` を用い、次の6つの独立consumer検証が成功しました。checkoutのソース参照やパスaliasを使っていません。
+
+1. React 19.3.0/19.3.1 × TS6/7 × 開発/本番、公開型と生成宣言client。
+2. 予約・返金の29契約をTS6/7・開発/本番で検査。CAS・receipt・outbox・応答喪失・プロセス再起動回復。
+3. Workers専用型TS6/7・生成宣言、ローカルworkerd/D1の開発/本番。並行24要求、操作者分離、trace/capture、DB回復等。
+4. Quick StartのTS6/7と生成宣言client。
+5. 掲載教材とREADMEの業務コード、型・IDの誤用拒否、独立した純粋関数。
+6. React予約サンプルのTS6/7・生成宣言・SQLite実行。
+
+実行ログ・registryメタデータ・公開tarball・provenance記録は `artifacts/release-1.0.0/` に保持しています。予約consumerは `artifacts/booking-alpha11-consumer-kk2k9i/consumer`、Workersは `artifacts/react-workers-package-5sn5rz/`。新規返金審査の証拠はRC試験記録とCIの成果物へ分離しています。
+
+サポート範囲はRCから拡張していません。実ブラウザのサイト回帰とSDKの任意ブラウザ対応、ローカルWorkers/D1と本番デプロイ、人間の初回利用とAI評価を区別します。本番デプロイは行っていません。
