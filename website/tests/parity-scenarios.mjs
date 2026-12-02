@@ -159,7 +159,7 @@ export async function parityScenario(page, {baseURL, viewport, screenshot}) {
   await viewport(1440,1000);
   await page.click('.brand a[href="/reference"]');await page.waitForFunction(()=>location.pathname==='/reference');
   check(await page.evaluate(()=>document.querySelector('h1')?.textContent==='API Reference'),'development API link');
-  await page.click('article a[href^="/reference/contracts#"]');
+  await page.click(`article a[href="/reference/contracts#${encodeURIComponent('永続再送')}"]`);
   await page.waitForFunction(()=>document.activeElement?.id==='永続再送');
   check(true,'cross-page fragment focuses heading');
   await page.goto(baseURL+'/reference/contracts#永続再送');
