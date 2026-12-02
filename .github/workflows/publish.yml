@@ -1,4 +1,4 @@
-name: Publish prerelease
+name: Publish release
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ on:
         description: Must match the version suffix and package publishConfig.tag
         required: true
         type: choice
-        options: [alpha, rc]
+        options: [alpha, rc, latest]
       dry_run:
         description: Prepare and validate only; do not publish
         required: true
@@ -72,7 +72,7 @@ jobs:
         with:
           name: prerelease-release
           path: ${{ runner.temp }}/koyuki-release/
-      - name: Publish selected prerelease channel using OIDC (no npm token)
+      - name: Publish selected release channel using OIDC (no npm token)
         working-directory: ${{ runner.temp }}/koyuki-release
         run: node verify.mjs publish
         env:

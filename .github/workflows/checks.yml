@@ -26,6 +26,7 @@ jobs:
       - run: npm run test:react:server
       - run: npm run test:react:bookings
       - run: node scripts/test-booking-alpha11-study.mjs
+      - run: node scripts/test-rc-policy-study.mjs
       - run: npm run test:workers
       - run: npm run docs:check
       - run: npm run test:docs:examples
@@ -68,4 +69,14 @@ jobs:
             artifacts/booking-alpha11-consumer-*/consumer/evidence/validation-*/result.json
             artifacts/booking-alpha11-consumer-*/consumer/evidence/refund-process-*/before-crash.json
             artifacts/booking-alpha11-consumer-*/consumer/evidence/refund-process-*/after-restart.json
+          if-no-files-found: ignore
+
+      - name: Preserve RC policy study evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc-policy-study
+          path: |
+            artifacts/rc-policy-consumer-*/*.log
+            artifacts/rc-policy-consumer-*/summary.json
           if-no-files-found: ignore

@@ -55,10 +55,10 @@ test('RC requires matching explicit version, channel and package publish tag', (
   assert.throws(()=>validatePackage({...pkg,version:rcEnv.INPUT_VERSION},rcEnv.INPUT_VERSION,'rc'));
   assert.throws(()=>validateRequest({...rcEnv,INPUT_CHANNEL:'alpha'}));
 });
-test('release channels reject stable, beta, build suffixes, leading zeros and shell text', () => {
+test('release channels reject beta, build suffixes, leading zeros and shell text', () => {
   assert.equal(releaseChannel('0.1.0-alpha.13'),'alpha');
   assert.equal(releaseChannel('1.0.0-rc.1'),'rc');
-  for(const value of ['1.0.0','1.0.0-beta.1','1.0.0-rc.1+build','01.0.0-rc.1','1.0.0-rc.01','1.0.0-RC.1','1.0.0-rc.1\n','1.0.0-rc.1;echo bad',undefined])
+  for(const value of ['1.0.0-beta.1','1.0.0-rc.1+build','01.0.0-rc.1','1.0.0-rc.01','1.0.0-RC.1','1.0.0-rc.1\n','1.0.0-rc.1;echo bad',undefined])
     assert.throws(()=>releaseChannel(value));
 });
 const prepared={commit:sha,version:'1.0.0-rc.1',channel:'rc',dryRun:false,filename:'koyuki-1.0.0-rc.1.tgz',integrity:'sha512-YWJj',previousTags:{latest:'0.1.0-alpha.0',alpha:'0.1.0-alpha.13'}};
@@ -106,4 +106,21 @@ test('publisher verifies bytes and identity before npm and passes only the chose
     const result=invoke({});assert.equal(result.status,0,result.stderr);
     assert.deepEqual(fs.readFileSync(marker,'utf8').trim().split('\n'),['publish',report.filename,'--tag','rc','--access','public','--ignore-scripts','--registry','https://registry.npmjs.org/']);
   } finally {fs.rmSync(temp,{recursive:true,force:true});}
+});
+
+const stableEnv={...rcEnv,INPUT_VERSION:'1.0.0',INPUT_CHANNEL:'latest'};
+test('stable requires canonical version and explicit matching latest channel',()=>{
+ assert.equal(releaseChannel('1.0.0'),'latest');
+ validateRequest(stableEnv);
+ validatePackage({...pkg,version:'1.0.0',publishConfig:{tag:'latest',access:'public'}},'1.0.0','latest');
+ for(const version of ['01.0.0','1.00.0','1.0.00','1.0.0+build','1.0.0\n'])assert.throws(()=>releaseChannel(version));
+ assert.throws(()=>validateRequest({...stableEnv,INPUT_CHANNEL:'rc'}));
+ assert.throws(()=>validateRequest({...stableEnv,INPUT_VERSION:'1.0.0-rc.1'}));
+});
+test('stable updates latest and preserves both prerelease tags',()=>{
+ const report={...prepared,version:'1.0.0',channel:'latest',filename:'koyuki-1.0.0.tgz',previousTags:{latest:'0.1.0-alpha.0',alpha:'0.1.0-alpha.13',rc:'1.0.0-rc.1'}};
+ validatePreparedRelease(report,stableEnv);
+ const data={versions:{'1.0.0':{dist:{integrity:report.integrity}}},'dist-tags':{...report.previousTags,latest:'1.0.0'}};
+ assert.equal(publishedMetadataReady(data,report),true);
+ for(const tag of ['alpha','rc'])assert.throws(()=>publishedMetadataReady({...data,'dist-tags':{...data['dist-tags'],[tag]:'1.0.0'}},report));
 });

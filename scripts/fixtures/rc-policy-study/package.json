@@ -1,0 +1,23 @@
+{
+  "name": "koyuki-rc-policy-study",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "tsx --test study.test.tsx"
+  },
+  "dependencies": {
+    "koyuki": "1.0.0-rc.1",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.0",
+    "@types/react": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "ts6": "npm:typescript@6.0.3"
+  }
+}

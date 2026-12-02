@@ -1,6 +1,6 @@
-# npm prereleases with GitHub OIDC
+# npm releases with GitHub OIDC
 
-Koyuki uses the manually dispatched **Publish prerelease** workflow. Choose `alpha` or `rc` explicitly. The version suffix, workflow channel and package.json publishConfig.tag must agree. Stable versions, beta, latest, mismatches and noncanonical versions are rejected. The workflow never bumps a version or promotes to latest.
+Koyuki uses the manually dispatched **Publish release** workflow. Choose `alpha`, `rc`, or `latest` explicitly. The canonical version, workflow channel and package.json publishConfig.tag must agree. A stable version requires explicit `latest`; prereleases cannot use latest. Beta, mismatches and noncanonical versions are rejected. The workflow never bumps a version.
 
 ## Trust configuration
 
@@ -21,8 +21,9 @@ The initial trusted publisher has already completed real alpha publication. Chan
 | --- | --- | --- | --- |
 | alpha | 0.1.0-alpha.14 | alpha | rc, latest |
 | rc | 1.0.0-rc.1 | rc | alpha, latest |
+| latest | 1.0.0 | latest | alpha, rc |
 
-The explicit npm tag is taken from the validated release artifact, not inferred from SemVer ordering. See [npm dist-tag](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). Both channels share one concurrency group and do not cancel a release in progress. This workflow intentionally cannot publish stable 1.0.0 or update latest.
+The explicit npm tag is taken from the validated release artifact, not inferred from SemVer ordering. See [npm dist-tag](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/). All channels share one concurrency group and do not cancel a release in progress. Only an explicitly selected stable version/channel updates latest. Alpha and RC publication continue to preserve latest.
 
 ## Release steps
 
@@ -45,7 +46,7 @@ If main advances between dispatches, validate its new commit first. Requested SH
 
 ## Validation and recovery
 
-`node --test scripts/release-prerelease.test.mjs` verifies both channels, wrong SHA/branch/version/tag, unsafe archive names and files, artifact identity, content hash, unchanged other tags and the actual arguments passed to an isolated fake npm publisher. No real publish occurs in that test. Checks runs this policy suite.
+`node --test scripts/release-prerelease.test.mjs` verifies all three channels, wrong SHA/branch/version/tag, unsafe archive names and files, artifact identity, content hash, unchanged other tags and the actual arguments passed to an isolated fake npm publisher. No real publish occurs in that test. Checks runs this policy suite.
 
 Registry/CDN propagation may delay metadata. A failed verification does not imply publication failed. Inspect exact registry version, tags and workflow before retrying; never increment or republish just because observation timed out. Preserve the prepared artifact and report. An expired/mismatched Trusted Publisher must be diagnosed separately; do not add a long-lived token as a silent fallback.
 

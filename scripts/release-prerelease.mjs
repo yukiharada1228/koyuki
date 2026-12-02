@@ -9,7 +9,8 @@ export const repository = 'yukiharada1228/koyuki';
 export function releaseChannel(version) {
   const part = '(?:0|[1-9]\\d*)';
   const match = new RegExp(`^${part}\\.${part}\\.${part}-(alpha|rc)\\.${part}$`).exec(version ?? '');
-  assert(match, 'Only canonical alpha or rc versions are allowed');
+  if (new RegExp(`^${part}\\.${part}\\.${part}$`).test(version ?? '')) return 'latest';
+  assert(match, 'Only canonical stable, alpha or rc versions are allowed');
   return match[1];
 }
 export function validateRequest(env) {
@@ -18,7 +19,7 @@ export function validateRequest(env) {
   assert.equal(env.GITHUB_REF, 'refs/heads/main', 'Run the workflow from main');
   assert.match(env.INPUT_COMMIT ?? '', /^[a-f0-9]{40}$/, 'Use a full commit SHA');
   assert.equal(env.INPUT_COMMIT, env.GITHUB_SHA, 'Requested commit must be the workflow/main commit (provenance must match)');
-  assert(['alpha', 'rc'].includes(env.INPUT_CHANNEL), 'Select alpha or rc explicitly');
+  assert(['alpha', 'rc', 'latest'].includes(env.INPUT_CHANNEL), 'Select alpha, rc or latest explicitly');
   assert.equal(releaseChannel(env.INPUT_VERSION), env.INPUT_CHANNEL, 'Version and channel must match');
   assert(['true', 'false'].includes(env.DRY_RUN), 'dry_run must be boolean');
 }
@@ -79,7 +80,7 @@ async function prepare() {
   fs.writeFileSync(path.join(release, 'release.json'), JSON.stringify(report, null, 2) + '\n');
   fs.copyFileSync(new URL(import.meta.url), path.join(release, 'verify.mjs'));
   console.log(JSON.stringify(report, null, 2));
-  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Prerelease preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nChannel: ${report.channel}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
+  fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Release preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nChannel: ${report.channel}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
 }
 /** The publisher validates the downloaded artifact before invoking npm. */
 export function validatePreparedRelease(report, env) {
