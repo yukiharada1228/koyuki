@@ -254,3 +254,23 @@ test('an unexpected delivery adapter defect rejects without losing the committed
     assert.equal(delivered, 1);
   } finally { await root.unmountAsync(); }
 });
+
+test('receipt identity rejects changed definition version, actor and approval policy without another save', async () => {
+  const repository = new MemoryExpenses([draft]);
+  const root = await startExpenseService(repository, owner, async () => {});
+  const scope = { operation: submission.name, actor: owner, approvalLimit: 10000 };
+  try {
+    const original = await root.execute(submission, input); assert(original.result.ok);
+    for (const changed of [
+      { ...scope, operation: 'expense.submit.v2' },
+      { ...scope, actor: other },
+      { ...scope, approvalLimit: 5000 },
+    ]) {
+      assert.deepEqual(await repository.lookup(input, changed), { ok: false, error: 'IdempotencyConflict' });
+    }
+    const replay = await root.execute(submission, input);
+    assert(replay.result.ok && replay.result.value.kind === 'replayed');
+    assert.deepEqual(replay.result.value.value, original.result.value.value);
+    assert.equal(repository.counts.saves, 1);
+  } finally { await root.unmountAsync(); }
+});
