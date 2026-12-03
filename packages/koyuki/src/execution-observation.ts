@@ -18,7 +18,7 @@ export type ExecutionEvent = {
   | { readonly kind: 'completed'; readonly at: number; readonly durationMs: number; readonly status: StageStatus }
 );
 type SpanMetadata = Pick<ExecutionEvent, 'executionId' | 'operation' | 'spanId' | 'parentSpanId' | 'step' | 'phase'>;
-export type ExecutionSubscriber = (event: ExecutionEvent) => void | Promise<void>;
+export type ExecutionSubscriber = (event: ExecutionEvent) => void;
 
 /** Correlate one detailed execution. Events contain metadata, never inputs, results or causes. */
 export function observeOperation<I, R extends { readonly result: Result<unknown, unknown> }>(

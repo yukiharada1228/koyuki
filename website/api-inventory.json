@@ -353,7 +353,7 @@
     "module": "execution-observation",
     "route": "/reference/contracts/observation",
     "declarations": [
-      "type ExecutionSubscriber = (event: ExecutionEvent) => void | Promise<void>;"
+      "type ExecutionSubscriber = (event: ExecutionEvent) => void;"
     ]
   },
   {
