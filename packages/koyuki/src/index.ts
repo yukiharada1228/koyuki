@@ -33,3 +33,6 @@ export type { RetryDecision, RetryAttempt, RetryFailure } from './retry.js';
 
 export { schemaParser } from './schema.js';
 export type { SchemaValidationError } from './schema.js';
+
+export { observeOperation } from './execution-observation.js';
+export type { ExecutionIdentity, ExecutionEvent, ExecutionSubscriber } from './execution-observation.js';
