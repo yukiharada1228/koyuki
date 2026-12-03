@@ -35,3 +35,9 @@
 ## 正確な宣言
 
 <!-- api:signatures -->
+
+## 業務例への適用範囲
+
+リポジトリの`tests/expense-finite-model.test.ts`は、申請・段階承認・却下の独立モデルを有限探索します。`tests/expense-model-sequences.test.ts`は同じ仕様を使い、金額境界・操作者・操作列をseed付きで生成し、反例の操作列と初期金額を縮小します。学習用の一経路だけの例と、これらの開発用受け入れ試験を区別しています。
+
+メモリとSQLiteの共通adapter比較は`tests/tag-model-sequences.test.ts`と`tests/tag-replay-model.test.ts`です。生成されるのはイベント列・witnessであり、業務仕様や完成したテストファイルではありません。利用者が独立した期待仕様と、試行ごとのDB状態の分離を定義します。
