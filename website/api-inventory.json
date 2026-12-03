@@ -335,7 +335,7 @@
     "module": "execution-observation",
     "route": "/reference/contracts/observation",
     "declarations": [
-      "type ExecutionEvent = SpanMetadata & ({\n    readonly kind: 'started';\n    readonly at: number;\n} | {\n    readonly kind: 'completed';\n    readonly at: number;\n    readonly durationMs: number;\n    readonly status: StageStatus;\n});"
+      "type ExecutionEvent = {\n    readonly executionId: string;\n    readonly operation: string;\n    readonly spanId: string;\n    readonly parentSpanId?: string;\n    readonly step: string;\n    readonly phase: 'operation' | 'step' | 'scope';\n} & ({\n    readonly kind: 'started';\n    readonly at: number;\n} | {\n    readonly kind: 'completed';\n    readonly at: number;\n    readonly durationMs: number;\n    readonly status: StageStatus;\n});"
     ]
   },
   {
