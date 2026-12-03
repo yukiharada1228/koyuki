@@ -24,7 +24,7 @@ test('CLI checks actual tag and expense metadata without loading or running thei
   const duplicate = check({ operations: [...operations, operations[1]] });
   assert.equal(duplicate.status, 1);
   const diagnostics: unknown = JSON.parse(duplicate.stdout);
-  assert(Array.isArray(diagnostics)); assert(diagnostics.some(row => row.code === 'DuplicateOperationName' && row.path === '/operations/2/name'));
+  assert(Array.isArray(diagnostics)); assert(diagnostics.some((row: unknown) => row !== null && typeof row === 'object' && 'code' in row && 'path' in row && row.code === 'DuplicateOperationName' && row.path === '/operations/2/name'));
 });
 
 test('CLI reads data only and reports invalid JSON instead of evaluating application code', () => {
