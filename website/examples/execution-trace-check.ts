@@ -4,7 +4,7 @@ export async function verifyExecutionTrace() {
   let saves = 0;
   const observed = observeApproval(async amount => { saves++; return ok(amount); });
   const events: ExecutionEvent[] = [];
-  const stop = observed.subscribe(event => { events.push(event); });
+  const stop = observed.subscribe(event => events.push(event));
   const accepted: Result<number, 'InvalidAmount' | 'StorageUnavailable'> = await observed.run(1200, { executionId: 'approval-1' });
   const rejected = await observed.run(-1, { executionId: 'approval-2' });
   stop();
