@@ -38,6 +38,9 @@ test('tag history failure rolls back state, group version and receipt; successfu
   assert.equal(db.prepare('SELECT count(*) AS n FROM tags').get()?.n, 1);
   assert.equal(db.prepare('SELECT count(*) AS n FROM mutation_receipts').get()?.n, 1);
   assert.equal(db.prepare('SELECT count(*) AS n FROM koyuki_audit').get()?.n, 1);
+  const record: unknown = JSON.parse(String(db.prepare('SELECT record_json FROM koyuki_audit').get()?.record_json));
+  assert.deepEqual(record, { schema: 'koyuki.audit.v1', operation: 'tag.create.v1', ...identity,
+    targetType: 'tag', targetId: decision.value.data.id, beforeVersion: null, afterVersion: 1 });
 });
 
 test('expense domain decision uses the same transaction and audit boundary without changing its rules', t => {
@@ -65,6 +68,21 @@ test('expense domain decision uses the same transaction and audit boundary witho
   assert.deepEqual(save(decision.value), err('Conflict'));
   assert.equal(db.prepare('SELECT version FROM expenses').get()?.version, 2);
   assert.equal(db.prepare('SELECT count(*) AS n FROM koyuki_audit').get()?.n, 1);
+  const record: unknown = JSON.parse(String(db.prepare('SELECT record_json FROM koyuki_audit').get()?.record_json));
+  assert.deepEqual(record, { schema: 'koyuki.audit.v1', operation: 'expense.submit.v1', ...identity,
+    targetType: 'expense', targetId: draft.value.id, beforeVersion: 1, afterVersion: 2 });
+});
+
+test('an unaudited writer cannot silently update a database where audit has been enabled', async t => {
+  const path = database(t), audited = new SqliteTagRepository(path, { audit: { identity: () => identity } });
+  audited.close();
+  const repository = new SqliteTagRepository(path); t.after(() => repository.close());
+  const loaded = await repository.loadCreate({ groupId: 'g', label: 'Planning', icon: null }); assert(loaded.ok);
+  const decision = transition(createTagEvent).run(loaded.value); assert(decision.ok);
+  assert.deepEqual(await repository.saveCreated(decision.value), err({ kind: 'RepositoryUnavailable' }));
+  const db = new DatabaseSync(path); t.after(() => db.close());
+  for (const table of ['tags', 'mutation_receipts', 'koyuki_audit']) assert.equal(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.n, 0);
+  assert.equal(db.prepare('SELECT version FROM groups WHERE id=?').get('g')?.version, 0);
 });
 
 
