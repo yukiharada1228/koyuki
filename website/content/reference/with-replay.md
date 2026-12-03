@@ -27,6 +27,12 @@ commandやlookup、resolveAfterがthrow/rejectした場合は呼び出しもreje
 
 実際のDB境界は[経費の保存教材](/learn/persistence)を参照してください。入力検証・認可・CAS・receiptの原子的保存はRepositoryと組み立て側が保証する必要があります。
 
+### receiptの保持と操作の版
+
+receiptの保持期間はRepositoryが決めます。現在のSQLite予約例は自動削除せず、メモリ例はインスタンスの寿命内だけ保持します。期限付きにする場合、削除後の古い要求を新規実行へ戻さないための期限検証や失効IDの記録も必要です。単にreceiptを削除すると再実行できる場合があります。
+
+経費例は`expense.submit.v1`のような操作名をfingerprintに含めます。業務上の意味を変える場合は操作の版を変え、旧要求の照会経路を保持するか明示的に拒否します。同じrequestIdで操作の版・操作者・方針・入力が変わった要求を、保存済み応答や新規要求として受け入れません。Koyuki自身がこれらの値を自動照合するわけではなく、lookupと保存adapterの契約です。
+
 ### runDetailedのReplayReport
 
 run(input)は結果のResultだけ、runDetailed(input)はresult・trace・attemptを返します。
