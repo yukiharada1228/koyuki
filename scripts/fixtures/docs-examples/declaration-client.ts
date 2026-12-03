@@ -234,3 +234,8 @@ export function optionalReplayFromDeclaration<I extends object,LE,SE,RE>(ports:R
 export function genericReplayFromDeclaration<R extends import('koyuki').ReplayBoundary<{id:string},number,'Missing'|'SaveFailed'|'Invalid','Unavailable'>|undefined>(ports:ReplayPorts<{id:string},'Missing','SaveFailed'>,replay:R){
  return genericReplay(ports,replay).run({id:'number-1'});
 }
+
+import {observeApproval} from './out/execution-trace-reference.js';
+const observedApproval = observeApproval(async n => ({ok:true,value:n}));
+const observedResult: import('koyuki').Result<number,'InvalidAmount'|'StorageUnavailable'> = await observedApproval.run(1,{executionId:'typed'});
+void observedResult;

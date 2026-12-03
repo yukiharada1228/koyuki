@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from 'react';
 import { createServerRoot, defineServerOperation } from 'koyuki/react-server';
 import { workflow, ok, err, type Result } from 'koyuki/core';
-import { process } from 'koyuki';
+import { process, observeOperation, type ExecutionEvent } from 'koyuki';
 
 const Actor = createContext<string | null>(null);
 type Counters = { saves: number; events: string[] };
@@ -31,6 +31,13 @@ export async function probe(actor: string, input = 2) {
   const root = createServerRoot(), counters: Counters = { saves: 0, events: [] };
   try {
     await root.renderAsync(<Actor.Provider value={actor}><Service counters={counters} /></Actor.Provider>);
+    const metadata: ExecutionEvent[] = [];
+    const traced = observeOperation(operation, process<number>().through(positive));
+    const unsubscribe = traced.subscribe(event => { metadata.push(event); });
+    const traceResult = await traced.run(input, { executionId: 'worker-trace-' + actor });
+    unsubscribe();
+    if (!traceResult.ok || traceResult.value !== input || !metadata.some(event => event.step === 'positive' && event.kind === 'completed')) throw Error('Worker execution observation failed');
+    if (metadata.some(event => !Number.isFinite(event.at))) throw Error('Worker monotonic timestamps missing');
     const accepted = await root.execute(operation, input);
     const rejected = await root.execute(operation, -1);
     return { accepted, rejected, counters };

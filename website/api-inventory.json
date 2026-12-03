@@ -331,6 +331,33 @@
   },
   {
     "subpath": "koyuki",
+    "name": "ExecutionEvent",
+    "module": "execution-observation",
+    "route": "/reference/contracts/observation",
+    "declarations": [
+      "type ExecutionEvent = SpanMetadata & ({\n    readonly kind: 'started';\n    readonly at: number;\n} | {\n    readonly kind: 'completed';\n    readonly at: number;\n    readonly durationMs: number;\n    readonly status: StageStatus;\n});"
+    ]
+  },
+  {
+    "subpath": "koyuki",
+    "name": "ExecutionIdentity",
+    "module": "execution-observation",
+    "route": "/reference/contracts/observation",
+    "declarations": [
+      "interface ExecutionIdentity {\n    readonly executionId: string;\n    readonly parentSpanId?: string;\n}"
+    ]
+  },
+  {
+    "subpath": "koyuki",
+    "name": "ExecutionSubscriber",
+    "module": "execution-observation",
+    "route": "/reference/contracts/observation",
+    "declarations": [
+      "type ExecutionSubscriber = (event: ExecutionEvent) => void | Promise<void>;"
+    ]
+  },
+  {
+    "subpath": "koyuki",
     "name": "FlowEdge",
     "module": "structure",
     "route": "/reference/tooling/describeFlow",
@@ -426,6 +453,15 @@
     "route": "/reference/contracts/observation",
     "declarations": [
       "interface ObservationReport<I, R> {\n    readonly observations: readonly StepObservation<I, R>[];\n    readonly observationErrors: readonly CaptureFailure[];\n}"
+    ]
+  },
+  {
+    "subpath": "koyuki",
+    "name": "observeOperation",
+    "module": "execution-observation",
+    "route": "/reference/contracts/observation",
+    "declarations": [
+      "declare function observeOperation<I, R extends {\n    readonly result: Result<unknown, unknown>;\n}>(operation: {\n    readonly name: string;\n}, source: {\n    readonly runDetailed: (input: I) => Promise<R>;\n}): {\n    runDetailed: (input: I, identity: ExecutionIdentity) => Promise<R>;\n    run: (input: I, identity: ExecutionIdentity) => Promise<R['result']>;\n    subscribe: (subscriber: ExecutionSubscriber) => () => void;\n};"
     ]
   },
   {

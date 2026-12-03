@@ -30,6 +30,7 @@ const examples = {
  'declaration-targets-reference': 'website/examples/declaration-targets-reference.ts',
  'declaration-groups-reference': 'website/examples/declaration-groups-reference.ts',
  'transaction-reference': 'website/examples/transaction-reference.ts',
+ 'execution-trace-reference': 'website/examples/execution-trace-reference.ts',
  'audit-reference': 'website/examples/audit-reference.ts',
  'retry-reference': 'website/examples/retry-reference.ts',
  'replay-reference': 'website/examples/replay-reference.ts',

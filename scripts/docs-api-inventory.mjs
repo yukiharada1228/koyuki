@@ -6,6 +6,7 @@ const root=resolve(import.meta.dirname,'..');
 const routes = {
  'result':'/reference/result','workflow':'/reference/workflow','validation':'/reference/validation',
  'action':'/reference/pipelines/defineAction','command':'/reference/pipelines/declarations','process':'/reference/pipelines/process','model':'/reference/pipelines/declarations','use-case':'/reference/pipelines/declarations','use-case-group':'/reference/pipelines/declarations','business':'/reference/pipelines/declarations','collection-effects':'/reference/pipelines/collectEffects',
+ 'execution-observation':'/reference/contracts/observation',
  'replay':'/reference/contracts/withReplay','observation':'/reference/contracts/observation','transaction':'/reference/contracts/transactions','audit':'/reference/contracts/auditRecord','retry':'/reference/contracts/retryEffect',
  'structure':'/reference/tooling/describeFlow','schema':'/reference/tooling/schemaParser','testing':'/reference/tooling/model-testing','testing-sequences':'/reference/tooling/model-testing'
 };

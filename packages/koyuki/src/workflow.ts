@@ -70,6 +70,7 @@ export class Workflow<I, O, E> {
         return Effect.suspend<A | B, F | G, never>(() => {
           const selected = predicate(value) ? 'yes' : 'no';
           state.trace.push({ step: `${name}:${selected}`, status: 'ok' });
+          if (observe?.live) observe.scope?.(`${name}:${selected}`)?.('ok');
           // Overloads establish the predicate/path input relationship.
           return branches[selected].toEffect(value as never, observe, state);
         }).pipe(Effect.onExit(exit => Effect.sync(() => {

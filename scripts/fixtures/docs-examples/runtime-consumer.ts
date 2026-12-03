@@ -55,3 +55,6 @@ const expense=await verifyExpenseLesson();
 if(expense.saves!==4||expense.delivered!==4)throw Error('Expense lesson failed');
 const {verifyGenericDeclarations}=await import('./generic-declarations.js');
 await verifyGenericDeclarations();
+
+const {verifyExecutionTrace}=await import('./execution-trace-check.js');
+await verifyExecutionTrace();
