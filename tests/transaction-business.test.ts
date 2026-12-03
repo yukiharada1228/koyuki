@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { createSyncTransaction, TransactionFailure, workflow, transition, ok, err } from '../packages/koyuki/src/index.js';
 import { SqliteTagRepository } from './tags/sqlite.js';
 import { createTagEvent } from './tags/events.js';
@@ -72,20 +73,8 @@ test('separate tag writers with the same group snapshot commit one state, receip
   const repository = new SqliteTagRepository(path, { audit: { identity: () => identity } });
   repository.close();
   function writer(label: string) {
-    const code = `
-      import assert from 'node:assert/strict';
-      import { once } from 'node:events';
-      import { SqliteTagRepository } from ${JSON.stringify(new URL('./tags/sqlite.ts', import.meta.url).href)};
-      import { transition } from ${JSON.stringify(new URL('../packages/koyuki/src/index.ts', import.meta.url).href)};
-      import { createTagEvent } from ${JSON.stringify(new URL('./tags/events.ts', import.meta.url).href)};
-      const repo = new SqliteTagRepository(${JSON.stringify(path)}, { audit: { identity: () => (${JSON.stringify({ ...identity, operationId: label })}) } });
-      const loaded = await repo.loadCreate({ groupId: 'g', label: ${JSON.stringify(label)}, icon: null }); assert(loaded.ok);
-      const decision = transition(createTagEvent).run(loaded.value); assert(decision.ok);
-      const go = once(process, 'message'); process.send('ready'); await go;
-      const result = await repo.saveCreated(decision.value); repo.close();
-      console.log(JSON.stringify(result)); process.disconnect();
-    `;
-    const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+    const worker = fileURLToPath(new URL('./adapters/tag-transaction-writer.ts', import.meta.url));
+    const child = spawn(process.execPath, ['--import', 'tsx', worker, path, label], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
     let output = '', diagnostics = '';
     assert(child.stdout && child.stderr);
     child.stdout.on('data', chunk => { output += String(chunk); });
