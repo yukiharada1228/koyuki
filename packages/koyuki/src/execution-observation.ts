@@ -6,18 +6,18 @@ export interface ExecutionIdentity {
   readonly executionId: string;
   readonly parentSpanId?: string;
 }
-interface SpanMetadata {
+export type ExecutionEvent = {
   readonly executionId: string;
   readonly operation: string;
   readonly spanId: string;
   readonly parentSpanId?: string;
   readonly step: string;
   readonly phase: 'operation' | 'step' | 'scope';
-}
-export type ExecutionEvent = SpanMetadata & (
+} & (
   | { readonly kind: 'started'; readonly at: number }
   | { readonly kind: 'completed'; readonly at: number; readonly durationMs: number; readonly status: StageStatus }
 );
+type SpanMetadata = Pick<ExecutionEvent, 'executionId' | 'operation' | 'spanId' | 'parentSpanId' | 'step' | 'phase'>;
 export type ExecutionSubscriber = (event: ExecutionEvent) => void | Promise<void>;
 
 /** Correlate one detailed execution. Events contain metadata, never inputs, results or causes. */
