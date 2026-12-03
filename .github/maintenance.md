@@ -56,6 +56,25 @@ event. Unsetting the variable also fails closed.
 
 ## Publication and recovery
 
+### Actions event policy
+
+GitHub blocks `pull_request_target` by default in public repositories from
+December 2, 2026. The repository Actions policy **Allow reviewed Dependabot
+controller event** (ID 21413) explicitly allows that event only for
+`.github/workflows/dependabot-automerge.yml`. Other workflows retain the default
+protection. This is repository configuration, not a policy committed in YAML.
+Check it with `gh api repos/yukiharada1228/koyuki/actions/policies`.
+
+The controller still checks the Dependabot author and same-repository origin,
+loads policy code only from main, and leaves merge/check/security enforcement to
+GitHub. Closed PRs are ignored, including those with historical auto-merge
+metadata. A successful controller startup is separate from authorizing an
+eligible update and from its eventual merge.
+
+See [GitHub's execution policy guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
+If the repository is recreated, restore this narrowly scoped policy; do not
+disable event protections across every workflow or add a long-lived token.
+
 The existing manual npm OIDC workflow and its npm environment are unchanged.
 Dependency PRs never publish packages or receive npm credentials. Publication
 still requires an exact current-main SHA and a successful **push** Checks run

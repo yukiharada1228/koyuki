@@ -79,6 +79,24 @@ test('opt out disables a previous native auto-merge request', async () => {
   assert.match(c.mutations[0].query, /disablePullRequestAutoMerge/);
 });
 
+test('closed PRs with historical auto-merge metadata do not read policy or mutate', async () => {
+  const f = fixture(); f.pr.state = 'closed'; f.pr.auto_merge = {}; const c = client(f);
+  c.github.paginate = async () => { assert.fail('closed PR must stop before policy reads'); };
+  await reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true });
+  assert.deepEqual(c.mutations, []);
+});
+
+test('a PR closed during authorization does not enable or disable auto-merge', async () => {
+  for (const eligible of [true, false]) {
+    const f = fixture(); f.pr.auto_merge = {};
+    if (!eligible) f.pr.labels = [{ name: 'no-automerge' }];
+    const c = client(f); let calls = 0;
+    c.github.rest.pulls.get = async () => ({ data: ++calls === 1 ? f.pr : { ...f.pr, state: 'closed' } });
+    await reconcile({ github: c.github, context: { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, payload: { pull_request: { number: 1 } } }, core: { info() {} }, enabled: true });
+    assert.equal(calls, 2); assert.deepEqual(c.mutations, []);
+  }
+});
+
 test('head changed while policy was checked: no merge authorization', async () => {
   const f = fixture(), c = client(f); let calls = 0;
   c.github.rest.pulls.get = async () => ({ data: ++calls === 1 ? f.pr : { ...f.pr, head: { ...f.pr.head, sha: 'different' } } });
