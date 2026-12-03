@@ -47,6 +47,12 @@ Koyukiの詳細実行をそのまま渡すと内部の宣言まで観測でき�
 
 既存captureの引数・選択値・失敗契約は変更しません。この入口は値を収集しない相関イベント用で、captureの選択関数を新しく要求しません。
 
+## Reactの購読と実行の寿命
+
+観測対象はuseMemoで組み立てられます。React側で購読を管理し、最初のexecuteから記録が必要なら、useLayoutEffectで購読を開始し、返された購読解除関数をcleanupへ返します。renderAsyncはcommitを待ちますが、passiveなuseEffectの完了を実行の前提にはしません。ホスト側でexecuteより先に購読する構成でも構いません。
+
+購読解除は開始済みの業務I/Oを止めません。`tests/react-execution-observation.test.ts`では実ReactのContext・Hook・操作登録を通し、描画時のI/O禁止、Actorをイベントへ含めないこと、unmount後に保存が完了しても解除済みの購読先へ通知しないことを確認しています。
+
 ## 正確な宣言
 
 <!-- api:signatures -->
