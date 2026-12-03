@@ -38,6 +38,9 @@ function assess({ pr, files, commits, before, after, repository, enabled, protec
 async function reconcile({ github, context, core, enabled }) {
   const repo = context.repo, pull_number = context.payload.pull_request.number;
   const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number });
+  // Merged PRs can retain historical auto_merge metadata. They cannot be
+  // authorized or have that historical request disabled through GraphQL.
+  if (pr.state !== 'open') { core.info('PR is closed; no authorization changes'); return; }
   const files = await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number, per_page: 100 });
   const commits = await github.paginate(github.rest.pulls.listCommits, { ...repo, pull_number, per_page: 100 });
   const { data: branch } = await github.rest.repos.getBranch({ ...repo, branch: 'main' });
@@ -58,6 +61,7 @@ async function reconcile({ github, context, core, enabled }) {
   core.info(decision.reason);
   // Re-fetch to avoid authorizing a different head from the one just inspected.
   const { data: current } = await github.rest.pulls.get({ ...repo, pull_number });
+  if (current.state !== 'open') { core.info('PR closed during authorization; no changes'); return; }
   if (current.head.sha !== pr.head.sha || current.base.sha !== pr.base.sha ||
       current.draft !== pr.draft || !isDeepStrictEqual(current.labels, pr.labels)) throw new Error('PR changed during authorization; retry');
   if (!decision.eligible) {
