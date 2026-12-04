@@ -1,0 +1,64 @@
+name: Release
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: automatic-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: >-
+      github.repository == 'yukiharada1228/koyuki' &&
+      vars.RELEASE_AUTOMATION_ENABLED == 'true' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require current main push Checks and published baseline
+        id: gate
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const { releasePlan } = require('./.github/automation/release.cjs');
+            const plan = await releasePlan({ github, context });
+            core.setOutput('ready', plan.ready);
+            core.setOutput('unpublished', plan.unpublished);
+            core.setOutput('version', plan.version);
+      - name: Create repository-scoped release token
+        if: steps.gate.outputs.ready == 'true'
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+      - name: Maintain release PR and GitHub Release
+        if: steps.gate.outputs.ready == 'true'
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app.outputs.token }}
+          target-branch: main
+          skip-github-pull-request: ${{ steps.gate.outputs.unpublished }}
+      - name: Publish an unpublished release commit through the existing OIDC gate
+        if: steps.gate.outputs.unpublished == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const { publishRelease } = require('./.github/automation/release.cjs');
+            await publishRelease({ github, context });

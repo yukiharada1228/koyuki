@@ -64,6 +64,13 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # Execute the verifier from the trusted workflow commit, never the build artifact.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/release-prerelease.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '26'
@@ -74,11 +81,11 @@ jobs:
           path: ${{ runner.temp }}/koyuki-release/
       - name: Publish selected release channel using OIDC (no npm token)
         working-directory: ${{ runner.temp }}/koyuki-release
-        run: node verify.mjs publish
+        run: node "$GITHUB_WORKSPACE/scripts/release-prerelease.mjs" publish
         env:
           INPUT_COMMIT: ${{ inputs.commit }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_CHANNEL: ${{ inputs.channel }}
           DRY_RUN: ${{ inputs.dry_run }}
       - name: Verify published integrity, selected channel and unchanged other tags
-        run: node "$RUNNER_TEMP/koyuki-release/verify.mjs" verify "$RUNNER_TEMP/koyuki-release"
+        run: node "$GITHUB_WORKSPACE/scripts/release-prerelease.mjs" verify "$RUNNER_TEMP/koyuki-release"

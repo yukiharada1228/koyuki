@@ -89,6 +89,8 @@ If the repository is recreated, restore this narrowly scoped policy; do not
 disable event protections across every workflow or add a long-lived token.
 
 The existing manual npm OIDC workflow and its npm environment are unchanged.
+The optional Release Please controller and setup requirements are documented in
+[Release operations](releases.md).
 Dependency PRs never publish packages or receive npm credentials. Publication
 still requires an exact current-main SHA and a successful **push** Checks run
 for that SHA. GitHub-token-generated events can suppress subsequent workflows;

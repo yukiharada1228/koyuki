@@ -31,3 +31,5 @@
 - [公開RCの返金審査・仕様変更試験](rc-policy-change-study.md)：新業務の追加、propsによるルール変更、保存済み金額・再送・通知の維持と、残る型注釈の評価。
 
 - [1.0.0の公開結果](release-1.0.0.md)：RCとの差分、公開ゲート、OIDC公開・公開配布検証の結果。
+
+- [npmリリース運用](../.github/releases.md)：リリースPR、GitHub Release、OIDC公開と初回設定。
