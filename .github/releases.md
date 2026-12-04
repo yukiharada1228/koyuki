@@ -32,8 +32,10 @@ bootstrapは既に公開済みの1.0.0ソースSHAを起点とする。
 
 ## 初回の有効化
 
-現在、`RELEASE_APP_ID`、`RELEASE_APP_PRIVATE_KEY`、`RELEASE_AUTOMATION_ENABLED`
-は未設定で、自動処理は無効。コードのmainへの反映と以下の設定が必要。
+2026-12-05、既存の `yukiharada1228-maintenance-bot`（App ID `5535864`）を
+koyukiだけにインストールし、`RELEASE_APP_ID` と `RELEASE_APP_PRIVATE_KEY` を登録した。
+koyukiだけを対象にContents / Pull requests / Issuesのwrite権限を持つ短命トークンの発行を確認した。
+以下は設定を復元する場合の手順。
 
 1. 対象を `yukiharada1228/koyuki` だけに限定したGitHub Appをインストールする。
    Repository permissionsはContents、Pull requests、Issuesをread/write、Metadataをreadとする。
@@ -50,7 +52,7 @@ bootstrapは既に公開済みの1.0.0ソースSHAを起点とする。
    | Environment | `npm` |
 
 4. Repository Variable `RELEASE_AUTOMATION_ENABLED=true` を設定し、Releaseをmainから実行する。
-   App設定・秘密鍵登録は有効化時に確認する。
+   App設定・秘密鍵登録は確認済み。
    npm側は2026-12-05に管理画面で上表との一致とStatus Validを確認済み。
 
 AppトークンでPRを作成することでCIが起動する。GITHUB_TOKENで作ったPRでは
