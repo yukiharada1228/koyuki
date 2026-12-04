@@ -78,7 +78,6 @@ async function prepare() {
   const report = { commit: env.INPUT_COMMIT, version: pkg.version, channel: env.INPUT_CHANNEL, dryRun: env.DRY_RUN === 'true', checks: check.html_url,
     filename: pack.filename, integrity: pack.integrity, previousTags: Object.fromEntries(['latest', 'alpha', 'rc'].filter(tag => Object.hasOwn(before['dist-tags'], tag)).map(tag => [tag, before['dist-tags'][tag]])) };
   fs.writeFileSync(path.join(release, 'release.json'), JSON.stringify(report, null, 2) + '\n');
-  fs.copyFileSync(new URL(import.meta.url), path.join(release, 'verify.mjs'));
   console.log(JSON.stringify(report, null, 2));
   fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `### Release preparation\n\nCommit: ${report.commit}\n\nVersion: ${report.version}\n\nChannel: ${report.channel}\n\nDry run: ${report.dryRun}\n\n[Checks](${report.checks})\n`);
 }

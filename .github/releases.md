@@ -67,7 +67,8 @@ OIDCのaudienceと署名・有効期限の検証はnpm CLIとnpm側に任せ、�
 OIDCトークンと交換後の認証情報の期限はサービス側の値に従い、固定時間とは仮定しない。
 
 ビルド・依存インストールはOIDC権限のないprepareジョブで行う。
-publishジョブだけが `id-token: write` を持ち、同じrunのtarballについてSHA-512と
+publishジョブだけが `id-token: write` を持つ。検証スクリプトはビルドartifactからではなく、
+workflowの確定したmainコミットからcheckoutして実行する。同じrunのtarballについてSHA-512と
 commit/version/channelを照合し `--ignore-scripts` で公開する。長期npm tokenは使わない。
 公開後はtarballのハッシュ、対象dist-tag、他のalpha/rc/latestタグが変わっていないことを検証する。
 公開時のprovenanceはTrusted Publishingが生成する。
