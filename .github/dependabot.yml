@@ -21,6 +21,12 @@ updates:
       timezone: Asia/Tokyo
     cooldown:
       default-days: 7
+      # Temporary #20 validation: remove after the real Dependabot authorization.
+      exclude: ['@babel/parser']
+    ignore:
+      # Limit the temporary exception to the reviewed patch candidate.
+      - dependency-name: '@babel/parser'
+        versions: ['>8.1.5']
     open-pull-requests-limit: 5
     groups:
       # Coordinate React's renderer, peers and types; these always need review.
