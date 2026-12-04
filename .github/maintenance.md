@@ -71,6 +71,19 @@ GitHub. Closed PRs are ignored, including those with historical auto-merge
 metadata. A successful controller startup is separate from authorizing an
 eligible update and from its eventual merge.
 
+Verification on December 4, 2026: real Dependabot [PR #31](https://github.com/yukiharada1228/koyuki/pull/31)
+updated the development-only parser from 8.1.3 to 8.1.5. The signed bot head
+`0140c1a9cc46373a73578157f9c7c642d4ca2caa` was authorized by
+[controller run 47272473798](https://github.com/yukiharada1228/koyuki/actions/runs/47272473798).
+GitHub recorded `github-actions[bot]` enabling squash auto-merge at
+`2026-12-04T05:15:21Z`; required Checks, both CodeQL jobs and Dependency Review
+passed before the native merge at `2026-12-04T05:20:12Z` (merge `f5803f3`).
+A maintainer-approved parser-only cooldown exception enabled this verification;
+the exception and temporary version ignore were removed afterward. The normal
+seven-day policy, branch protection and CodeQL findings gate remain in force.
+This proves one real eligible patch authorization, not every future dependency's
+compatibility; minor/major and other exclusions also retain policy tests.
+
 See [GitHub's execution policy guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
 If the repository is recreated, restore this narrowly scoped policy; do not
 disable event protections across every workflow or add a long-lived token.
