@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { releasePlan, publishRelease } = require('./release.cjs');
 const sha = 'a'.repeat(40);
-const version = require('../../package.json').version;
+const version = '1.0.0';
 const context = { repo: { owner: 'yukiharada1228', repo: 'koyuki' }, ref: 'refs/heads/main', sha };
 function fixture({ published = true, run = {}, tag = sha, registryStatus = 200 } = {}) {
   const calls = [];
@@ -18,7 +18,7 @@ function fixture({ published = true, run = {}, tag = sha, registryStatus = 200 }
     },
   } };
   const registryFetch = async () => ({ ok: registryStatus === 200, status: registryStatus, json: async () => ({ versions: published ? { [version]: {} } : {}, 'dist-tags': { latest: published ? version : '0.0.0' } }) });
-  return { github, context, registryFetch, calls };
+  return { github, context, registryFetch, calls, packageRead: () => ({ name: 'koyuki', version, publishConfig: { tag: 'latest' } }) };
 }
 test('published baseline permits release PR preparation without republishing', async () => {
   const f = fixture();
@@ -40,4 +40,9 @@ test('untrusted, stale, failed CI and registry outages do not publish', async ()
   for (const run of [{ conclusion: 'failure' }, { event: 'pull_request' }, { head_sha: 'b'.repeat(40) }, { status: 'in_progress' }])
     await assert.rejects(releasePlan(fixture({ run })));
   await assert.rejects(releasePlan(fixture({ registryStatus: 503 })));
+});
+
+test('automatic controller refuses prereleases without restricting manual publisher tests', async () => {
+  const f = fixture();
+  await assert.rejects(releasePlan({ ...f, packageRead: () => ({ ...f.packageRead(), version: '1.1.0-alpha.1' }) }));
 });
